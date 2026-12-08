@@ -2,16 +2,22 @@
 #a16GuideButton[hidden]{display:none!important}
 #workspaceRoundBar #a16GuideButton{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0!important;margin:0!important;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;color:#8f7443;cursor:pointer}
 #a16GuideButton svg{display:block;width:34px;height:34px;overflow:visible}
-/* A16r2 — approved vector book; only its light and pages pulse. */
+/* A18 — preparation book; vector-only, bounded one-shot motion. */
 #a16GuideButton .a16-ring-track{fill:#efe5cf;stroke:#d7c6a5;stroke-width:3}
 #a16GuideButton .a16-ring-progress{fill:none;stroke:#a9823d;stroke-width:4;stroke-linecap:round;transition:stroke-dasharray 600ms ease,stroke 600ms ease}
-#a16GuideButton .a16-book-light{opacity:0;pointer-events:none}
-#a16GuideButton.a16-complete .a16-ring-progress{stroke:#659343}
-#a16GuideButton.a16-complete .a16-book-light{animation:tmtA16BookLight 2.8s ease-in-out infinite}
-#a16GuideButton.a16-complete .a16-book-pages{animation:tmtA16BookPages 2.8s ease-in-out infinite}
-@keyframes tmtA16BookLight{0%,100%{opacity:.12}50%{opacity:1}}
-@keyframes tmtA16BookPages{0%,100%{fill:#fcf3dc}50%{fill:#fff6b8}}
-@media(prefers-reduced-motion:reduce){#a16GuideButton .a16-ring-progress{transition:none}#a16GuideButton.a16-complete .a16-book-light{animation:none;opacity:.65}#a16GuideButton.a16-complete .a16-book-pages{animation:none;fill:#fff6b8}}
+#a16GuideButton .a18-waves,#a16GuideButton .a18-page,#a16GuideButton .a18-closed-book{display:none;pointer-events:none}
+#a16GuideButton.a16-complete .a16-ring-progress{stroke:#659343;transition:none}
+#a16GuideButton.a16-complete .a18-open-book{display:none}
+#a16GuideButton.a16-complete .a18-closed-book{display:block}
+#a16GuideButton.a18-attention:not(.a16-complete) .a18-waves,#a16GuideButton.a18-attention:not(.a16-complete) .a18-page{display:block}
+#a16GuideButton .a18-page{transform-origin:0 0;transform-box:view-box}
+#a16GuideButton.a18-attention .a18-page{animation:tmtA18PageTurn 2.32s ease-in-out 1 both}
+#a16GuideButton.a18-attention .a18-wave-one{transform-origin:55px 55px;animation:tmtA18Wave 1.16s ease-out 2 both}
+#a16GuideButton.a18-attention .a18-wave-two{transform-origin:55px 55px;animation:tmtA18Wave 1.16s .32s ease-out 1 both}
+@keyframes tmtA18PageTurn{0%,100%{transform:translate(28px,8px) scaleX(1);opacity:0}10%{transform:translate(28px,8px) scaleX(1);opacity:1}50%{transform:translate(28px,8px) scaleX(-1);opacity:1}90%{transform:translate(28px,8px) scaleX(1);opacity:1}}
+/* 44 SVG units × .191 × 34/110 = 2.60 CSS pixels maximum travel. */
+@keyframes tmtA18Wave{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.191);opacity:0}}
+@media(prefers-reduced-motion:reduce){#a16GuideButton .a16-ring-progress{transition:none}#a16GuideButton.a18-attention .a18-waves,#a16GuideButton.a18-attention .a18-page{display:none!important;animation:none!important}}
 #a16GuideButton:focus-visible,#a16Guide button:focus-visible,#a16Guide input:focus-visible{outline:2px solid #9c7d41;outline-offset:3px}
 #a16Guide{position:fixed;inset:0;margin:auto!important;box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);height:fit-content;padding:17px 18px 15px;border:1px solid #bca47a;border-radius:12px;background:#faf7ef;color:#40362a;overflow:auto;box-shadow:0 12px 40px #34281735;font-size:14px;line-height:1.35}
 #a16Guide:not([open]){display:none!important}
@@ -43,3 +49,47 @@
 #a16Guide .a16-foot{margin:10px 0 0;color:#786c58;font-size:11px;line-height:1.4}
 @media(max-width:700px){#workspaceRoundBar #a16GuideButton{flex-basis:44px;width:44px;height:44px;min-width:44px;min-height:44px}#a16Guide{padding:14px}#a16Guide h2{font-size:22px}#a16Guide .a16-go,#a16Guide .a16-close{min-width:44px;min-height:44px}}
 #a16Guide label.a16-check{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important}
+
+/* A16r3 — optical alignment of the ring; keep the touch target and layout. */
+#workspaceRoundBar #a16GuideButton svg{transform:translateX(-4px)}
+@media(max-width:700px){#workspaceRoundBar #a16GuideButton svg{transform:translateX(-8px)}}
+
+/* A16r4 — same columns and insets for all states, regardless of highlight. */
+#a16Guide .a16-step{padding-inline:6px;gap:10px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:start;}
+#a16Guide .a16-next{box-shadow:inset 0 0 0 1px #cfb887;}
+#a16Guide .a16-status{display:block;box-sizing:border-box;width:26px;height:33px;border:0;border-radius:0;background:none;color:inherit;}
+#a16Guide .a16-done .a16-status,#a16Guide .a16-next .a16-status{background:none;border:0;}
+#a16Guide .a16-status svg{display:block;width:26px;height:33px;}
+#a16Guide .a16-copy{grid-column:2;}
+#a16Guide .a16-go{grid-column:3;justify-self:end;align-self:center;}
+
+/* A16r5 — fullscreen-style single-frame exit. Opening focuses the title;
+   keyboard focus remains visible inside its existing frame. */
+#a16Guide .a16-heading h2:focus{outline:none;}
+#a16Guide .a16-close.p-focus{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:8px;border:1px solid #c8bba2;border-radius:8px;background:#f0e2c7;color:#6b5634;box-shadow:0 2px 6px #49372126;line-height:1;cursor:pointer;}
+#a16Guide .a16-close.p-focus svg{display:block;width:18px;height:18px;flex:none;margin:0;}
+#a16Guide .a16-close.p-focus:hover{background:#e8dcc0;}
+#a16Guide .a16-close.p-focus:focus-visible{outline:2px solid #9c7d41;outline-offset:-3px;}
+@media(max-width:700px){#a16Guide .a16-close.p-focus{position:relative;}#a16Guide .a16-close.p-focus::after{content:'';position:absolute;inset:-4px;}}
+
+/* Alternative anchored non-modal guide, visual style of account-popup. */
+#a16Guide[open]{inset:auto;margin:0!important;position:fixed;z-index:1100;box-sizing:border-box;max-width:calc(100vw - 24px);height:fit-content;overflow-y:auto;overscroll-behavior:contain;background:#fffaf0;border:1px solid #cbb995;border-radius:9px;box-shadow:0 5px 16px #4b351f26;padding:12px 13px;}
+#a16Guide .a16-step{padding-block:7px;}
+#a16Guide .a16-subtitle{margin-bottom:8px;}
+#a16Guide .a16-progress{margin-bottom:8px;}
+
+/* A16r6: like estimate lists, only the content scrolls on mobile. */
+#a16Guide .a16-scroll-wrap,#a16Guide .a16-scroll-body{display:contents;}
+#a16Guide .a16-scroll-rail{display:none;}
+@media(max-width:700px){
+ #a16Guide[open]{display:flex;flex-direction:column;overflow:hidden;}
+ #a16Guide .a16-heading,#a16Guide .a16-subtitle,#a16Guide .a16-progress{flex:none;}
+ #a16Guide .a16-scroll-wrap{display:flex;flex-direction:column;position:relative;flex:1 1 auto;min-height:0;}
+ #a16Guide .a16-scroll-body{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:8px;scrollbar-width:none;}
+ #a16Guide .a16-scroll-body::-webkit-scrollbar{display:none;}
+ #a16Guide .a16-scroll-rail:not([hidden]){display:block;position:absolute;right:0;top:0;bottom:0;width:4px;background:#efe7d5;border-radius:4px;pointer-events:none;}
+ #a16Guide .a16-scroll-thumb{display:block;width:100%;background:#a58e68;border-radius:4px;}
+}
+
+/* A16r7 — suppress only pointer-induced focus, not keyboard focus. */
+#workspaceRoundBar #a16GuideButton[data-a16-pointer-focus]:focus{outline:none!important;}

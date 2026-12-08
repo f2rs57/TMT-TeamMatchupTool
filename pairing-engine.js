@@ -9,7 +9,7 @@ root.PairingRules={resolve};
 'use strict';
 /* Historical simultaneous pure-action maximin; A08r2 exposes exact ties without conditioning on unrevealed decisions. */
 let lastMemoKey=null,lastMemo=null;
-function solve(matrix,strategy,st){
+function solve(matrix,strategy,st,risk){
  const n=matrix.length,full=(1<<n)-1;
  if(![4,5,6,8].includes(n)||matrix.some(r=>r.length!==n||r.some(v=>![1.5,5,8,10,12,15,18.5].includes(v))))throw Error('Matrice incomplète ou format non pris en charge.');
  if(!['global','balanced','high'].includes(strategy))throw Error('Stratégie inconnue.');
@@ -17,10 +17,17 @@ function solve(matrix,strategy,st){
  // and 10000 > every possible secondary bonus plus total difference.
  // Balanced utility: collective midpoint total + 4 per 17–20 + 2 per 14–16.
  // This is a soft trade-off, not a hard cap on the loss of collective score.
- const W=matrix.map(r=>r.map(v=>strategy==='high'?v+(v===18.5?10000:v===15?200:0):strategy==='balanced'?v+(v===18.5?4:v===15?2:0):v));
+ const W=matrix.map((r,i)=>r.map((v,j)=>{
+  const explosive=risk[i][j];
+  const lo=explosive?Math.max(0,v-5):v, hi=explosive?Math.min(20,v+5):v;
+  if(strategy==='global')return lo-(explosive?200:0);
+  if(strategy==='balanced')return lo+(v===18.5?4:v===15?2:0);
+  // Offensive: potential tier, then original midpoint total; no extra volatility bonus.
+  return v+(hi>=17?10000:hi>=14?200:0);
+ }));
  const ids=Array.from({length:full+1},(_,m)=>Array.from({length:n},(_,i)=>i).filter(i=>m&(1<<i)));
  const pairs=ids.map(a=>a.flatMap((i,k)=>a.slice(k+1).map(j=>[i,j])));
- const memoKey=JSON.stringify([strategy,matrix]);
+ const memoKey=JSON.stringify([strategy,matrix,risk]);
  if(lastMemoKey!==memoKey){lastMemoKey=memoKey;lastMemo=new Float64Array((full+1)**2);lastMemo.fill(NaN);}
  const memo=lastMemo;
  const bit=i=>1<<i;
@@ -90,7 +97,7 @@ function solve(matrix,strategy,st){
 }
 
 // Validate the local state and incomplete matrix exactly as the historical Edge adapter.
-function calculate(matrix,strategy,s){
+function calculate(matrix,strategy,s,risk){
  const n=matrix?.length, allowed=[1.5,5,8,10,12,15,18.5];
  const invalid=()=>{throw Error('Invalid pairing input');};
  if(!Array.isArray(matrix)||![4,5,6,8].includes(n)||!matrix.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>v===null||allowed.includes(v)))||!['global','balanced','high'].includes(strategy)||!s||!['def','offer','accept','done'].includes(s.phase)||!Array.isArray(s.matches))invalid();
@@ -109,11 +116,13 @@ function calculate(matrix,strategy,s){
   if(!pair(s.ours,own,s.d)||!pair(s.theirs,away,s.e))invalid();st.ours=s.ours.slice();st.theirs=s.theirs.slice();
  }
  if(matrix.some((row,i)=>!usedO.has(i)&&row.some((v,j)=>!usedA.has(j)&&v===null)))invalid();
- return solve(matrix.map(r=>r.map(v=>v??10)),strategy,st);
+ if(risk===undefined)risk=matrix.map(r=>r.map(()=>false));
+ if(!Array.isArray(risk)||risk.length!==n||!risk.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>typeof v==='boolean')))invalid();
+ return solve(matrix.map(r=>r.map(v=>v??10)),strategy,st,risk);
 }
 root.TMTLocalPairing=Object.freeze({calculate});
 // The same script is the sole solver source for the page and its dedicated worker.
 if(typeof document==='undefined'&&typeof root.postMessage==='function'&&typeof root.addEventListener==='function')root.addEventListener('message',e=>{
- try{root.postMessage({result:calculate(e.data.matrix,e.data.strategy,e.data.state)});}catch{root.postMessage({error:true});}
+ try{root.postMessage({result:calculate(e.data.matrix,e.data.strategy,e.data.state,e.data.risk)});}catch{root.postMessage({error:true});}
 });
 })(globalThis);

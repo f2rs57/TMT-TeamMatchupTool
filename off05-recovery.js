@@ -4,7 +4,7 @@ const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getProto
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const scores=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
 const ids=['matchup_id','own_team_id','opponent_team_id','player_id','opponent_player_id'];
-function validQueue(q){return plain(q)&&Object.entries(q).every(([k,i])=>plain(i)&&plain(i.row)&&ids.every(id=>uuid(i.row[id]))&&k===[i.row.matchup_id,i.row.player_id,i.row.opponent_player_id].join(':')&&scores.includes(i.value)&&uuid(i.revision)&&(i.base===null||(typeof i.base==='string'&&Number.isFinite(Date.parse(i.base))))&&Object.keys(i).every(k=>['row','value','base','revision','source'].includes(k))&&(i.source===undefined||i.source==='captain'||i.source==='player')&&Object.keys(i.row).every(k=>ids.includes(k)));}
+function validQueue(q){return plain(q)&&Object.entries(q).every(([k,i])=>plain(i)&&plain(i.row)&&ids.every(id=>uuid(i.row[id]))&&k===[i.row.matchup_id,i.row.player_id,i.row.opponent_player_id].join(':')&&scores.includes(i.value)&&uuid(i.revision)&&(i.base===null||(typeof i.base==='string'&&Number.isFinite(Date.parse(i.base))))&&Object.keys(i).every(k=>['row','value','base','revision','source','explosive'].includes(k))&&(i.explosive===undefined||typeof i.explosive==='boolean')&&(i.source===undefined||i.source==='captain'||i.source==='player')&&Object.keys(i.row).every(k=>ids.includes(k)));}
 function permitted(q,cache,account,demo=null){
  if(!validQueue(q))return false;if(!Object.keys(q).length)return true;
  if(!cache||!['matches','players','members','teams','tournaments'].every(k=>Array.isArray(cache[k])))return false;

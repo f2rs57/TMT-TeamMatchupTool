@@ -2680,7 +2680,7 @@ html body #matrixSection #matrix .matrix-id .faction-code{display:none!important
  html body #matrixSection #matrix th .person > .matrix-id:first-child{width:100%;box-sizing:border-box;}
 }
 @media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
- html body #matrixSection #matrix{--phone-head:170px;border-spacing:2px!important;}
+ html body #matrixSection #matrix{--phone-head:var(--a17-summary-head,100px);border-spacing:2px!important;}
  html body #matrixSection #matrix th:first-child{width:clamp(96px,25vw,130px)!important;}
  html body #matrixSection #matrix thead th{height:var(--phone-head)!important;}
  html body #matrixSection #matrix thead th .person{height:calc(var(--phone-head) - 2px)!important;}
@@ -3328,4 +3328,114 @@ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pa
  #pairingDialog .p-board .p-card.recommended.a11-reveal.selected img {opacity:calc(.95 - .05 * var(--a11-glow));}
  /* A stationary pointer over a newly rebuilt card must not skip the reveal. */
  @media(any-hover:hover){#pairingDialog .p-board .p-card.recommended.a11-reveal:hover img{opacity:calc(.45 + .5 * var(--a11-glow));}#pairingDialog .p-board .p-card.recommended.a11-reveal.selected:hover img{opacity:.95;}}
+}
+
+/* A14 approved strategy and risk UI */
+.a14-strategy-wrap{position:relative;min-width:0;display:grid;align-items:stretch}#pairingDialog .a14-strategy-wrap>label{height:100%;width:100%;box-sizing:border-box;padding-inline-end:34px}#pairingDialog .a14-strategy-info{position:absolute!important;right:7px;bottom:7px;display:grid!important;place-items:center;min-height:24px!important;min-width:24px!important;width:24px!important;height:24px!important;padding:0!important;border:1px solid #aa9875!important;border-radius:50%!important;background:#f8f3e7!important;color:#6b5638!important;font:italic 700 15px/1 Georgia,serif!important;box-shadow:none!important;cursor:pointer;z-index:2}#pairingDialog .a14-strategy-info[aria-expanded=true]{background:#e5d7b8!important;border-color:#967744!important}#pairingDialog .a14-strategy-info:focus-visible{outline:2px solid #967744;outline-offset:2px}#a14-strategy-popup{position:fixed;z-index:10000;width:min(350px,calc(100vw - 28px));padding:15px 16px;border:1px solid #c5b28a;border-radius:10px;background:#fcf8ee;color:#40382c;box-shadow:0 6px 22px #4b351f30;font:14px/1.45 "TMT Lato",Arial,sans-serif;overflow:auto;overscroll-behavior:contain}#a14-strategy-popup[hidden]{display:none!important}#a14-strategy-popup h3{margin:0 0 7px;font:700 19px/1.2 "TMT Libertine",Georgia,serif}#a14-strategy-popup p{margin:7px 0}#a14-strategy-popup .a14-example{border-top:1px solid #ddd1b8;padding-top:8px;font-size:13px}#a14-strategy-popup .risk{color:#9c3926;font-weight:700}#a14-strategy-popup .a14-shared{color:#766a55;font-size:12px;margin-bottom:0} @media(max-width:720px){#pairingDialog .a14-wrap>label{padding-inline-end:36px}}
+#pairingDialog .a14-strategy-info{border-color:#b6a17b!important;background:#f4eddd!important}#pairingDialog .a14-strategy-info svg{width:23px;height:23px;display:block;flex:none;pointer-events:none}#pairingDialog .a14-strategy-info[aria-expanded=true]{background:#e5d7b8!important}
+#pairingDialog .a14-strategy-info{border:0!important;background:transparent!important}#pairingDialog .a14-strategy-info svg{width:24px;height:24px;display:block}#pairingDialog .a14-strategy-info[aria-expanded=true]{background:transparent!important}#pairingDialog .a14-strategy-info[aria-expanded=true] svg>circle{stroke:#a9823d;stroke-width:1.6;fill:#e5d7b8}
+#pairingDialog .a14-strategy-wrap{--a14-edge:10px;--a14-size:24px}
+#pairingDialog .a14-strategy-wrap>label{padding-inline-start:var(--a14-edge)!important;padding-inline-end:calc(var(--a14-size) + 2 * var(--a14-edge))!important}
+#pairingDialog .a14-strategy-wrap>label>input[type=radio]{top:var(--a14-edge)!important;right:calc(var(--a14-edge) + (var(--a14-size) - 13px)/2)!important;margin:0!important}
+#pairingDialog .a14-strategy-wrap>.a14-strategy-info{right:calc(1px + var(--a14-edge))!important;bottom:calc(1px + var(--a14-edge))!important;}
+#pairingDialog .a14-strategy-info[aria-expanded=true] svg>circle{fill:none!important;stroke-width:revert-layer;}
+#pairingDialog .a14-strategy-info[aria-expanded=true] svg>circle:nth-child(2){stroke:#753024!important;stroke-width:1.4!important}
+#pairingDialog .a14-strategy-info[aria-expanded=true] svg>circle:nth-child(3){stroke:#F5DEB3!important;stroke-width:.7!important}
+@media(max-width:720px){#pairingDialog .a14-strategy-wrap{--a14-edge:6px}}
+
+/* A14: shared vertical axis; seal anchored to the bottom-right corner. */
+#pairingDialog .a14-strategy-wrap>label>input[type=radio]{top:var(--a14-radio-top,var(--a14-edge))!important;left:auto!important;right:calc(var(--a14-edge) + (var(--a14-size) - 13px)/2)!important;}
+
+#pairingDialog .a14-strategy-wrap:has(input:checked) .a14-seal-face{fill-opacity:1;stroke-opacity:1}
+
+.a14-risk-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;color:#9c3926;font-size:13px;font-weight:600;margin:3px 0 7px;cursor:pointer}.a14-risk-toggle input{width:17px!important;height:17px!important;margin:0!important;accent-color:#9c3926}.a14-risk-cell{position:relative!important}.a14-risk-label{position:absolute;top:calc(50% + 9px);left:0;right:0;text-align:center;font:700 10px/1.1 Arial,sans-serif;color:#9c3926;pointer-events:none}.mark.a14-risk-cell{opacity:1!important}.mark.a14-risk-cell .a14-risk-label{top:calc(50% + 7px);font-size:9px}@media(max-width:720px){.a14-risk-label{font-size:9px}}
+
+/* A14 — structured strategy help; no changes to strategy buttons or engine. */
+#a14-strategy-popup{box-sizing:border-box;padding:16px 17px;line-height:1.48;scrollbar-width:thin;scrollbar-color:#bca77d transparent}
+#a14-strategy-popup h3{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #dcd0b6}
+#a14-strategy-popup .a14-info-section{margin:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+#a14-strategy-popup .a14-info-section+.a14-info-section{margin-top:13px}
+#a14-strategy-popup h4{font:700 13px/1.35 "TMT Lato",Arial,sans-serif;color:#51432d;margin:0 0 4px;letter-spacing:0;text-transform:none}
+#a14-strategy-popup .a14-info-section p{margin:0;font-size:14px;line-height:1.48;color:#40382c}
+#a14-strategy-popup .a14-example-section{padding:9px 10px;border:1px solid #e1d6be;border-radius:6px;background:#f4eedf}
+#a14-strategy-popup .a14-example{border:0;padding:0}
+#a14-strategy-popup .a14-shared{margin:12px 0 0;padding-top:9px;border-top:1px solid #ddd1b8;font-size:12px;line-height:1.4;color:#766a55}
+
+.a14-conflict-risk{display:block;color:#9c3926;font-size:12px;line-height:1.2}
+
+/* RC3: approved A (desktop) / B (phone), identical counters and actions. */
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated > .p-decision-hints{min-height:var(--advice-reserve,34px)!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .p-controls{height:auto!important;min-height:34px!important;max-height:none!important;flex:0 0 auto!important;align-items:stretch!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .p-controls button{height:auto!important;min-height:34px!important;max-height:none!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .pv-action{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:2px 8px!important;white-space:normal!important;line-height:1.15!important;padding:3px 6px!important;min-width:0!important;}
+#pairingDialog .pv-label{white-space:normal;line-height:1.15;}
+#pairingDialog .pv-count{font:600 11px/1.15 'TMT Lato',Arial,sans-serif;min-width:0;overflow-wrap:anywhere;white-space:normal;border-left:1px solid currentColor;padding-left:8px;}
+@media(max-width:700px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .pv-action{flex-direction:column!important;gap:2px!important;}
+ #pairingDialog .pv-count{padding-left:0;border-left:0;font-size:10px;}
+}
+
+
+/* Proposition rc.4 : espacement et alignement uniquement. */
+#pairingDialog .a14-strategy-wrap{--a14-radio-size:13px;}
+#pairingDialog .a14-strategy-wrap>label{padding-block:10px!important;}
+#pairingDialog .p-strategies .a14-strategy-wrap .p-strategy-copy{gap:6px;}
+#pairingDialog .p-strategies .a14-strategy-wrap .p-strategy-detail{line-height:1.4;}
+#pairingDialog .a14-strategy-wrap>label>input[type=radio]{box-sizing:border-box!important;width:var(--a14-radio-size)!important;height:var(--a14-radio-size)!important;min-width:0!important;min-height:0!important;right:calc(var(--a14-edge) + (var(--a14-size) - var(--a14-radio-size))/2)!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-controls{height:auto!important;min-height:40px!important;max-height:none!important;flex:0 0 auto!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-controls button{height:auto!important;min-height:40px!important;max-height:none!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .pv-action{padding:6px 6px!important;}
+#pairingDialog .pv-label,#pairingDialog .pv-count{text-align:center;align-self:center;}
+@media(max-width:720px){
+ #pairingDialog .a14-strategy-wrap{--a14-radio-size:22px;}
+ #pairingDialog .a14-strategy-wrap>label{min-height:76px!important;}
+ #pairingDialog .a14-strategy-wrap>label>input[type=radio]{appearance:none!important;-webkit-appearance:none!important;border-radius:50%!important;border:1.6px solid #929292!important;background:#fff!important;padding:0!important;box-shadow:none!important;}
+ #pairingDialog .a14-strategy-wrap>label>input[type=radio]:checked{border-color:var(--accent,#927b52)!important;background:radial-gradient(circle,#fff 0 23%,var(--accent,#927b52) 27% 100%)!important;}
+}
+@media(max-width:700px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated .pv-action{gap:4px!important;flex-wrap:nowrap!important;padding:6px!important;}
+}
+
+/* RC19 — keep both scenarios together, with their original vertical divider.
+   Controls may move as a unit on narrow screens; desktop retains its flex items. */
+#workspaceScenarioPair,#workspaceRoundControls{display:contents;}
+@media (max-width:700px){
+ html body.team-workspace:not(.workspace-focused) #workspaceRoundBar{
+  display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;
+  gap:0 6px;padding-block:2px;min-height:0;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceScenarioPair{
+  display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;
+  max-width:100%;min-width:0;gap:4px;white-space:nowrap;
+  font-size:clamp(10px,2.7vw,11px);line-height:1.2;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceScenarioPair .workspace-round-info{
+  flex:0 0 auto;min-width:0;max-width:none;white-space:nowrap;overflow-wrap:normal;
+  text-align:right;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceScenarioPair #workspaceScenario{
+  border-inline-start:1px solid #d6c6a9;padding-inline-start:4px;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceRoundControls{
+  display:flex;flex:0 0 auto;align-items:center;gap:4px;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceRoundBar #round{
+  padding-inline:6px 23px!important;background-position:right 5px center!important;
+  width:calc(var(--round-natural-width,88px) - 14px)!important;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceRoundBar #a16GuideButton svg{transform:none;}
+}
+
+/* RC19 — compact the round strip on every screen, retaining the guide hit area.
+   Status messages belong to the scenario form, not the navigation strip. */
+html body.team-workspace:not(.workspace-focused) #workspaceRoundBar{padding-block:2px;row-gap:0;}
+@media(max-width:700px){
+ html body.team-workspace:not(.workspace-focused) #workspaceRoundBar{padding-block:0;}
+}
+html body.captain-workspace:not(.workspace-focused)[data-workspace-view=summary] #captainControls #scenarioState:empty{display:none!important;min-height:0!important;height:0!important;}
+html body.captain-workspace:not(.workspace-focused)[data-workspace-view=summary] #captainControls #scenarioState:not(:empty){display:block!important;visibility:visible!important;height:auto!important;min-height:0!important;max-height:none!important;font-size:12px!important;line-height:1.25!important;white-space:normal;overflow-wrap:anywhere;}
+@media(min-width:1024px) and (min-height:600px){
+ html body.captain-workspace:not(.workspace-focused)[data-workspace-view=summary] #summaryPanel > #captainControls:not([hidden]):has(#scenarioState:empty){grid-template-rows:minmax(25px,auto) minmax(54px,auto)!important;}
+ html body.captain-workspace:not(.workspace-focused)[data-workspace-view=summary] #captainControls:has(#scenarioState:empty) > .scenario-panel{grid-row:1/3!important;}
+ html body.captain-workspace:not(.workspace-focused)[data-workspace-view=summary] #summaryPanel > #captainControls:not([hidden]):has(#scenarioState:not(:empty)){grid-template-rows:minmax(25px,auto) minmax(54px,auto) auto!important;}
 }
