@@ -1,0 +1,13 @@
+/* A24 RC6 — Scoped footer link and notice. No changes to historical rules. */
+#tmtPrivacyLink:not([hidden]){display:inline-block;pointer-events:auto;font:400 11px/1.45 "TMT Lato",Arial,sans-serif;color:var(--muted,#70685b);text-decoration:underline;text-underline-offset:2px;background:none;border:0;box-shadow:none;padding:2px 6px;margin:0 auto;text-align:center;align-self:center;cursor:pointer}
+#tmtPrivacyLink:focus-visible{outline:2px solid #927744;outline-offset:2px}
+#tmtPrivacyDialog{box-sizing:border-box;width:min(510px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:20px;border:1px solid var(--border,#c5b495);border-radius:8px;background:var(--bg,#faf7ef);color:var(--ink,#39332b);font:400 14px/1.45 "TMT Lato",Arial,sans-serif;text-align:left}
+#tmtPrivacyDialog:not([open]){display:none}
+#tmtPrivacyDialog::backdrop{background:rgba(38,31,24,.52)}
+#tmtPrivacyDialog h2{margin:0 0 12px;font:700 24px/1.15 "TMT Libertine",Georgia,serif}
+#tmtPrivacyDialog p{margin:0 0 12px;overflow-wrap:anywhere}
+#tmtPrivacyDialog .tmt-privacy-test{font-weight:700;color:var(--muted,#70685b);font-size:12px}
+#tmtPrivacyDialog a{color:inherit;text-decoration:underline}
+#tmtPrivacyDialog .tmt-privacy-actions{display:flex;justify-content:flex-end;margin:12px 0 0}
+#tmtPrivacyDialog .tmt-privacy-actions button{min-height:36px}
+@media(max-width:480px){#tmtPrivacyDialog{padding:16px}}

@@ -1,0 +1,63 @@
+/* A24 — styles scoped exclusively to the new admin tab. */
+#statsAdmin{min-width:0;color:var(--ink)}
+#statsAdmin .tmt-stats-heading{justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#statsAdmin .tmt-stats-heading h3{margin:0}
+#statsAdmin .tmt-stats-note{margin:8px 0 4px;line-height:1.4;font-size:12px}
+#statsAdmin .tmt-stats-status{font-size:12px;margin:6px 0 12px;min-height:1.2em}
+#statsAdmin .tmt-stats-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#statsAdmin .tmt-stats-kpi,#statsAdmin .tmt-stats-block{border:1px solid #d5c5a6;background:#faf7ef;border-radius:8px;padding:12px;min-width:0}
+#statsAdmin .tmt-stats-kpi{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#statsAdmin .tmt-stats-kpi span,#statsAdmin .tmt-stats-metric span{font-size:12px;color:#655b4a;overflow-wrap:anywhere}
+#statsAdmin .tmt-stats-kpi strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.05}
+#statsAdmin .tmt-stats-block{margin-top:12px}
+#statsAdmin .tmt-stats-block h4{margin:0 0 12px;font-size:16px}
+#statsAdmin .tmt-stats-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+#statsAdmin .tmt-stats-day{display:grid;grid-template-rows:auto 84px auto;text-align:center;gap:5px;min-width:0;font-size:11px;font-variant-numeric:tabular-nums}
+#statsAdmin .tmt-stats-track{position:relative;background:#efe7d6;border-radius:4px 4px 0 0;border-bottom:1px solid #cdbb98;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#statsAdmin .tmt-stats-bar{width:64%;background:#a98c53;border-radius:4px 4px 0 0;max-width:48px}
+#statsAdmin .tmt-stats-demo{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:8px 12px;align-items:center;border-top:1px solid #e0d5c1;padding:10px 0;min-width:0}
+#statsAdmin .tmt-stats-identity,#statsAdmin .tmt-stats-metric{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+#statsAdmin .tmt-stats-metric strong{font-size:17px;font-variant-numeric:tabular-nums}
+#statsAdmin .tmt-stats-last{grid-column:1/-1}
+@media(max-width:600px){#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#statsAdmin .tmt-stats-kpi,#statsAdmin .tmt-stats-block{padding:9px}#statsAdmin .tmt-stats-chart{gap:4px}#statsAdmin .tmt-stats-demo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#statsAdmin .tmt-stats-identity{grid-column:1/-1}#statsAdmin .tmt-stats-kpi strong{font-size:24px}}
+/* A24 RC3: preserve the historical first row, move only additional tabs. */
+@media(max-width:700px){
+ body.admin-workspace:not(.workspace-focused) #admin #adminTabs{flex-wrap:wrap!important;row-gap:0!important;overflow:visible}
+ body.admin-workspace:not(.workspace-focused) #admin #adminTabs::before{content:"";flex:0 0 100%;height:1px;background:#cfbfa2;order:1}
+ html body.admin-workspace:not(.workspace-focused) #admin #adminTabs .workspace-tab:nth-child(n+4):not([hidden]){flex:0 0 auto!important;min-width:max-content!important;order:2}
+}
+#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+#statsAdmin .tmt-stats-kpi:first-child strong,#statsAdmin .tmt-stats-online{color:#39764e}
+#statsAdmin .tmt-stats-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:end}
+#statsAdmin .tmt-stats-controls label{flex:1 1 125px;min-width:0;font-size:12px}
+#statsAdmin .tmt-stats-controls select,#statsAdmin .tmt-stats-controls input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#statsAdmin .tmt-stats-controls input[type="date"]{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%}
+#statsAdmin .tmt-stats-controls input[type="date"]::-webkit-date-and-time-value{min-width:0}
+#statsAdmin .tmt-stats-graph{overflow-x:auto}
+#statsAdmin .tmt-stats-chart{grid-template-columns:repeat(var(--cols),minmax(37px,1fr));gap:5px;min-width:0;overflow-x:auto;padding-bottom:5px}
+#statsAdmin .tmt-stats-day span{white-space:nowrap;font-size:10px}
+#statsAdmin .tmt-stats-track.unknown{background:repeating-linear-gradient(45deg,#f5f0e5,#f5f0e5 4px,#ece4d4 4px,#ece4d4 8px)}
+@media(max-width:600px){#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#statsAdmin .tmt-stats-kpi:first-child{grid-column:1/-1;text-align:center}#statsAdmin .tmt-stats-kpi:first-child strong{font-size:35px}}
+
+@media(max-width:600px){#statsAdmin .tmt-stats-chart:not([data-scale="day"]){grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px;overflow-x:hidden}#statsAdmin .tmt-stats-chart:not([data-scale="day"]) .tmt-stats-day{font-size:10px}#statsAdmin .tmt-stats-chart:not([data-scale="day"]) .tmt-stats-day span{font-size:9px;overflow:hidden;text-overflow:clip}#statsAdmin .tmt-stats-chart[data-scale="week"] .tmt-stats-day:nth-child(even) span{visibility:hidden}}
+
+/* RC4: two observed metrics; historical tab layout untouched. */
+#statsAdmin .tmt-stats-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;margin:6px 0 10px;color:#655b4a}
+#statsAdmin .tmt-stats-legend>span{display:inline-flex;align-items:center;gap:5px}
+#statsAdmin .tmt-stats-swatch{display:inline-block;width:10px;height:10px;border-radius:2px}
+#statsAdmin .tmt-stats-swatch.average,#statsAdmin .tmt-stats-bar.average{background:#c6ad7a}
+#statsAdmin .tmt-stats-swatch.peak,#statsAdmin .tmt-stats-bar.peak{background:#8e7140}
+#statsAdmin button.tmt-stats-day{appearance:none;display:grid;grid-template-rows:auto 84px auto;text-align:center;gap:5px;min-width:0;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;font-family:inherit;font-weight:400;line-height:normal;cursor:pointer}
+#statsAdmin button.tmt-stats-day[aria-pressed="true"]>span{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#statsAdmin button.tmt-stats-day:focus-visible{outline:2px solid #927744;outline-offset:-2px}
+#statsAdmin .tmt-stats-track{gap:2px;padding:0 2px}
+#statsAdmin .tmt-stats-bar{width:42%;max-width:23px}
+#statsAdmin .tmt-stats-selection{font-size:12px;color:#655b4a;margin:6px 0;overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:600px){#statsAdmin .tmt-stats-track{gap:1px;padding:0 1px}#statsAdmin .tmt-stats-chart:not([data-scale="day"]) .tmt-stats-day strong{font-size:9px;overflow:hidden}}
+#statsAdmin button.tmt-stats-day{justify-items:stretch;align-items:stretch;justify-content:stretch;align-content:stretch;grid-template-columns:minmax(0,1fr)}
+#statsAdmin .tmt-stats-day .tmt-stats-track{width:100%;height:84px;box-sizing:border-box;align-self:stretch}
+
+/* A24 RC5: asynchronous report badge must not reflow the admin navigation. */
+body.admin-workspace:not(.workspace-focused) #adminTabs #adminTabReports .tab-label{position:relative}
+body.admin-workspace:not(.workspace-focused) #adminTabs #adminReportBadge{position:absolute;inset-inline-start:calc(100% + 4px);top:50%;transform:translateY(-50%)}
+@media(max-width:700px){body.admin-workspace:not(.workspace-focused) #adminTabs #adminReportBadge{inset-inline-start:calc(100% + 3px)}}
