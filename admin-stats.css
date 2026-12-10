@@ -61,3 +61,11 @@
 body.admin-workspace:not(.workspace-focused) #adminTabs #adminTabReports .tab-label{position:relative}
 body.admin-workspace:not(.workspace-focused) #adminTabs #adminReportBadge{position:absolute;inset-inline-start:calc(100% + 4px);top:50%;transform:translateY(-50%)}
 @media(max-width:700px){body.admin-workspace:not(.workspace-focused) #adminTabs #adminReportBadge{inset-inline-start:calc(100% + 3px)}}
+
+/* A25: one aggregate per bar; historical navigation rules above are untouched. */
+#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#statsAdmin .tmt-stats-kpi:first-child strong{color:inherit}
+#statsAdmin .tmt-stats-bar{width:64%;max-width:48px;background:#8e7140}
+#statsAdmin .tmt-stats-demo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#statsAdmin .tmt-stats-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:600px){#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#statsAdmin .tmt-stats-kpi:first-child{grid-column:auto;text-align:start}#statsAdmin .tmt-stats-kpi:first-child strong{font-size:24px}#statsAdmin .tmt-stats-demo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#statsAdmin .tmt-stats-identity{grid-column:auto}}
