@@ -50,7 +50,17 @@ const copy = {
     "Si tiene alguna pregunta sobre sus datos o desea ejercer sus derechos, puede ponerse en contacto con la administración de TMT.",
     "Contacto:",
     "Cerrar"
-  ]
+  ],
+  "pl": [
+  "Prywatność",
+  "TMT to bezpłatne narzędzie społecznościowe, które ułatwia przygotowanie do turniejów drużynowych.",
+  "Zapisane dane służą do działania narzędzia, w szczególności do udostępniania rozpisek armii, estymacji meczów i parowań.",
+  "Licznik sumuje otwarcia narzędzia według dnia i kategorii, bez zapisywania indywidualnych identyfikatorów w statystykach. Dostawca hostingu może przechowywać dzienniki techniczne.",
+  "Nie stosujemy narzędzi śledzących do celów reklamowych ani nie sprzedajemy danych w celach komercyjnych.",
+  "W razie pytań dotyczących danych lub chęci skorzystania ze swoich praw możesz skontaktować się z administracją TMT.",
+  "Kontakt:",
+  "Zamknij"
+]
 };
 const link=document.getElementById('tmtPrivacyLink'), dialog=document.getElementById('tmtPrivacyDialog');
 if(!link||!dialog||typeof dialog.showModal!=='function')return;

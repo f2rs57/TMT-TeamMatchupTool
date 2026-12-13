@@ -1,0 +1,4 @@
+Beta 0.16.2.4 — candidat PROD, non déployé — 2026-12-13
+Base : 0.16.2.3.
+Ajout du polonais (Polski, pl-PL), sixième langue du sélecteur. 701 entrées du catalogue existant traduites; notice de confidentialité en polonais; alias polonais des scénarios (affichage canonique anglais conservé). Dé blanc/rouge, cadre et pastille identiques. Cache PWA et version actualisés. Aucune migration SQL. Terminologie de jeu polonaise à relire par un locuteur de la communauté. A26 exclue.
+Recette : Node syntaxe JS; Chromium DOM/CSS originaux isolés, stockage simulé, 320/390/1440 px : six options, initialisation PL et FR, 701 libellés, locale pl-PL, confidentialité, unicité des IDs SVG, bouton 34 px. Navigation/rechargement réel non testé (environnement navigateur restreint), ni Supabase, ni revue linguistique native. Déploiement : mêmes consignes que 0.16.2.3; remplacer les fichiers correspondants, sans effacer le stockage.
