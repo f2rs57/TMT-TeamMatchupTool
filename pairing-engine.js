@@ -11,7 +11,7 @@ root.PairingRules={resolve};
 let lastMemoKey=null,lastMemo=null;
 function solve(matrix,strategy,st,risk){
  const n=matrix.length,full=(1<<n)-1;
- if(![4,5,6,8].includes(n)||matrix.some(r=>r.length!==n||r.some(v=>![1.5,5,8,10,12,15,18.5].includes(v))))throw Error('Matrice incomplète ou format non pris en charge.');
+ if(![3,4,5,6,8].includes(n)||matrix.some(r=>r.length!==n||r.some(v=>![1.5,5,8,10,12,15,18.5].includes(v))))throw Error('Matrice incomplète ou format non pris en charge.');
  if(!['global','balanced','high'].includes(strategy))throw Error('Stratégie inconnue.');
  // Lexicographic objectives: 200 > maximum total-score difference (8 × 17),
  // and 10000 > every possible secondary bonus plus total difference.
@@ -100,7 +100,7 @@ function solve(matrix,strategy,st,risk){
 function calculate(matrix,strategy,s,risk){
  const n=matrix?.length, allowed=[1.5,5,8,10,12,15,18.5];
  const invalid=()=>{throw Error('Invalid pairing input');};
- if(!Array.isArray(matrix)||![4,5,6,8].includes(n)||!matrix.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>v===null||allowed.includes(v)))||!['global','balanced','high'].includes(strategy)||!s||!['def','offer','accept','done'].includes(s.phase)||!Array.isArray(s.matches))invalid();
+ if(!Array.isArray(matrix)||![3,4,5,6,8].includes(n)||!matrix.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>v===null||allowed.includes(v)))||!['global','balanced','high'].includes(strategy)||!s||!['def','offer','accept','done'].includes(s.phase)||!Array.isArray(s.matches))invalid();
  const idx=i=>Number.isInteger(i)&&i>=0&&i<n;
  if(s.matches.some(m=>!Array.isArray(m)||m.length!==2||!m.every(idx)))invalid();
  const usedO=new Set(s.matches.map(m=>m[0])),usedA=new Set(s.matches.map(m=>m[1]));

@@ -39,7 +39,7 @@ trigger.addEventListener('click',a18Cancel,true);
 const phaseNames={def:'Choisir les défenseurs',offer:'Choisir les attaquants',accept:'Retenir les attaquants',done:'Appariement terminé'};
 const strategyNames={defensive:'Défensive',global:'Défensive',balanced:'Équilibrée',high:'Offensive'};
 function savedPairing(m,own,away){
- if(!m||!pairingEnabled()||own.length!==away.length||![4,5,6,8].includes(own.length))return null;
+ if(!m||!pairingEnabled()||own.length!==away.length||![3,4,5,6,8].includes(own.length))return null;
  const s=read(prefix+'pairing09:'+session.user.id+':'+m.id,null);
  if(s?.version!==1||JSON.stringify(s.rosters)!==JSON.stringify([own.map(p=>p.id),away.map(p=>p.id)])||!Object.hasOwn(strategyNames,s.strategy)||!Object.hasOwn(phaseNames,s.state?.phase)||!Array.isArray(s.history)||!Array.isArray(s.state.matches))return null;
  const pairs=s.state.matches,n=own.length;

@@ -2,7 +2,8 @@
 (()=>{'use strict';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const deployments=['Frontline Clash','Bottleneck','Spearhead','Encircle','Refused Flank','Assault at First Light'];
-const objectives=['Trophies of War','Divide and Conquer','Breakthrough','Secure Targets','Hold the Centre','Skull of Harald Redstub'];
+// Preserve legacy stored scenarios and pending offline operations; new selections use Season Pack 2 v3.1.5.
+const objectives=['Defend our Banners','Trophies of War','Divide and Conquer','Breakthrough','Secure Targets','Hold the Centre','Skull of Harald Redstub'];
 const validScenario=v=>!!v&&deployments.includes(v.deploy)&&objectives.includes(v.primary);
 const sameScenario=(a,b)=>a===null||b===null?a===b:a?.deploy===b?.deploy&&a?.primary===b?.primary;
 const matchKey=r=>['match',r.tournament_id,r.own_team_id,r.round_number,r.opponent_team_id].join(':');

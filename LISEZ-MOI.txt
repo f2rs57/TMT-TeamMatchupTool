@@ -1,4 +1,4 @@
-TMT — Beta 0.16.2.4 : voir RELEASE-v0.16.2.4.txt pour les consignes de ce patch.
+TMT — Beta 0.17.0 : voir RELEASE-v0.17.0.txt pour les consignes de ce patch.
 
 --- Notes historiques ---
 
