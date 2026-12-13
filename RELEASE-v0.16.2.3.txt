@@ -1,0 +1,12 @@
+TMT — Beta 0.16.2.3 — candidat patch PROD, recette locale du 13/12/2026
+Base exacte : TMT_Beta_0.16.2.2_PATCH_LANG_HEADER.zip.
+
+Périmètre validé :
+- 5 dés SVG du lot TMT_des_1pt_US_recadre_UK_carre.zip, bordure commune, face mate, un point central. Anglais : US recadré (1,9:1), UK comprimé au carré. SVG intégrés en ligne, identifiants uniques. Bouton en-tête 34 x 34 px, menu et emplacement inchangés.
+- A25 : détail de la période sélectionnée dans l'encart Répartition existant (jour, semaine, mois, année). Les 3 catégories sont affichées indépendamment du filtre du graphique. Retour au cumul via Afficher depuis le début. Périodes non mesurées : tirets. Les compteurs et listes de tournois/démos restent globaux.
+- Réutilisation de tmt_stats_v162, 2 ou 3 lectures filtrées parallèles par chargement du détail, mutualisées entre les clics. Ces lectures ne constituent pas un instantané transactionnel unique : de nouvelles ouvertures peuvent créer un léger écart avec le total de la barre. Aucun changement SQL ni collecte supplémentaire.
+- Version des assets et cache PWA actualisée, même origine PROD et même stockage. A26 exclue. Moteur d'appariement inchangé.
+
+Recette : syntaxe JS Node ; Chromium sur DOM/CSS originaux avec contexte administrateur et réponses RPC simulés, 320/390/1440 px : 4 échelles, filtre, historique inconnu, cache, retour cumul, erreurs/reprise, actualisation, déconnexion, identifiants SVG uniques. Vérification en-tête avec rôles simulés 390/1440 px. Aucun test sur Supabase réel ni déploiement.
+
+Déploiement après validation : remplacer les fichiers à la racine du dépôt existant, conserver workflows, secrets et stockage local. Aucune migration SQL si A25 est déjà déployée. Synchroniser les saisies avant fermeture des anciens onglets/PWA, puis rouvrir ; vérifier Version Beta 0.16.2.3 et recette admin en PROD. Ne pas effacer le stockage navigateur. Les anciennes notes README/LISEZ-MOI concernent des versions antérieures et ne sont pas les consignes de ce patch.

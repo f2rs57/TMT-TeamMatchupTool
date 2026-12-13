@@ -1,3 +1,7 @@
+TMT — Beta 0.16.2.3 : voir RELEASE-v0.16.2.3.txt pour les consignes de ce patch.
+
+--- Notes historiques ---
+
 # TMT — Beta 0.16.0 PROD — candidat P07
 
 Base : RC19 PREPROD du 08/12/2026 + modules PROD 0.15.0 A16r2.

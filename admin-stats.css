@@ -69,3 +69,9 @@ body.admin-workspace:not(.workspace-focused) #adminTabs #adminReportBadge{positi
 #statsAdmin .tmt-stats-demo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 #statsAdmin .tmt-stats-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:600px){#statsAdmin .tmt-stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#statsAdmin .tmt-stats-kpi:first-child{grid-column:auto;text-align:start}#statsAdmin .tmt-stats-kpi:first-child strong{font-size:24px}#statsAdmin .tmt-stats-demo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#statsAdmin .tmt-stats-identity{grid-column:auto}}
+
+/* 0.16.2.3 — period breakdown, inside the existing block only. */
+#statsAdmin .tmt-stats-breakdown-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:12px}
+#statsAdmin .tmt-stats-breakdown-heading h4{margin:0;min-width:0;overflow-wrap:anywhere}
+#statsAdmin .tmt-stats-breakdown-heading button{font-size:12px;min-height:28px;padding:4px 8px;white-space:normal;max-width:100%}
+#statsAdmin .tmt-stats-breakdown-heading button[hidden],#statsAdmin .tmt-stats-block p[hidden]{display:none!important}
