@@ -1,0 +1,8 @@
+TMT — Beta 0.16.3 — correctif graphique PROD A29 — 13 décembre 2026
+Base : TMT_Beta_0.17.0_PROD_DOMAINE.zip. Aucun A27/A28/A26.
+A29 : palette vive des 5 dés (PL, bordures et pastilles inchangés), scarabée A' monochrome avec point d'exclamation vectoriel, matrices Summary et Pairing mobiles à 11 px / codes 8 px, compression individuelle, largeur gauche ajustée. Cartes des pools inchangées (déjà ajustées individuellement).
+Cache et version des ressources actualisés. Domaine CNAME et Supabase inchangés. Aucune migration SQL.
+Déploiement : sauvegarder la version en ligne, décompresser, remplacer les fichiers à la racine du dépôt. Fermer puis rouvrir les onglets/PWA après déploiement. Ne pas supprimer le stockage local.
+Recette réelle : contrôler les matrices 3/4/5/6/8 en 320/390 px et le mode plein écran, langues et signalement Bug. Tests locaux : syntaxe de tous les JS ; 54 ressources PWA présentes ; 20/20 matrices isolées Chromium (320/390 px × 3/4/5/6/8 × Summary/Pairing), largeur sans dépassement, pseudos 11 px sans retour à la ligne, codes 8 px ; 8v8 à 320 px : scores 8,1 px. Cadre du scarabée centré à 24/24. Aucun test de parcours complet, Safari iOS, plein écran réel ou Supabase effectué.
+
+Numérotation corrigée le 13 décembre 2026 : 0.16.3 remplace 0.17.0.1 et conserve le contenu cumulatif de la 0.17.0 précédemment publiée (3v3, six langues, Season Pack 3.1.5, domaine). La 0.17 est réservée à A27/A28. Renumérotation et vérifications statiques seulement ; pas de nouvelle recette navigateur.

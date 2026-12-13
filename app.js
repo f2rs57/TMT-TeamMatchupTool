@@ -445,14 +445,14 @@ function fitMatrix(frame){
  function available(button){const el=button.querySelector('.matrix-id'),c=getComputedStyle(el);return Math.max(1,el.clientWidth-parseFloat(c.paddingLeft||0)-parseFloat(c.paddingRight||0)-2);}
  // A17: reserve only the height required for the rotated opponent identities.
  if(table.id==='matrix'){
-  if(phoneMatrix){const required=Math.max(100,...opponents.map(button=>{const name=button.querySelector('.tmt-player-name'),code=button.querySelector('.faction-code');return Math.ceil(Math.max(widthAt(name,base),widthAt(code,10)+23)+12);}));const size=Math.min(170,required)+'px';if(table.style.getPropertyValue('--a17-summary-head')!==size)table.style.setProperty('--a17-summary-head',size);}
+  if(phoneMatrix){const required=Math.max(100,...opponents.map(button=>{const name=button.querySelector('.tmt-player-name'),code=button.querySelector('.faction-code');return Math.ceil(Math.max(widthAt(name,11),widthAt(code,8)+23)+12);}));const size=Math.min(170,required)+'px';if(table.style.getPropertyValue('--a17-summary-head')!==size)table.style.setProperty('--a17-summary-head',size);}
   else table.style.removeProperty('--a17-summary-head');
  }
  const compactDesktop=!summary&&!phoneMatrix;
  const compactPhone=phoneMatrix&&table.id!=='matrix';
- const nickBase=summary?15:base;let nickSize=nickBase;
+ const nickBase=phoneMatrix?11:summary?15:base;let nickSize=nickBase;
  for(const button of buttons){const n=button.querySelector('.tmt-player-name');const star=n.querySelector('.captain-star');const width=widthAt(n,nickBase)-(star?widthAt(star,nickBase):0);const reserve=0;nickSize=Math.min(nickSize,nickBase*Math.max(1,available(button)-reserve)/Math.max(1,width+2));}
- nickSize=compactPhone?10.7:compactDesktop?Math.min(nickBase,Math.max(innerWidth>=1024&&innerHeight>=601?12:11,Math.floor(frame.clientWidth/(opponents.length+1)*.12*10)/10)):Math.max(1,Math.floor(nickSize*10)/10);
+ nickSize=phoneMatrix?11:compactDesktop?Math.min(nickBase,Math.max(innerWidth>=1024&&innerHeight>=601?12:11,Math.floor(frame.clientWidth/(opponents.length+1)*.12*10)/10)):Math.max(1,Math.floor(nickSize*10)/10);
  const factionBase=summary?13.5:compactDesktop?(innerWidth>=1024?Math.max(9,Math.min(16,innerHeight*.009)):9):Math.min(10,nickSize*.82);let factionSize=factionBase;
  for(const button of buttons){const node=button.querySelector(summary?'.faction-full':'.faction-code'),line=button.querySelector('.faction-line'),c=getComputedStyle(line);const icon=line.querySelector('.faction-icon'),divider=line.querySelector('.faction-divider');const gap=parseFloat(c.columnGap)||0;const room=Math.max(1,available(button)-(icon?.offsetWidth||0)-(divider?.offsetWidth||0)-gap*2);factionSize=Math.min(factionSize,factionBase*room/Math.max(1,widthAt(node,factionBase)));}
  factionSize=Math.max(1,Math.floor((summary?factionSize:Math.min(factionSize,nickSize*.92))*10)/10);
@@ -460,8 +460,8 @@ function fitMatrix(frame){
  // A long faction must never reduce every nickname.
  if(summary){nickSize=Math.max(10,nickSize);factionSize=Math.max(9,factionSize);}
  if(compactDesktop)factionSize=Math.max(7,factionSize);
- if(compactPhone)factionSize=9;
- for(const button of buttons){const nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');nick.style.setProperty('font-size',nickSize+'px','important');let scale=1;if(compactDesktop||compactPhone){const star=nick.querySelector('.captain-star'),width=widthAt(nick,nickSize)-(star?widthAt(star,nickSize):0);scale=Math.min(1,Math.max(1,available(button))/Math.max(1,width));}handle.style.setProperty('transform',scale<1?'scaleX('+scale+')':'none','important');button.querySelector(summary?'.faction-full':'.faction-code').style.setProperty('font-size',factionSize+'px','important');}
+ if(phoneMatrix)factionSize=8;
+ for(const button of buttons){const nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');nick.style.setProperty('font-size',nickSize+'px','important');let scale=1;if(compactDesktop||phoneMatrix){const star=nick.querySelector('.captain-star'),width=widthAt(nick,nickSize)-(star?widthAt(star,nickSize):0);scale=Math.min(1,Math.max(1,available(button))/Math.max(1,width));}handle.style.setProperty('transform',scale<1?'scaleX('+scale+')':'none','important');button.querySelector(summary?'.faction-full':'.faction-code').style.setProperty('font-size',factionSize+'px','important');}
  // S49: keep one score font per phone matrix, shrinking only if a full range cannot fit.
  table.style.removeProperty('--s49-score-size');
  if(phoneMatrix){

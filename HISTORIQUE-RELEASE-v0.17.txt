@@ -1,0 +1,8 @@
+NOTE HISTORIQUE — ancienne numérotation de travail, remplacée par 0.16.3 PROD / 0.17 PREPROD. Ne pas suivre les anciennes consignes de déploiement.
+
+TMT — Beta 0.17 — PREPROD / candidat au déploiement — 2026-12-13
+Base cumulative : Beta 0.16.2.6. Changement de numéro de version uniquement ; aucune évolution fonctionnelle supplémentaire.
+Inclus : anglais par défaut, sélecteur en en-tête, dés à une pastille avec bordure commune, US recadré / UK comprimé, polonais (six langues), répartition statistique par période, format 3v3 avec les trois étapes manuelles habituelles et dernier match déduit (total sur 60). Formats 4/5/6/8 conservés. A26 exclue.
+Cache PWA, URLs de ressources, version affichée et métadonnées des rapports actualisés. Cible GitHub Pages et configuration Supabase de la base inchangées ; cette archive reste un candidat non déployé. Ne pas effacer les données navigateur ni les configurations du dépôt.
+SQL : aucune nouvelle migration pour la renumérotation. Pour la création de démos hébergées à 3 joueurs, le script séparé TMT_01625_demo_3_players.sql reste nécessaire s’il n’a pas déjà été appliqué ; le tester sur une base de recette avant PROD. Ne pas publier ce SQL dans le dépôt web.
+Recette héritée : voir RELEASE-v0.16.2.6.txt. Parcours 390/1440 px validé sur données simulées ; 320 px interrompu par timeout. Supabase réel non testé. La nouvelle recette de renumérotation contrôle la syntaxe JS, les URLs du cache PWA et l’intégrité des fichiers par comparaison avec la 0.16.2.6. Pas de nouvelle recette fonctionnelle complète.
