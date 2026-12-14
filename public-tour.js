@@ -1,0 +1,448 @@
+/* A27 / A28 — public catalogue and non-destructive guided tour. */
+(()=>{'use strict';
+const q=s=>document.querySelector(s), make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const words={
+ try:['Essayer TMT','Try TMT','TMT ausprobieren','Prova TMT','Prueba TMT','Wypróbuj TMT'], intro:['Découvre les estimations et les appariements sans inscription.','Explore team pairing and matchup analysis. No account required.','Entdecke Einschätzungen und Paarungen ohne Registrierung.','Scopri stime e abbinamenti senza registrazione.','Explora las estimaciones y emparejamientos sin registrarte.','Poznaj oceny i parowanie bez rejestracji.'], launch:['Lancer la démo','Launch demo','Demo starten','Avvia demo','Iniciar demo','Uruchom demo'], choose:["Choisis le tournoi à tester","Choose the tournament to try","Wähle das Turnier zum Testen","Scegli il torneo da provare","Elige el torneo que quieres probar","Wybierz turniej do przetestowania"], players:['joueurs par équipe','players per team','Spieler pro Team','giocatori per squadra','jugadores por equipo','graczy w drużynie'], empty:['Aucune démonstration publique disponible.','No public demo available.','Keine öffentliche Demo verfügbar.','Nessuna demo pubblica disponibile.','No hay demos públicas disponibles.','Brak publicznych demonstracji.'], fail:['Catalogue indisponible. Réessaie.','Catalogue unavailable. Try again.','Katalog nicht verfügbar. Erneut versuchen.','Catalogo non disponibile. Riprova.','Catálogo no disponible. Reintenta.','Katalog niedostępny. Spróbuj ponownie.'], retry:['Réessayer','Retry','Erneut versuchen','Riprova','Reintentar','Ponów'], pub:['Publique','Public','Öffentlich','Pubblica','Pública','Publiczna'], priv:['Privée','Private','Privat','Privata','Privada','Prywatna'], confirm:['Publier ce modèle ? Ses noms et listes seront accessibles à tous.','Publish this template? Its names and army lists will be accessible to everyone.','Vorlage veröffentlichen? Namen und Armeelisten sind dann für alle zugänglich.','Pubblicare il modello? Nomi e liste saranno accessibili a tutti.','¿Publicar el modelo? Los nombres y listas serán accesibles a todos.','Opublikować szablon? Nazwy i rozpiski będą dostępne dla wszystkich.'], hide:['Retirer du catalogue ? Les liens directs existants resteront valables.','Remove from the catalogue? Existing direct links remain valid.','Aus dem Katalog entfernen? Bestehende Direktlinks bleiben gültig.','Rimuovere dal catalogo? I link diretti restano validi.','¿Quitar del catálogo? Los enlaces directos seguirán siendo válidos.','Usunąć z katalogu? Istniejące linki pozostaną ważne.'], idle:['sessions sans contact serveur depuis plus de 30 jours','sessions without server contact for over 30 days','Sitzungen ohne Serverkontakt seit über 30 Tagen','sessioni senza contatto col server da oltre 30 giorni','sesiones sin contacto con el servidor durante más de 30 días','sesji bez kontaktu z serwerem od ponad 30 dni'], tour:['Visite guidée','Guided tour','Geführte Tour','Visita guidata','Visita guiada','Samouczek'], skip:['Passer','Skip tour','Überspringen','Salta','Omitir','Pomiń'], back:['Précédent','Back','Zurück','Indietro','Atrás','Wstecz'], next:['Suivant','Next','Weiter','Avanti','Siguiente','Dalej'], finish:['Terminer','Finish','Fertig','Fine','Finalizar','Zakończ'], book:['Voir le livre','Open book','Buch öffnen','Apri il libro','Abrir el libro','Otwórz książkę'], wait:["Choisis librement tes joueurs, indique le choix adverse, puis valide dans l’interface.","Choose your players freely, enter the opponent’s choices, then confirm on the board.","Wähle deine Spieler frei, erfasse die gegnerische Wahl und bestätige im Spielfeld.","Scegli liberamente i giocatori, indica la scelta avversaria e conferma nell’interfaccia.","Elige libremente a tus jugadores, indica la elección rival y confirma en el tablero.","Wybierz dowolnych graczy, wskaż wybór przeciwnika i zatwierdź na planszy."], unavailable:['Cette zone n’est pas encore disponible. Termine la préparation de la ronde.','This area is not available yet. Complete round preparation.','Dieser Bereich ist noch nicht verfügbar. Schließe die Rundenvorbereitung ab.','Questa area non è ancora disponibile. Completa la preparazione del turno.','Esta zona aún no está disponible. Completa la preparación de la ronda.','Ten obszar nie jest jeszcze dostępny. Ukończ przygotowanie rundy.'],
+};
+const steps=[
+[["Choisis le tournoi à tester","Choose the tournament to try","Wähle das Turnier zum Testen","Scegli il torneo da provare","Elige el torneo que quieres probar","Wybierz turniej do przetestowania"],["ETC : 8 joueurs par équipe. Inter-Régions : 6 joueurs par équipe.","ETC: 8 players per team. Inter-Régions: 6 players per team.","ETC: 8 Spieler pro Team. Inter-Régions: 6 Spieler pro Team.","ETC: 8 giocatori per squadra. Inter-Régions: 6 giocatori per squadra.","ETC: 8 jugadores por equipo. Inter-Régions: 6 jugadores por equipo.","ETC: 8 graczy w drużynie. Inter-Régions: 6 graczy w drużynie."]],
+[['Lance ta session','Launch your session','Starte deine Sitzung','Avvia la sessione','Inicia tu sesión','Rozpocznij sesję'],['Ta session est indépendante : tes modifications n’affectent pas le modèle ni les autres visiteurs.','Your session is independent: changes do not affect the template or other visitors.','Deine Sitzung ist unabhängig: Änderungen betreffen weder Vorlage noch andere Besucher.','La sessione è indipendente: le modifiche non toccano il modello né gli altri visitatori.','Tu sesión es independiente: los cambios no afectan al modelo ni a otros visitantes.','Twoja sesja jest niezależna: zmiany nie wpływają na szablon ani innych odwiedzających.']],
+[['Prépare la ronde','Prepare the round','Runde vorbereiten','Prepara il turno','Prepara la ronda','Przygotuj rundę'],['Identifie l’équipe adverse, le déploiement et l’objectif primaire. Enregistre si nécessaire.','Identify the opposing team, deployment and primary objective. Save if needed.','Prüfe Gegnerteam, Aufstellung und Primärziel. Speichere bei Bedarf.','Identifica squadra avversaria, schieramento e obiettivo primario. Salva se necessario.','Identifica rival, despliegue y objetivo primario. Guarda si hace falta.','Sprawdź przeciwnika, rozstawienie i cel główny. Zapisz w razie potrzeby.']],
+[["Consulte les listes","Read the army lists","Armeelisten lesen","Consulta le liste","Consulta las listas","Przejrzyj rozpiski"],["Clique sur un adversaire dont l’estimation est manquante pour consulter sa liste d’armée.","Select an opponent with a missing estimate to read their army list.","Wähle einen Gegner ohne Einschätzung, um seine Armeeliste zu lesen.","Seleziona un avversario senza stima per leggere la sua lista.","Selecciona un rival sin estimación para consultar su lista.","Wybierz przeciwnika bez oceny, aby przeczytać jego rozpiskę."]],
+[["Renseigne les estimations","Enter estimates","Einschätzungen eingeben","Inserisci le stime","Introduce estimaciones","Wprowadź oceny"],["Clique sur un bouton de score pour enregistrer ta fourchette de points. Coche ±5 si le matchup est explosif.","Click a score button to save your estimated points range. Tick ±5 for an explosive matchup.","Klicke auf eine Punktschaltfläche, um deine Spanne zu speichern. Markiere ±5 bei einem explosiven Matchup.","Clicca un pulsante di punteggio per salvare la stima. Seleziona ±5 per un incontro esplosivo.","Pulsa un botón de puntuación para guardar tu estimación. Marca ±5 si el cruce es explosivo.","Kliknij przycisk wyniku, aby zapisać przedział punktów. Zaznacz ±5 przy ryzykownym starciu."]],
+[["Complète une estimation oubliée","Complete a missing teammate estimate","Fehlende Einschätzung ergänzen","Completa una stima mancante","Completa una estimación olvidada","Uzupełnij brakującą ocenę"],["Un coéquipier a oublié une estimation. Clique sur « Modifier les estimations », sélectionne ce joueur, puis le matchup manquant. Compare les listes et clique sur un score pour l’enregistrer.","A teammate missed an estimate. Open Edit estimates, select that player and the missing matchup. Compare army lists and click a score to save.","Ein Mitspieler hat eine Einschätzung vergessen. Öffne Einschätzungen bearbeiten, wähle den Spieler und das fehlende Matchup. Vergleiche die Listen und speichere einen Punktebereich.","Un compagno ha dimenticato una stima. Apri Modifica stime, seleziona il giocatore e l’incontro mancante. Confronta le liste e salva un punteggio.","Un compañero olvidó una estimación. Abre Modificar estimaciones, selecciona al jugador y el cruce pendiente. Compara las listas y pulsa una puntuación para guardar.","Członek drużyny zapomniał o ocenie. Otwórz Edytuj oceny, wybierz gracza i brakujące starcie. Porównaj rozpiski i zapisz wynik."]],
+[["Signale un matchup explosif","Flag an explosive matchup","Explosives Matchup markieren","Segnala un incontro esplosivo","Marca un cruce explosivo","Oznacz ryzykowne starcie"],["Après discussion, un doute subsiste sur un autre matchup déjà estimé. Ouvre cette estimation, coche « Matchup explosif (±5 points) », puis clique sur le score existant pour enregistrer le risque sans changer la fourchette.","After discussion, another already rated matchup remains uncertain. Open that estimate, tick Explosive matchup (±5 points), then click its existing score to save the risk without changing the range.","Nach der Diskussion bleibt ein anderes bereits bewertetes Matchup unsicher. Öffne die Einschätzung, markiere Explosives Matchup (±5 Punkte) und klicke den bisherigen Punktebereich.","Dopo un confronto, resta un dubbio su un altro incontro già valutato. Apri la stima, seleziona Incontro esplosivo (±5 punti) e clicca il punteggio esistente senza cambiare l’intervallo.","Tras hablarlo, persisten dudas sobre otro cruce ya estimado. Abre la estimación, marca Cruce explosivo (±5 puntos) y pulsa la puntuación existente sin cambiar el intervalo.","Po dyskusji pozostają wątpliwości co do innego ocenionego starcia. Otwórz ocenę, zaznacz Ryzykowne starcie (±5 punktów) i kliknij dotychczasowy wynik, nie zmieniając przedziału."]],
+[["Lis la matrice collective","Read the team matrix","Teammatrix lesen","Leggi la matrice","Lee la matriz colectiva","Odczytaj macierz drużyny"],["Lignes : ton équipe. Colonnes : les adversaires. Réfléchis soigneusement à chaque estimation : elles influencent l’ensemble de l’appariement.","Rows: your team. Columns: opponents. Think carefully about every estimate: they influence the entire pairing process.","Zeilen: dein Team. Spalten: Gegner. Überlege jede Einschätzung sorgfältig: Sie beeinflusst den gesamten Paarungsprozess.","Righe: la tua squadra. Colonne: avversari. Valuta ogni stima attentamente: influisce su tutti gli abbinamenti.","Filas: tu equipo. Columnas: rivales. Reflexiona sobre cada estimación: influye en todo el emparejamiento.","Wiersze: twoja drużyna. Kolumny: przeciwnicy. Przemyśl każdą ocenę: wpływa na cały proces parowania."]],
+[["Choisis une stratégie","Choose a strategy","Strategie wählen","Scegli una strategia","Elige una estrategia","Wybierz strategię"],["Compare les trois stratégies. Survole une stratégie ou clique sur son sceau pour lire les explications. Les joueurs conseillés seront mis en évidence en doré. Tu restes libre de tes choix.","Compare the three strategies. Hover over a strategy or click its seal to read the explanation. Recommended players will be highlighted in gold. The choice remains yours.","Vergleiche die drei Strategien. Fahre mit der Maus darüber oder klicke auf das Siegel für Erklärungen. Empfohlene Spieler werden golden hervorgehoben. Du entscheidest frei.","Confronta le tre strategie. Passa il mouse o clicca sul sigillo per leggere le spiegazioni. I giocatori consigliati saranno evidenziati in oro. La scelta resta tua.","Compara las tres estrategias. Pasa el cursor o pulsa el sello para leer la explicación. Los jugadores recomendados se destacarán en dorado. Tú decides.","Porównaj trzy strategie. Najedź kursorem lub kliknij pieczęć, aby przeczytać wyjaśnienie. Zalecani gracze będą wyróżnieni na złoto. Wybór należy do ciebie."]],
+[["Passe en plein écran","Switch to full screen","Zum Vollbild wechseln","Passa a schermo intero","Activa la pantalla completa","Włącz pełny ekran"],["Clique sur « Plein écran » pour agrandir la zone d’appariement et disposer d’un maximum de place pour les joueurs et la matrice.","Click Full screen to expand the pairing area and make more room for the players and matrix.","Klicke auf Vollbild, um den Paarungsbereich zu vergrößern und mehr Platz für Spieler und Matrix zu erhalten.","Clicca su Schermo intero per ampliare l’area di abbinamento e avere più spazio per giocatori e matrice.","Pulsa Pantalla completa para ampliar la zona de emparejamiento y disponer de más espacio para jugadores y matriz.","Kliknij Pełny ekran, aby powiększyć obszar parowania i zyskać więcej miejsca na graczy i macierz."]],
+[["Repère les deux pools","Locate the two player pools","Die beiden Spielerpools erkennen","Individua i due pool","Localiza los dos grupos","Znajdź obie pule graczy"],["Les joueurs adverses sont dans le pool supérieur et ceux de ton équipe dans le pool inférieur. La zone centrale montre les défenseurs et attaquants proposés. La matrice aide à comparer les matchups.","Opponents are in the upper pool and your team in the lower pool. The central area shows defenders and offered attackers. The matrix helps you compare matchups.","Gegner stehen im oberen Pool, dein Team im unteren. Zentral stehen Verteidiger und angebotene Angreifer. Die Matrix hilft beim Vergleich.","Gli avversari sono nel pool superiore, la tua squadra in quello inferiore. Al centro ci sono difensori e attaccanti proposti. La matrice aiuta a confrontare gli incontri.","Los rivales están en el grupo superior y tu equipo en el inferior. En el centro aparecen defensores y atacantes propuestos. La matriz ayuda a comparar cruces.","Przeciwnicy są w górnej puli, twoja drużyna w dolnej. W centrum są obrońcy i zaproponowani atakujący. Macierz pomaga porównać starcia."]],
+[["Choisis les défenseurs","Choose defenders","Verteidiger wählen","Scegli i difensori","Elige defensores","Wybierz obrońców"],["Choisis librement ton défenseur, puis indique le défenseur adverse. Clique sur « Valider les défenseurs » pour continuer.","Freely choose your defender, then enter the opposing defender. Click Confirm defenders to continue.","Wähle frei deinen Verteidiger und erfasse dann den Gegner. Bestätige die Verteidiger, um fortzufahren.","Scegli liberamente il difensore e indica quello avversario. Conferma i difensori per continuare.","Elige libremente tu defensor e indica el rival. Valida los defensores para continuar.","Wybierz dowolnego obrońcę i wskaż obrońcę przeciwnika. Zatwierdź obrońców, aby kontynuować."]],
+[["Propose les attaquants","Offer attackers","Angreifer anbieten","Proponi gli attaccanti","Propón atacantes","Zaproponuj atakujących"],["Choisis librement tes deux attaquants et indique ceux de l’adversaire. Clique sur « Valider les attaquants ».","Freely choose two attackers and enter the opponent’s offers. Click Confirm attackers.","Wähle frei zwei Angreifer und erfasse die gegnerischen Angebote. Bestätige die Angreifer.","Scegli liberamente due attaccanti e indica quelli avversari. Conferma gli attaccanti.","Elige libremente dos atacantes e indica las propuestas rivales. Valida los atacantes.","Wybierz dowolnych dwóch atakujących i wskaż propozycje przeciwnika. Zatwierdź atakujących."]],
+[["Où retenir les attaquants ?","Where to retain attackers?","Wo Angreifer auswählen?","Dove scegliere gli attaccanti?","¿Dónde elegir atacantes?","Gdzie wybrać atakujących?"],["Les deux attaquants proposés sont visibles dans leur pool et dans la zone centrale face au défenseur. Tu peux cliquer sur un joueur à l’un ou l’autre endroit : la sélection est identique.","The two offered attackers appear in their pool and in the central area opposite the defender. Click a player in either location: both select the same player.","Die zwei angebotenen Angreifer stehen im Pool und zentral gegenüber dem Verteidiger. Du kannst einen Spieler an beiden Stellen auswählen.","I due attaccanti proposti sono nel pool e nella zona centrale di fronte al difensore. Puoi selezionare un giocatore in entrambi i punti.","Los dos atacantes propuestos aparecen en su grupo y en el centro frente al defensor. Puedes seleccionar al mismo jugador en cualquiera de las dos zonas.","Dwóch zaproponowanych atakujących widać w puli i w centrum naprzeciw obrońcy. Możesz wybrać tego samego gracza w obu miejscach."]],
+[["Repère les joueurs conseillés","Identify recommended players","Empfohlene Spieler erkennen","Individua i giocatori consigliati","Identifica los jugadores recomendados","Rozpoznaj zalecanych graczy"],["Les joueurs mis en évidence en doré sont conseillés par le moteur selon ta stratégie. Le même joueur peut être mis en évidence dans les deux zones. Ce sont des conseils : tu peux choisir un autre attaquant proposé.","Players highlighted in gold are recommended by the engine based on your strategy. The same player can be highlighted in both areas. These are suggestions: you can choose another offered attacker.","Golden hervorgehobene Spieler empfiehlt der Algorithmus anhand deiner Strategie. Derselbe Spieler kann in beiden Bereichen markiert sein. Du kannst einen anderen angebotenen Angreifer wählen.","I giocatori evidenziati in oro sono consigliati dal motore in base alla strategia. Lo stesso giocatore può essere evidenziato in entrambe le zone. Puoi scegliere un altro attaccante proposto.","Los jugadores destacados en dorado son recomendaciones del motor según tu estrategia. Un mismo jugador puede aparecer destacado en ambas zonas. Puedes elegir otro atacante propuesto.","Gracze wyróżnieni na złoto są zalecani przez silnik na podstawie strategii. Ten sam gracz może być wyróżniony w obu miejscach. Możesz wybrać innego zaproponowanego atakującego."]],
+[["Accepte les attaquants","Accept attackers","Angreifer annehmen","Accetta gli attaccanti","Acepta atacantes","Zaakceptuj atakujących"],["Retiens librement un attaquant adverse et indique le choix de l’adversaire. Valide l’appariement, puis répète les cycles nécessaires.","Freely accept an opposing attacker and record the opponent’s choice. Confirm the pairing and repeat as needed.","Wähle frei einen gegnerischen Angreifer und erfasse die Gegenwahl. Bestätige die Paarung und wiederhole bei Bedarf.","Scegli liberamente un attaccante avversario e indica la scelta del rivale. Conferma l’abbinamento e ripeti se serve.","Elige libremente un atacante rival e indica la elección del adversario. Valida el emparejamiento y repite si hace falta.","Wybierz dowolnego atakującego przeciwnika i wskaż jego wybór. Zatwierdź parowanie i powtórz cykle."]],
+[["La matrice s’actualise","The matrix updates","Die Matrix wird aktualisiert","La matrice si aggiorna","La matriz se actualiza","Macierz się aktualizuje"],["Après validation d’un appariement, les lignes et colonnes des joueurs déjà appariés sont estompées. Les matchs validés portent une coche ✓. Tu peux te concentrer sur les matchups encore possibles pour le prochain cycle.","After a pairing is confirmed, rows and columns of paired players are faded. Confirmed matchups have a ✓. Focus on the matchups still available for the next cycle.","Nach der Bestätigung werden Zeilen und Spalten bereits gepaarter Spieler abgeblendet. Bestätigte Paarungen tragen ein ✓. Konzentriere dich auf die noch möglichen Matchups.","Dopo la conferma, le righe e le colonne dei giocatori già abbinati si attenuano. Gli incontri confermati hanno un ✓. Concentrati sugli incontri ancora possibili.","Tras confirmar, las filas y columnas de los jugadores ya emparejados se atenúan. Los cruces confirmados llevan un ✓. Céntrate en los cruces aún posibles.","Po zatwierdzeniu wiersze i kolumny sparowanych graczy zostają przygaszone. Zatwierdzone starcia mają ✓. Skup się na pozostałych możliwych starciach."]],
+[['Consulte le résultat','Review the results','Ergebnis prüfen','Consulta il risultato','Consulta el resultado','Sprawdź wynik'],['Lis les matchs confirmés et le total prévisionnel de l’équipe.','Review the confirmed matchups and estimated team total.','Prüfe bestätigte Paarungen und die geschätzte Teamsumme.','Leggi gli abbinamenti confermati e il totale stimato.','Revisa los cruces confirmados y el total estimado del equipo.','Sprawdź potwierdzone pary i przewidywaną sumę drużyny.']],
+[['Continue avec le livre','Keep track with the book','Mit dem Buch fortfahren','Prosegui con il libro','Continúa con el libro','Kontynuuj z książką'],['Le livre indique ta progression. Clique sur l’étape en cours pour éclairer la zone à renseigner pendant cinq secondes.','The book tracks your progress. Select the current step to highlight the area where you need to act for five seconds.','Das Buch zeigt deinen Fortschritt. Wähle den aktuellen Schritt, um den Bereich fünf Sekunden hervorzuheben.','Il libro mostra i progressi. Seleziona il passo corrente per evidenziare l’area per cinque secondi.','El libro muestra tu progreso. Selecciona el paso actual para iluminar la zona durante cinco segundos.','Książka pokazuje postęp. Wybierz bieżący krok, aby podświetlić obszar na pięć sekund.']]
+];
+const lang=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang), tr=a=>a[Math.max(0,lang)]??a[1], t=k=>tr(words[k]);
+const b=(key,fn,cls='')=>{const e=make('button',cls,t(key));e.type='button';e.addEventListener('click',fn);return e;};
+
+/* A30 — public landing page. Illustrations never expose real invitation URLs. */
+const homeWords={
+ strategyPreview:["Sélection de la stratégie","Strategy selection","Strategieauswahl","Scelta della strategia","Selección de estrategia","Wybór strategii"],
+ strategyPreviewDesc:["Compare les trois stratégies d’appariement et choisis celle adaptée à ton équipe.","Compare the three pairing strategies and choose the one that suits your team.","Vergleiche die drei Paarungsstrategien und wähle die passende für dein Team.","Confronta le tre strategie di abbinamento e scegli quella adatta alla tua squadra.","Compara las tres estrategias de emparejamiento y elige la más adecuada para tu equipo.","Porównaj trzy strategie parowania i wybierz odpowiednią dla swojej drużyny."],
+
+ easeLead:["Une interface pensée pour une utilisation intuitive sur ordinateur et smartphone. Les joueurs et capitaines accèdent à leur espace via un lien, sans création de compte ni inscription. Seul l’administrateur doit s’authentifier.","Designed for intuitive use on desktop and mobile. Players and captains access their workspace through a link — no account creation or registration required. Only administrators need to sign in.","Für eine intuitive Nutzung am Computer und Smartphone entwickelt. Spieler und Kapitäne greifen über einen Link auf ihren Bereich zu – ohne Kontoerstellung oder Registrierung. Nur Administratoren müssen sich anmelden.","Progettato per un uso intuitivo su computer e smartphone. Giocatori e capitani accedono tramite un link, senza creare un account né registrarsi. Solo gli amministratori devono autenticarsi.","Diseñado para un uso intuitivo en ordenador y móvil. Los jugadores y capitanes acceden mediante un enlace, sin crear una cuenta ni registrarse. Solo los administradores deben iniciar sesión.","Zaprojektowany z myślą o intuicyjnej obsłudze na komputerze i telefonie. Gracze i kapitanowie uzyskują dostęp przez link, bez zakładania konta i rejestracji. Tylko administratorzy muszą się zalogować."],
+ offlineLead:["Après le chargement initial des données, la saisie des estimations et le moteur d’appariement fonctionnent également hors ligne ; les estimations en attente sont synchronisées au retour de la connexion.","Once the data is loaded, estimates can be entered offline and the pairing engine works without an internet connection. Pending estimates sync when the connection returns.","Nach dem Laden der Daten können Einschätzungen offline erfasst werden; auch der Paarungsmotor funktioniert ohne Internet. Ausstehende Einschätzungen werden bei erneuter Verbindung synchronisiert.","Dopo il caricamento dei dati, le stime possono essere inserite offline e il motore di abbinamento funziona senza Internet. Le stime in attesa vengono sincronizzate al ritorno della connessione.","Tras cargar los datos, se pueden introducir estimaciones sin conexión y el motor de emparejamiento funciona sin Internet. Las estimaciones pendientes se sincronizan al recuperar la conexión.","Po wczytaniu danych można wpisywać oceny offline, a silnik parowania działa bez Internetu. Oczekujące oceny synchronizują się po powrocie połączenia."],
+ strategyFlow:["Choix de la stratégie","Choose a strategy","Strategie wählen","Scelta della strategia","Elegir estrategia","Wybór strategii"],
+ strategyFlowDesc:["Le capitaine choisit une stratégie : défensive, équilibrée ou offensive.","The captain chooses a strategy: defensive, balanced or offensive.","Der Kapitän wählt eine defensive, ausgewogene oder offensive Strategie.","Il capitano sceglie una strategia: difensiva, equilibrata o offensiva.","El capitán elige una estrategia: defensiva, equilibrada u ofensiva.","Kapitan wybiera strategię: defensywną, zrównoważoną lub ofensywną."],
+ pairingFlow:["Appariement","Pairing","Paarung","Abbinamenti","Emparejamiento","Parowanie"],
+ pairingFlowDesc:["L’assistant recommande les choix à chaque cycle, même hors ligne.","The assistant recommends choices at each pairing cycle, even offline.","Der Assistent empfiehlt Entscheidungen in jedem Paarungszyklus, auch offline.","L’assistente suggerisce le scelte a ogni ciclo di abbinamento, anche offline.","El asistente recomienda opciones en cada ciclo de emparejamiento, incluso sin conexión.","Asystent podpowiada decyzje w każdym cyklu parowania, również offline."],
+ riskPreview:["Matchup explosif (±5 points)","Explosive matchup (±5 points)","Explosives Matchup (±5 Punkte)","Incontro esplosivo (±5 punti)","Cruce explosivo (±5 puntos)","Ryzykowne starcie (±5 punktów)"],
+
+ htmlPreview:["Aperçu HTML · données fictives","HTML preview · fictional data","HTML-Vorschau · fiktive Daten","Anteprima HTML · dati fittizi","Vista HTML · datos ficticios","Podgląd HTML · fikcyjne dane"],
+ enlarge:["Agrandir l’aperçu","Enlarge preview","Vorschau vergrößern","Ingrandisci anteprima","Ampliar vista","Powiększ podgląd"],
+ closePreview:["Fermer","Close","Schließen","Chiudi","Cerrar","Zamknij"],
+ ownTeam:["Notre équipe","Our team","Unser Team","La nostra squadra","Nuestro equipo","Nasza drużyna"],
+ awayTeam:["Équipe adverse","Opposing team","Gegnerteam","Squadra avversaria","Equipo rival","Drużyna przeciwna"],
+ phasePreview:["Choix des attaquants","Offer attackers","Angreifer anbieten","Proponi gli attaccanti","Proponer atacantes","Zaproponuj atakujących"],
+ chooseAttackers:["Valider les attaquants","Confirm attackers","Angreifer bestätigen","Conferma gli attaccanti","Validar atacantes","Zatwierdź atakujących"],
+
+ headline:["Toutes les estimations de ton équipe. Une seule matrice.","Every player's estimates. One shared matrix.","Alle Spielereinschätzungen. Eine gemeinsame Matrix.","Le stime di tutti i giocatori. Un’unica matrice condivisa.","Las estimaciones de todos los jugadores. Una matriz compartida.","Oceny wszystkich graczy. Jedna wspólna macierz."],
+ lead:["Conçu spécialement pour les tournois par équipes du 9e Âge, TMT simplifie la préparation des appariements. Les listes d’armée et les estimations de chaque joueur sont centralisées dans une matrice collective pour le capitaine, qui peut compléter les estimations manquantes.","Built specifically for The 9th Age team tournaments, TMT makes pairing preparation simple and intuitive. It brings army lists and every player's matchup estimates together in a shared matrix for the captain, who can also fill in missing estimates.","Speziell für Teamturniere von The 9th Age entwickelt, vereinfacht TMT die Vorbereitung der Paarungen. Armeelisten und Matchup-Einschätzungen aller Spieler werden in einer gemeinsamen Matrix für den Kapitän gebündelt, der fehlende Einschätzungen ergänzen kann.","Progettato appositamente per i tornei a squadre di The 9th Age, TMT semplifica la preparazione degli abbinamenti. Riunisce liste e stime di ogni giocatore in una matrice condivisa per il capitano, che può anche completare le stime mancanti.","Diseñado específicamente para torneos por equipos de The 9th Age, TMT facilita la preparación de los emparejamientos. Reúne las listas de ejército y las estimaciones de cada jugador en una matriz compartida para el capitán, que también puede completar las estimaciones pendientes.","TMT został zaprojektowany specjalnie z myślą o turniejach drużynowych The 9th Age, aby ułatwić przygotowanie parowań. Zbiera rozpiski armii i oceny starć wszystkich graczy we wspólnej macierzy dla kapitana, który może też uzupełnić brakujące oceny."],
+ how:["Comment fonctionne TMT ?","How does TMT work?","Wie funktioniert TMT?","Come funziona TMT?","¿Cómo funciona TMT?","Jak działa TMT?"],
+ admin:["Administrateur","Administrator","Administrator","Amministratore","Administrador","Administrator"],
+ adminDesc:["Crée le tournoi et les équipes.","Creates the tournament and teams.","Erstellt Turnier und Teams.","Crea il torneo e le squadre.","Crea el torneo y los equipos.","Tworzy turniej i drużyny."],
+ captain:["Capitaine","Captain","Kapitän","Capitano","Capitán","Kapitan"],
+ captainDesc:["Reçoit son lien personnel privé.","Receives a private personal link.","Erhält einen privaten persönlichen Link.","Riceve un link personale privato.","Recibe su enlace personal privado.","Otrzymuje prywatny link osobisty."],
+ link:["Lien commun et estimations","Shared link and estimates","Teamlink und Einschätzungen","Link e stime","Enlace y estimaciones","Wspólny link i oceny"],
+ linkDesc:["Le capitaine partage le lien ; les joueurs choisissent leur profil et saisissent leurs estimations.","The captain shares the link; players select their profile and enter estimates.","Der Kapitän teilt den Link; die Spieler wählen ihr Profil und geben ihre Einschätzungen ein.","Il capitano condivide il link; i giocatori scelgono il profilo e inseriscono le stime.","El capitán comparte el enlace; los jugadores eligen su perfil e introducen estimaciones.","Kapitan udostępnia link; gracze wybierają profil i wpisują oceny."],
+ player:["Joueurs","Players","Spieler","Giocatori","Jugadores","Gracze"],
+ playerDesc:["Choisissent leur profil et renseignent leurs estimations.","Choose their profile and enter estimates.","Wählen ihr Profil und erfassen Einschätzungen.","Scelgono il profilo e inseriscono le stime.","Eligen su perfil e introducen estimaciones.","Wybierają profil i wprowadzają oceny."],
+ private:["Le lien du capitaine reste privé. Le lien commun est réservé à son équipe.","The captain's link stays private. The shared link is for their team only.","Der Kapitänslink bleibt privat. Der gemeinsame Link ist nur für das Team.","Il link del capitano resta privato. Quello condiviso è riservato alla squadra.","El enlace del capitán es privado. El enlace común es solo para su equipo.","Link kapitana pozostaje prywatny. Wspólny link jest tylko dla drużyny."],
+ preview:["Découvre l’outil","Explore the tool","Entdecke das Tool","Scopri lo strumento","Descubre la herramienta","Poznaj narzędzie"],
+ profile:["Choix du profil","Choose a profile","Profil auswählen","Scegli il profilo","Elige un perfil","Wybierz profil"],
+ profileDesc:["Chaque joueur ouvre le lien de son équipe et sélectionne son profil.","Each player opens the team link and selects their profile.","Jeder Spieler öffnet den Teamlink und wählt sein Profil.","Ogni giocatore apre il link della squadra e sceglie il profilo.","Cada jugador abre el enlace del equipo y elige su perfil.","Każdy gracz otwiera link drużyny i wybiera profil."],
+ estimates:["Listes et estimations","Lists and estimates","Listen und Einschätzungen","Liste e stime","Listas y estimaciones","Rozpiski i oceny"],
+ estimatesDesc:["Consulte les listes, renseigne tes scores et signale les matchups explosifs.","Read army lists, enter scores and flag explosive matchups.","Lies Armeelisten, erfasse Punkte und markiere explosive Matchups.","Consulta le liste, inserisci i punteggi e segnala gli incontri esplosivi.","Consulta listas, introduce puntuaciones y marca cruces explosivos.","Czytaj rozpiski, wpisuj wyniki i oznaczaj ryzykowne starcia."],
+ matrix:["Matrice collective","Team matrix","Teammatrix","Matrice della squadra","Matriz colectiva","Macierz drużyny"],
+ matrixDesc:["Toutes les estimations dans une matrice partagée. Le capitaine peut compléter les valeurs manquantes.","All estimates in one shared matrix. The captain can fill in missing values.","Alle Einschätzungen in einer gemeinsamen Matrix. Der Kapitän kann fehlende Werte ergänzen.","Tutte le stime in una matrice condivisa. Il capitano può completare i valori mancanti.","Todas las estimaciones en una matriz compartida. El capitán puede completar los valores pendientes.","Wszystkie oceny we wspólnej macierzy. Kapitan może uzupełnić brakujące wartości."],
+ pairing:["Assistant d’appariement","Pairing assistant","Paarungsassistent","Assistente abbinamenti","Asistente de emparejamiento","Asystent parowania"],
+ pairingDesc:["Compare trois stratégies et suis les cycles d’appariement, avec des recommandations pour guider tes choix.","Compare three strategies and follow pairing cycles, with recommendations to guide your choices.","Vergleiche drei Strategien und folge den Paarungszyklen mit Empfehlungen für deine Entscheidungen.","Confronta tre strategie e segui i cicli con consigli per le tue scelte.","Compara tres estrategias y sigue los ciclos con recomendaciones para orientar tus decisiones.","Porównaj trzy strategie i przejdź przez cykle z rekomendacjami wspierającymi wybory."],
+ illustration:["Illustration · données fictives","Illustration · fictional data","Illustration · fiktive Daten","Illustrazione · dati fittizi","Ilustración · datos ficticios","Ilustracja · fikcyjne dane"],
+ screenshot:["Capture de TMT · données fictives","TMT screenshot · fictional data","TMT-Screenshot · fiktive Daten","Schermata TMT · dati fittizi","Captura de TMT · datos ficticios","Zrzut TMT · fikcyjne dane"],
+ access:["Lien commun de l’équipe","Shared team link","Gemeinsamer Teamlink","Link della squadra","Enlace del equipo","Wspólny link drużyny"],
+ chooseProfile:["Sélectionne ton profil","Select your profile","Wähle dein Profil","Seleziona il profilo","Elige tu perfil","Wybierz profil"],
+ myEstimates:["Mes estimations","My estimates","Meine Einschätzungen","Le mie stime","Mis estimaciones","Moje oceny"],
+ test:["Tester la démo","Try the demo","Demo ausprobieren","Prova la demo","Prueba la demo","Wypróbuj demo"],
+ noAccount:["Joueurs et capitaines · sans inscription","Players and captains · no sign-up","Spieler und Kapitäne · ohne Registrierung","Giocatori e capitani · senza registrazione","Jugadores y capitanes · sin registro","Gracze i kapitanowie · bez rejestracji"],
+ adminAccess:["Connexion administrateur","Administrator sign-in","Administrator-Anmeldung","Accesso amministratore","Acceso de administrador","Logowanie administratora"],
+ returnHome:["Retour à l’accueil","Back to home","Zurück zur Startseite","Torna alla pagina iniziale","Volver al inicio","Powrót do strony głównej"],
+};
+const ht=k=>tr(homeWords[k]),homeURL=admin=>{const u=new URL(location.href);u.hash='';if(admin)u.searchParams.set('admin','1');else u.searchParams.delete('admin');return u.href;},adminMode=new URLSearchParams(location.search).get('admin')==='1';
+function homeLink(text,href,cls){const a=make('a',cls,text);a.href=href;return a;}
+function previewCard(key,desc,kind){const f=make('figure','a30-preview'),stage=make('div','a30-stage'),caption=make('figcaption','');caption.append(make('strong','a36-caption-title',ht(key)),make('p','a36-caption-description',ht(desc)),make('small','a36-caption-note',ht(kind)));f.append(stage,caption);return {f,stage};}
+
+/* A30 — isolated, read-only HTML previews using the app's identities, emblems,
+   score colours and component markup. No session, database data or event handlers. */
+const previewOwn=['EOS','DE','DL','BH','HE','KOE'].map((code,i)=>previewPlayer(code,'A'+(i+1)));
+const previewAway=['HE','ID','KOE','WDG','SA','VC'].map((code,i)=>previewPlayer(code,'B'+(i+1)));
+function previewPlayer(code,nick){return {id:'preview-'+nick,name:nick,nickname:nick,faction:Object.keys(factionCodes).find(k=>factionCodes[k]===code)};}
+const previewScores=[
+ ['14-16','11-13','7-9','4-6','17-20','10'],
+ ['7-9','17-20','14-16','10','4-6','11-13'],
+ ['11-13','4-6','10','14-16','7-9','0-3'],
+ ['0-3','7-9','17-20','11-13','14-16','4-6'],
+ ['14-16','10','4-6','7-9','11-13','17-20'],
+ ['10','14-16','11-13','17-20','0-3','7-9']
+];
+const pv=(tag,cls,txt)=>make(tag,cls,txt);
+function pvProfile(){
+ const box=pv('div','a34-profile'),grid=pv('div','players a34-profiles');
+ for(const p of previewOwn){const item=pv('div','profile'),em=pv('div','emblem');em.append(iconFor(p));item.append(em,playerNameNode(p,'strong','',false),pv('small','',factionLabel(p.faction)));grid.append(item);}
+ box.append(grid);return box;
+}
+function pvEstimates(){
+ const box=pv('div','a34-estimates');const progress=pv('div','a36-estimate-progress','5/6');progress.setAttribute('aria-label',ht('myEstimates')+' · 5/6');box.append(progress);
+ for(let j=0;j<previewAway.length;j++){const p=previewAway[j],v=j===1?'':previewScores[0][j],row=pv('div','foe '+(v?'done':'todo')),identity=pv('span','');identity.append(playerNameNode(p,'strong','',false),pv('small','',factionLabel(p.faction)));row.append(emblem(p),identity,pv('span','mark '+(color(v)||''),v||'…'));box.append(row);}
+ return box;
+}
+function pvIdentity(p){
+ // person() supplies the same visual identity as the actual matrix; discard
+ // the button and its handler/data attributes, so preview names cannot open real lists.
+ const original=person(p),display=pv('div','person short-faction');display.dataset.faction=original.dataset.faction;display.style.setProperty('--faction-tint',factionTints[original.dataset.faction]||'#ede9df');display.append(...original.childNodes);return display;
+}
+function pvMatrix(){
+ const box=pv('div','a34-matrix'),table=pv('table','a34-table'),head=pv('thead',''),row=pv('tr','');
+ table.setAttribute('aria-label',ht('matrix')+' · 6 × 6');
+ row.append(pv('th','a34-corner',''));
+ for(const p of previewAway){const th=pv('th','');th.scope='col';th.append(pvIdentity(p));row.append(th);}
+ head.append(row);table.append(head);const tbody=pv('tbody','');
+ for(let i=0;i<previewOwn.length;i++){const tr=pv('tr',''),th=pv('th','');th.scope='row';th.append(pvIdentity(previewOwn[i]));tr.append(th);for(const [k,v] of previewScores[i].entries()){const td=pv('td',color(v),v);if(i===0&&k===3){td.classList.add('a14-risk-cell','a38-risk-preview');const flag=pv('span','a14-risk-label','±5');flag.title=ht('riskPreview');td.title=ht('riskPreview');td.setAttribute('aria-label',v+' · '+ht('riskPreview'));td.append(flag);}tr.append(td);}tbody.append(tr);}
+ table.append(tbody);box.append(pv('div','a34-matrix-context',ht('ownTeam')+' / '+ht('awayTeam')),table);return box;
+}
+/* Same strategy names, descriptions, medallions and seal as the native
+   pairing selector. A read-only presentation; no state or click handlers. */
+// Sandboxed opaque-origin frames cannot rely on the parent service worker.
+ // Never add allow-same-origin just to make a decorative preview available offline.
+function pvOfflineNotice(key){
+ const box=pv('div','a34-offline-preview');
+ box.setAttribute('role','status');
+ box.append(pv('strong','',ht(key)),pv('p','',tr([
+  'Aperçu disponible à la reconnexion. Les données de tournoi déjà chargées restent utilisables hors ligne.',
+  'Preview available when reconnected. Previously loaded tournament data remains available offline.',
+  'Vorschau nach Wiederverbindung verfügbar. Bereits geladene Turnierdaten bleiben offline nutzbar.',
+  'Anteprima disponibile al ripristino della connessione. I dati del torneo già caricati restano disponibili offline.',
+  'Vista previa disponible al reconectar. Los datos del torneo ya cargados siguen disponibles sin conexión.',
+  'Podgląd dostępny po odzyskaniu połączenia. Wczytane dane turnieju pozostają dostępne offline.'
+ ])));
+ return box;
+}
+function pvStrategy(){
+ if(!navigator.onLine)return pvOfflineNotice('strategyPreview');
+ const frame=pv('iframe','a42-real-strategy');
+ frame.title=ht('strategyPreview')+' · '+ht('htmlPreview');
+ frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
+ frame.src='./strategy-preview.html?v=0.17-prod-20261214-r3&lang='+encodeURIComponent(TMTI18n.lang);
+ return frame;
+}
+function pvPairing(){
+ if(!navigator.onLine)return pvOfflineNotice('pairing');
+ const frame=pv('iframe','a35-real-pairing');
+ frame.title=ht('pairing')+' · '+ht('htmlPreview');
+ frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
+ frame.src='./pairing-preview.html?v=0.17-prod-20261214-r3&lang='+encodeURIComponent(TMTI18n.lang);
+ return frame;
+}
+let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
+function fitPreview(stage){
+ const canvas=stage.firstElementChild;if(!canvas)return;const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const width=canvas.offsetWidth||540,height=canvas.offsetHeight||408;
+ canvas.style.setProperty('--a34-scale',String(Math.min(rect.width/width,rect.height/height)));
+}
+const previewObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(e=>fitPreview(e.target))):null;
+function watchPreview(stage){previewObserver?.observe(stage);requestAnimationFrame(()=>fitPreview(stage));}
+function openPreview(key,build,trigger){
+ if(!previewDialog){
+  previewDialog=pv('dialog','a34-dialog');previewHeading=pv('h3','a34-dialog-title');previewHeading.id='a34-preview-title';previewDialog.setAttribute('aria-labelledby',previewHeading.id);
+  const close=pv('button','a34-close',ht('closePreview'));close.type='button';close.onclick=()=>previewDialog.close();
+  const bar=pv('div','a34-dialog-head');bar.append(previewHeading,close);previewZoomStage=pv('div','a34-stage a34-zoom-stage');previewDialog.append(bar,previewZoomStage,pv('p','a34-dialog-note',ht('htmlPreview')));document.body.append(previewDialog);
+  previewDialog.addEventListener('close',()=>{previewZoomStage.replaceChildren();previewFocus?.focus({preventScroll:true});});watchPreview(previewZoomStage);
+ }
+ previewFocus=trigger;previewHeading.textContent=ht(key);previewDialog.classList.toggle('a35-pairing-dialog',build===pvPairing);previewDialog.classList.toggle('a42-strategy-dialog',build===pvStrategy);previewZoomStage.replaceChildren(pvCanvas(build));previewDialog.showModal();requestAnimationFrame(()=>fitPreview(previewZoomStage));
+}
+function pvCanvas(build){const canvas=pv('div','a34-canvas'+(build===pvPairing?' a35-pairing-canvas':build===pvStrategy?' a41-strategy-canvas':''));canvas.append(build());return canvas;}
+function htmlPreviewCard(key,desc,build){
+ const {f,stage}=previewCard(key,desc,'htmlPreview');f.dataset.preview=key;stage.classList.add('a34-stage');if(build===pvStrategy){f.classList.add('a41-strategy-card');stage.classList.add('a41-strategy-stage');}if(build===pvPairing){f.classList.add('a39-pairing-wide');stage.classList.add('a39-pairing-stage');}stage.append(pvCanvas(build));watchPreview(stage);
+ const enlarge=pv('button','a34-enlarge',ht('enlarge'));enlarge.type='button';enlarge.setAttribute('aria-label',ht('enlarge')+' : '+ht(key));enlarge.onclick=()=>openPreview(key,build,enlarge);f.querySelector('figcaption').append(enlarge);return f;
+}
+window.addEventListener('resize',()=>document.querySelectorAll('.a34-stage').forEach(fitPreview));
+function refreshPreviewConnectivity(){
+ for(const canvas of document.querySelectorAll('.a34-canvas.a35-pairing-canvas,.a34-canvas.a41-strategy-canvas')){
+  const offline=!!canvas.querySelector('.a34-offline-preview');
+  if(offline===!navigator.onLine)continue;
+  canvas.replaceChildren(canvas.classList.contains('a35-pairing-canvas')?pvPairing():pvStrategy());
+ }
+}
+window.addEventListener('online',refreshPreviewConnectivity);
+window.addEventListener('offline',refreshPreviewConnectivity);
+
+function buildPresentation(){
+ const wrap=make('div','a30-presentation'),hero=make('div','a30-hero'),features=make('div','a40-hero-features');
+ hero.append(make('h2','',ht('headline')));
+ const featureIcons=[
+  '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  '<rect x="2" y="4" width="15" height="11" rx="1.5"/><path d="M6 19h7m-3.5-4v4"/><rect x="17" y="9" width="5" height="11" rx="1"/><path d="M19.5 17.8h.1"/>',
+  '<path d="M3 3l18 18M2 9a16 16 0 0 1 4-2.6M9 5.3A16 16 0 0 1 22 9M5 13a11 11 0 0 1 5-2.7M14 10.5a11 11 0 0 1 5 2.5M8.5 16.5a5 5 0 0 1 5.5-1.1M12 20h.01"/>'
+ ];
+ for(const [i,key] of ['lead','easeLead','offlineLead'].entries()){
+  const row=make('p','a40-hero-feature'),icon=make('span','a40-hero-icon');
+  icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+featureIcons[i]+'</svg>';
+  row.append(icon,make('span','a40-hero-copy',ht(key)));features.append(row);
+ }
+ hero.append(features,make('small','',ht('noAccount')));
+ const how=make('h3','a30-heading',ht('how')),flow=make('div','a30-flow');
+ const icons=[
+ '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h4m-2-2v4"/>',
+ '<path d="M12 3 20 6v6c0 4-3 7-8 9-5-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
+ '<path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6M14 10.5a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/>',
+ '<path d="M12 3v18M4 6h16M6 6l-3.5 7h7L6 6Zm12 0-3.5 7h7L18 6ZM8 21h8M2.5 13q3.5 5 7 0m5 0q3.5 5 7 0"/>',
+ '<path d="m4 3 4 1 11 11-3 3L5 7 4 3Zm16 0-4 1-4 4m-4 4-3 3 3 3 4-4M14.5 19.5l5-5M4.5 14.5l5 5M18 18l3 3M6 18l-3 3"/>'
+ ];
+ const steps=[['admin','adminDesc'],['captain','captainDesc'],['link','linkDesc'],['strategyFlow','strategyFlowDesc'],['pairingFlow','pairingFlowDesc']];
+ for(const [i,[k,d]] of steps.entries()){
+  const x=make('div','a30-flow-step'),badge=make('span','a30-number',String(i+1)),icon=make('span','a30-symbol');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icons[i]+'</svg>';x.append(badge,icon,make('strong','',ht(k)),make('p','',ht(d)));flow.append(x);
+ }
+ const notice=make('p','a30-private',ht('private')),heading=make('h3','a30-heading',ht('preview')),gallery=make('div','a30-gallery');
+ gallery.append(htmlPreviewCard('profile','profileDesc',pvProfile),htmlPreviewCard('estimates','estimatesDesc',pvEstimates),htmlPreviewCard('matrix','matrixDesc',pvMatrix),htmlPreviewCard('strategyPreview','strategyPreviewDesc',pvStrategy),htmlPreviewCard('pairing','pairingDesc',pvPairing));
+ wrap.append(hero,how,flow,notice,heading,gallery);return wrap;
+}
+const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',()=>{if(!selected)return;const u=new URL(homeURL(false));u.hash=new URLSearchParams(idx===1?{sandbox:selected,tour:'1'}:{sandbox:selected}).toString();location.hash=u.hash;location.reload();},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(status,restart,launch);
+const demoBox=make('div','a30-demo-box');demoBox.append(title,intro,grid,actions);
+const adminLink=homeLink(ht('adminAccess'),homeURL(true),'a30-admin-link');
+adminLink.id='tmtPublicAdminAccess';adminLink.hidden=true;
+adminLink.title=ht('adminAccess');adminLink.setAttribute('aria-label',ht('adminAccess'));
+adminLink.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.2 3 7 7.5 9.5 4.5-2.5 7.5-5.3 7.5-9.5V6L12 3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16v-1a3.5 3.5 0 0 1 7 0v1"/></svg>';
+adminLink.append(make('span','a43-admin-text',ht('adminAccess')));
+const languageHost=document.getElementById('tmtLang');
+languageHost.before(adminLink);
+catalog.append(buildPresentation(),demoBox);
+const adminBack=homeLink(ht('returnHome'),homeURL(false),'a30-admin-back');adminBack.hidden=!adminMode;$('login').prepend(adminBack);
+let selected='',loading=false,loaded=false,lastHome=false;
+async function load(){if(loading)return;loading=true;try{const rows=await request('/rest/v1/rpc/tmt_demo_catalog_v171',{method:'POST',body:{}});if(!Array.isArray(rows))throw Error('catalogue');grid.replaceChildren();selected='';for(const r of rows.filter(r=>r&&typeof r.name==='string'&&/^[0-9a-f]{64}$/.test(r.token)&&[3,4,5,6,8].includes(r.team_size))){const label=make('label','a27-card'),radio=make('input');radio.type='radio';radio.name='public-demo';radio.value=r.token;const copy=make('span','');copy.append(make('strong','',r.name.replace(/\s*[—–-]\s*Luxembourg$/i,'')),make('small','',r.team_size+' '+t('players')));label.append(radio,copy);grid.append(label);radio.addEventListener('change',()=>{selected=radio.value;launch.disabled=false;syncNext();});}loaded=true;launch.disabled=true;restart.disabled=!grid.children.length;status.replaceChildren(document.createTextNode(grid.children.length?'':t('empty')));/* Landing previews remain visible until the visitor starts the tour. */}catch{status.replaceChildren(document.createTextNode(t('fail')+' '),b('retry',load));launch.disabled=true;restart.disabled=true;}finally{loading=false;}}
+function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);if(home&&!lastHome)void load();if(!home&&idx>=0&&idx<2)stop(false);lastHome=home;}
+window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
+// The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
+const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
+const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialog');tip.setAttribute('aria-modal','false');const kicker=make('div','a28-kicker'),cross=b('skip',()=>stop(true),'a28-cross');cross.textContent='×';cross.setAttribute('aria-label',t('skip'));const h=make('h3','');h.id='a28-title';tip.setAttribute('aria-labelledby',h.id);const copy=make('p',''),meter=make('progress','');meter.max=steps.length;meter.setAttribute('aria-label',t('tour'));const foot=make('div','a28-foot');const skip=b('skip',()=>stop(true),'a28-skip'),back=b('back',()=>go(idx-1)),next=b('next',advance,'primary');foot.append(skip,back,next);tip.append(kicker,cross,h,copy,meter,foot);layer.append(tip);
+let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0;
+// A32: a guided launch is a one-shot navigation instruction, not a stored preference.
+let guidedLaunch=false;
+if(dynamicDemo&&params.get('tour')==='1'){try{const u=new URL(location.href),p=new URLSearchParams(u.hash.slice(1));p.delete('tour');u.hash=p.toString();history.replaceState(history.state,'',u);guidedLaunch=true;}catch{/* A manual restart remains available. */}}
+function stop(mark=false){document.body.classList.remove('a28-strategy-step');document.body.style.removeProperty('--a28-strategy-room');strategyRoom=0;idx=-1;targetFn=null;flashMode=false;placementRetry=false;clearTimeout(flashTimer);clearTimeout(fadeTimer);cancelAnimationFrame(frame);frame=0;hideLayer();tip.hidden=true;lastTargetKey=lastGeometry='';layer.classList.remove('a28-fade');}
+
+function visible(e){if(e?.parts)return e.parts.some(visible);return !!(e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
+function hideLayer(){if(layer.matches(':popover-open'))layer.hidePopover();layer.hidden=true;if(layer.parentNode!==document.body)document.body.append(layer);layer.removeAttribute('popover');}
+function showLayer(host){host=host||document.body;if(layer.parentNode!==host){if(layer.matches(':popover-open'))layer.hidePopover();host.append(layer);}if(host!==document.body&&typeof layer.showPopover==='function'){if(!layer.hasAttribute('popover'))layer.setAttribute('popover','manual');if(layer.hidden)layer.hidden=false;if(!layer.matches(':popover-open')){try{layer.showPopover();}catch{layer.removeAttribute('popover');}}}else{if(layer.matches(':popover-open'))layer.hidePopover();layer.removeAttribute('popover');if(layer.hidden)layer.hidden=false;}}
+// Use the measured overlay, not innerWidth (which includes the scrollbar).
+// Every fully visible target has the same margin on all four sides.
+function rect(e,view,pad=6){
+ if(e?.parts){const rs=e.parts.filter(visible).map(x=>rect(x,view,0)).filter(Boolean);if(!rs.length)return null;return TMTSpotlight.highlightRect({left:view.left+Math.min(...rs.map(r=>r.l)),top:view.top+Math.min(...rs.map(r=>r.top)),right:view.left+Math.max(...rs.map(r=>r.right)),bottom:view.top+Math.max(...rs.map(r=>r.bottom))},view,[],pad);}
+ const r=e.getBoundingClientRect(),clips=[];
+ for(let p=e.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+  const cs=getComputedStyle(p),b=p.getBoundingClientRect(),sx=p.offsetWidth?b.width/p.offsetWidth:1,sy=p.offsetHeight?b.height/p.offsetHeight:1;
+  const x=b.left+p.clientLeft*sx,y=b.top+p.clientTop*sy;
+  const clip={};
+  if(/auto|scroll|hidden|clip/.test(cs.overflowX)){clip.left=x;clip.right=x+p.clientWidth*sx;}
+  if(/auto|scroll|hidden|clip/.test(cs.overflowY)){clip.top=y;clip.bottom=y+p.clientHeight*sy;}
+  clips.push(clip);
+ }
+ return TMTSpotlight.highlightRect(r,view,clips,pad);
+}
+// Resolve exercise cells from real session data; never edit a user's estimates for the tutorial.
+function getExamples(){
+ const m=match(),member=who();
+ if(!m||!member?.player_id)return null;
+ if(examples?.matchId===m.id)return examples;
+ const own=roster(m.own_team_id),away=roster(m.opponent_team_id),captain=own.find(p=>p.id===member.player_id);
+ if(!captain||!away.length)return null;
+ const players=own.filter(p=>p.id!==captain.id),valid=(p,o)=>labels.includes(value(m.id,p.id,o.id)),cell=(p,o)=>p&&o?{playerId:p.id,opponentId:o.id,missing:!valid(p,o)}:null;
+ const personal=cell(captain,away.find(o=>!valid(captain,o))||away[0]);
+ const teammate=players.find(p=>away.some(o=>!valid(p,o)))||players[0];
+ const delegated=cell(teammate,teammate&&(away.find(o=>!valid(teammate,o))||away[0]));
+ let risk=null;
+ for(const p of [teammate,...players.filter(x=>x!==teammate)].filter(Boolean)){
+  const o=away.find(o=>valid(p,o)&&!explosive(m.id,p.id,o.id)&&!(p.id===delegated?.playerId&&o.id===delegated?.opponentId));
+  if(o){risk=cell(p,o);break;}
+ }
+ return examples={matchId:m.id,personal,delegated,risk};
+}
+const sameCell=(e,c)=>!!(e&&c&&e.playerId===c.playerId&&e.opponentId===c.opponentId);
+const findRow=(host,c)=>c&&[...host.querySelectorAll('.foe')].find(e=>e.dataset.tmtEstimatePlayer===c.playerId&&e.dataset.tmtEstimateOpponent===c.opponentId);
+const missing=()=>findRow($('entries'),getExamples()?.personal)||q('#entries .foe.todo')||q('#entries .foe')||$('entries');
+const dialogCell=()=>{const d=$('estimateDialog');return {playerId:d.dataset.tmtEstimatePlayer,opponentId:d.dataset.tmtEstimateOpponent};};
+const exerciseCopy={
+ personal:["Choisis un adversaire pour consulter sa liste. Tu peux aussi revoir une estimation déjà enregistrée.","Select an opponent to read their list. You can also review an existing estimate.","Wähle einen Gegner, um seine Liste zu lesen. Du kannst auch eine vorhandene Einschätzung prüfen.","Seleziona un avversario per leggere la lista. Puoi anche rivedere una stima esistente.","Selecciona un rival para leer su lista. También puedes revisar una estimación existente.","Wybierz przeciwnika, aby przeczytać rozpiskę. Możesz też przejrzeć istniejącą ocenę."],
+ delegate:["Toutes les estimations des coéquipiers sont déjà renseignées dans cette session. Entraîne-toi à modifier celle indiquée, puis clique sur un score pour l’enregistrer.","All teammate estimates are already filled in this session. Practise editing the indicated estimate and click a score to save.","Alle Einschätzungen der Mitspieler sind bereits erfasst. Übe das Bearbeiten der markierten Einschätzung und speichere einen Punktebereich.","Tutte le stime dei compagni sono già compilate. Modifica quella indicata e salva un punteggio.","Todas las estimaciones de los compañeros están completas. Practica modificando la indicada y guarda una puntuación.","Wszystkie oceny drużyny są już uzupełnione. Zmień wskazaną ocenę i zapisz wynik."],
+ noRisk:["Aucune autre estimation non explosive n’est disponible dans cette session. Tu peux poursuivre.","No other non-explosive estimate is available in this session. You can continue.","Keine weitere nicht explosive Einschätzung verfügbar. Du kannst fortfahren.","Non ci sono altre stime non esplosive disponibili. Puoi continuare.","No hay otra estimación no explosiva disponible. Puedes continuar.","Brak innej oceny bez oznaczenia ryzyka. Możesz kontynuować."],
+ wrong:["Reviens à la liste et ouvre l’estimation indiquée.","Return to the list and open the indicated estimate.","Kehre zur Liste zurück und öffne die markierte Einschätzung.","Torna alla lista e apri la stima indicata.","Vuelve a la lista y abre la estimación indicada.","Wróć do listy i otwórz wskazaną ocenę."],
+ riskCheck:["Coche « Matchup explosif (±5 points) » : le risque sera pris en compte dans les recommandations.","Tick Explosive matchup (±5 points): the risk will be considered in recommendations.","Markiere Explosives Matchup (±5 Punkte): Das Risiko wird bei Empfehlungen berücksichtigt.","Seleziona Incontro esplosivo (±5 punti): il rischio sarà considerato nei consigli.","Marca Cruce explosivo (±5 puntos): el riesgo se tendrá en cuenta en las recomendaciones.","Zaznacz Ryzykowne starcie (±5 punktów): ryzyko zostanie uwzględnione w rekomendacjach."],
+ riskSave:["Clique maintenant sur le score déjà sélectionné pour enregistrer le risque sans modifier l’estimation.","Now click the existing score to save the risk without changing the estimate.","Klicke jetzt den bisherigen Punktebereich, um das Risiko zu speichern.","Clicca ora il punteggio esistente per salvare il rischio senza cambiare la stima.","Pulsa ahora la puntuación existente para guardar el riesgo sin modificar la estimación.","Kliknij teraz dotychczasowy wynik, aby zapisać ryzyko bez zmiany oceny."]
+};
+function supplementTarget(kind){
+ const c=getExamples()?.[kind],d=$('estimateDialog'),risk=kind==='risk',host=$('captainSupplement'),toggle=host?.querySelector('.supplement-toggle');
+ if(!c)return group('supplement-unavailable',toggle||host||$('entrySection'));
+ if(d.open){
+  if(!sameCell(dialogCell(),c))return group('wrong-estimate',$('estimateBack'));
+  if(risk){
+   const check=$('a14Risk'),label=check.closest('label'),score=$('scores').querySelector('[aria-pressed=true]')||$('scores');
+   return check.checked?group('risk-save',score,[label],[$('scores')]):group('risk-check',label,[score]);
+  }
+  return group('delegate-score',$('scores'),[],[$('scores').querySelector('button')]);
+ }
+ if(!toggle||toggle.getAttribute('aria-expanded')!=='true')return group('supplement-toggle-'+kind,toggle||host);
+ const player=[...host.querySelectorAll('.supplement-head')].find(e=>e.dataset.supplementAnchor==='player:'+c.playerId);
+ if(!player)return group('supplement-toggle-'+kind,toggle);
+ const row=findRow(host,c);
+ if(player.getAttribute('aria-expanded')!=='true'||!row)return group('supplement-player-'+kind,player);
+ return group('supplement-row-'+kind,row);
+}
+const group=(key,primary,others=[],fallback=[])=>({key,primary,els:[primary,...others],fallback});
+const region=(...parts)=>({parts});
+function roundMatchRegion(){return region($('captainControls')?.querySelector(':scope > h3'),$('captainMatchForm'));}
+function roundMatchTarget(){const form=$('captainMatchForm');return {key:'round-match',primary:form,els:[roundMatchRegion()],fallback:[form]};}
+function focusButton(){return [...$('pairingDialog').querySelectorAll('.p-focus')].find(visible);}
+function focused(){return document.body.classList.contains('workspace-focused');}
+function poolOverview(){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away'),center=d.querySelector('.p-center');return group('pools',center||own||away,[away,own],[center,own,away]);}
+function eligibleCards(side){return [...$('pairingDialog').querySelectorAll('button.p-card[data-pairing-side="'+side+'"]')].filter(e=>visible(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true');}
+function acceptOverview(){const cards=[...eligibleCards('away'),...eligibleCards('own')],center=$('pairingDialog').querySelector('.p-center');return group('accept-locations',center||cards[0],cards,[...cards,center]);}
+function recommendationTarget(){const cards=[...eligibleCards('away'),...eligibleCards('own')].filter(e=>e.classList.contains('recommended'));if(!cards.length)return group('recommendation-pending',$('pairingDialog').querySelector('.p-decision-hints')||$('pairingDialog').querySelector('.p-decision'));return group('recommended',cards[0],cards.slice(1),cards);}
+function pairingTargets(){
+ const d=$('pairingDialog'),phase=d.dataset.phase,confirm=d.querySelector('.pv-action'),decision=d.querySelector('.p-decision');
+ if(phase==='done')return group('pair-done',d.querySelector('.p-results'));
+ if(confirm&&!confirm.disabled)return group('pair-confirm',decision||confirm,[],[confirm]);
+ const own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');
+ if(phase==='accept'){
+  const a=eligibleCards('away'),o=eligibleCards('own'),chosen=cs=>cs.some(e=>e.getAttribute('aria-pressed')==='true');
+  const cards=chosen(a)?o:a,all=[...a,...o],primary=cards.find(e=>e.classList.contains('p-central-action'))||cards[0]||decision;
+  return group('accept-choice-'+(chosen(a)?'own':'away'),primary,[...all,decision],cards);
+ }
+ const count=pool=>[...pool?.querySelectorAll('button.p-card[aria-pressed=true]')||[]].filter(b=>b.getAttribute('aria-disabled')!=='true').length;
+ const side=(phase==='def'&&count(own)>0||phase==='offer'&&count(own)>=2)?'away':'own',pool=side==='own'?own:away,other=side==='own'?away:own;
+ return group('pair-'+phase+'-'+side,pool||decision,[other,decision],[pool?.querySelector('.p-cards'),pool?.querySelector('button.p-card:not([aria-disabled=true])')]);
+}
+function getTarget(i){switch(i){
+ case 0:return group('tournament',grid,[launch],[grid.querySelector('.a27-card')]);
+ case 1:return group('launch',launch);
+ case 2:return group('round',$('deploy')?.closest('.scenario-panel'),[roundMatchRegion()],[$('deploy')?.closest('label'),$('opponent')?.closest('label')]);
+ case 3:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('army',$('estimateDialog').querySelector('.estimate-away'),[],[$('army')?.querySelector(':first-child'),$('estimateDialog').querySelector('.list-title')]):group('wrong-estimate',$('estimateBack'))):group('missing-army',missing());
+ case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('score',$('scores'),[$('a14Risk')?.closest('label')],[$('scores')?.querySelector('button')]):group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
+ case 5:return supplementTarget('delegated');
+ case 6:return supplementTarget('risk');
+ case 7:return group('matrix',$('matrixSection'),[],[$('matrix'),$('matrix')?.querySelector('thead')]);
+ case 8:return group('strategy',q('.p-strategies'),[],[q('.p-strategies label')]);
+ case 9:return group('fullscreen',focusButton());
+ case 10:return poolOverview();
+ case 11:case 12:case 15:return pairingTargets();
+ case 13:return acceptOverview();
+ case 14:return recommendationTarget();
+ case 16:return group('updated-matrix',q('.p-matrix-panel'),[],[q('.p-matrix'),q('.p-matrix .p-confirmed')]);
+ case 17:return group('results',q('.p-results'),[],[q('.p-results summary')]);
+ case 18:return group('book',$('a16Guide')?.open?$('a16Guide'):$('a16GuideButton'),[],[$('a16GuideButton')]);
+ }}
+function normalize(v){return v?.els?v:group('flash',v);}
+function syncNext(){
+ if(idx===3&&$('estimateDialog')?.open&&sameCell(dialogCell(),getExamples()?.personal))listOpened=true;
+ next.disabled=(idx===0||idx===1)&&!selected||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
+}
+function exerciseText(v){
+ if(idx===14){
+ const fallback=["Si aucun joueur n’est encore mis en évidence, consulte les conseils du moteur. Tu peux poursuivre et choisir librement.","If no player is highlighted yet, read the engine’s advice. You can continue and choose freely.","Wenn noch kein Spieler markiert ist, lies die Hinweise des Algorithmus. Du kannst frei wählen.","Se nessun giocatore è ancora evidenziato, leggi i consigli del motore. Puoi scegliere liberamente.","Si todavía no hay jugadores destacados, consulta los consejos del motor. Puedes elegir libremente.","Jeśli żaden gracz nie jest jeszcze wyróżniony, przeczytaj wskazówki silnika. Możesz wybierać dowolnie."];
+ const s=tr(v.key==='recommendation-pending'?fallback:steps[idx][1]);if(copy.textContent!==s)copy.textContent=s;return;
+ }
+ if(idx<3||idx>6)return;
+ let msg=steps[idx][1],ex=getExamples();
+ if(v.key==='wrong-estimate')msg=exerciseCopy.wrong;
+ else if(idx===3&&!ex?.personal?.missing)msg=exerciseCopy.personal;
+ else if(idx===5&&ex?.delegated&&!ex.delegated.missing)msg=exerciseCopy.delegate;
+ else if(idx===6&&!ex?.risk)msg=exerciseCopy.noRisk;
+ else if(idx===6&&v.key==='risk-check')msg=exerciseCopy.riskCheck;
+ else if(idx===6&&v.key==='risk-save')msg=exerciseCopy.riskSave;
+ const s=tr(msg);if(copy.textContent!==s)copy.textContent=s;
+}
+function scrollTarget(){const v=normalize(targetFn?.());if(visible(v.primary))v.primary.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});if(!frame)frame=requestAnimationFrame(draw);}
+function renderShade(rs,W,H){const key=JSON.stringify([W,H,rs.map(r=>[r.l,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10))]);if(key===lastGeometry)return;lastGeometry=key;svg.setAttribute('viewBox','0 0 '+W+' '+H);for(const n of [mask,maskBase,shade]){n.setAttribute('x',0);n.setAttribute('y',0);n.setAttribute('width',W);n.setAttribute('height',H);}holes.replaceChildren();rims.replaceChildren();for(const r of rs){for(const host of [holes,rims]){const e=S('rect');for(const [k,v] of Object.entries({x:r.l,y:r.top,width:r.w,height:r.h,rx:7}))e.setAttribute(k,v);host.append(e);}}}
+function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused()){go(10);return;}const modal=[...document.querySelectorAll('dialog[open]')].find(d=>d.id!=='a16Guide');if(modal&&(modal.id!=='estimateDialog'||idx<3||idx>6)){hideLayer();frame=requestAnimationFrame(draw);return;}
+ syncNext();let v=normalize(targetFn());if(!visible(v.primary)){if(flashMode){stop(false);return;}v=group('unavailable',idx<2?catalog:$('workspaceTabs'));if(!visible(v.primary)){hideLayer();frame=requestAnimationFrame(draw);return;}}
+ if(!flashMode)exerciseText(v);if(v.key!==lastTargetKey){lastTargetKey=v.key;placementRetry=false;v.primary.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});}
+ showLayer(modal||document.body);
+ const view=svg.getBoundingClientRect(),W=view.width,H=view.height;
+ if(W<=1||H<=1){frame=requestAnimationFrame(draw);return;}
+ const rects=els=>[...new Set(els.filter(visible))].map(e=>rect(e,view)).filter(r=>r&&r.w>1&&r.h>1);
+ let rs=rects(v.els);if(!rs.length){tip.hidden=true;frame=requestAnimationFrame(draw);return;}
+ const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)){tip.hidden=true;renderShade([...rs,...rects([popup])],W,H);frame=requestAnimationFrame(draw);return;}
+ if(!flashMode){tip.hidden=false;tip.style.maxWidth=Math.max(1,W-20)+'px';tip.style.maxHeight=Math.max(1,H-20)+'px';tip.classList.remove('a28-compact');
+ let preferred=idx===8?'bottom':null;
+ let place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);
+ if(idx===8&&place?.side!=='bottom'&&!strategyRoom&&H>tip.offsetHeight+rs[0].h+55){strategyRoom=Math.ceil(Math.max(0,tip.offsetHeight+30-rs[0].top));if(strategyRoom>0){document.body.style.setProperty('--a28-strategy-room',strategyRoom+'px');frame=requestAnimationFrame(draw);return;}}
+ if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
+ // On a small viewport, focus the actual next actionable control instead of
+ // cutting an unrelated slice from the highlighted rectangle to fit the tip.
+ if(!place){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&!placementRetry){placementRetry=true;v.primary.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});frame=requestAnimationFrame(draw);return;}
+ if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){tip.hidden=true;} }
+ if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
+ }
+ renderShade(rs,W,H);frame=requestAnimationFrame(draw);}
+function phaseStep(ph){return ({def:11,offer:12,accept:acceptExplained?15:13,done:17})[ph];}
+function hasConfirmedMatch(){return !!q('#pairingDialog .p-matrix .p-confirmed');}
+function go(i){
+ if(i<0||i>=steps.length)return;
+ if(i===2){listOpened=false;scoreSaved=false;delegateSaved=false;riskSaved=false;examples=null;acceptExplained=false;matrixExplained=false;}
+ if(i!==18&&$('a16Guide')?.open)$('a16Guide').close();
+ stop(false);idx=i;flashMode=false;targetFn=()=>getTarget(idx);
+ if(i>=2&&i<=17&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
+  const tab=i>=3&&i<=6?'estimates':i>=8?'pairing':'summary';
+  if(document.body.dataset.workspaceView!==tab)selectWorkspaceTab(tab);
+ }
+ if(i===8)document.body.classList.add('a28-strategy-step');
+ if(i===9)focusWasActive=focused();
+ if(i===18){selectWorkspaceTab('summary');requestAnimationFrame(()=>{if(idx===18&&!$('a16Guide')?.open)window.TMTGuide?.openForTour();});}
+ if(i>=10&&i<=17){
+  const ph=$('pairingDialog').dataset.phase,actual=phaseStep(ph);
+  if(i>=11&&i!==16&&actual!=null&&!(ph==='accept'&&i>=13&&i<=15))idx=actual;
+  lastPhase=ph;if(idx===15)acceptExplained=true;if(idx===16)matrixExplained=true;
+ }
+ kicker.textContent=t('tour').toUpperCase()+' · '+(idx+1)+' / '+steps.length;
+ h.textContent=tr(steps[idx][0]);copy.textContent=tr(steps[idx][1]);meter.value=idx+1;
+ back.disabled=idx===0||idx===2;next.textContent=t(idx===18?'finish':idx===1?'launch':'next');syncNext();
+ tip.hidden=false;layer.hidden=false;layer.classList.remove('a28-fade');
+ requestAnimationFrame(()=>{if(idx!==-1)scrollTarget();});
+}
+function advance(){
+ if(next.disabled)return;
+ if(idx===0){if(!selected){copy.textContent=t('choose');return;}go(1);}
+ else if(idx===1){launch.click();}
+ else if(idx===18){stop(true);}
+ else if(idx===11||idx===12||idx===15){return;}
+ else if(idx===8&&!visible(q('.p-center'))&&$('pairingDialog').dataset.phase!=='done'){copy.textContent=t('unavailable');}
+ else if(idx===8&&$('pairingDialog').dataset.phase==='done'){go(17);}
+ else if(idx===16){go(phaseStep($('pairingDialog').dataset.phase)??11);}
+ else go(idx+1);
+}
+function start(i){if(i===0&&!grid.children.length)return;go(i);}
+function flash(get){stop(false);flashMode=true;targetFn=typeof get==='function'?get:()=>get;tip.hidden=true;layer.hidden=false;layer.classList.remove('a28-fade');scrollTarget();fadeTimer=setTimeout(()=>layer.classList.add('a28-fade'),3500);flashTimer=setTimeout(()=>stop(false),5000);}
+window.TMPTour={flash,start,stop,pairingTargets,roundMatchTarget};
+document.addEventListener('tmt:estimate-saved',e=>{
+ const ex=getExamples(),d=e.detail;if(!ex||!d||d.matchId!==ex.matchId)return;
+ let to=null;const from=idx;
+ if((idx===3||idx===4)&&!d.delegated&&sameCell(d,ex.personal)){listOpened=true;scoreSaved=true;to=5;}
+ else if(idx===5&&d.delegated&&sameCell(d,ex.delegated)){delegateSaved=true;to=6;}
+ else if(idx===6&&d.delegated&&sameCell(d,ex.risk)&&d.risk===true&&labels.includes(d.previousEstimate)){riskSaved=true;to=7;}
+ if(to!==null){syncNext();requestAnimationFrame(()=>{if(idx===from)go(to);});}
+});
+// Re-resolve targets after the real pairing UI re-renders; never synthesize choices or mutate the pairing state.
+let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(idx>=10&&idx<=17){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if(dynamicDemo&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');$('workspaceRoundControls').append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
+new MutationObserver(records=>{if(records.some(r=>!layer.contains(r.target)))reconcile();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-phase']});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(idx>=0||flashMode)){e.stopPropagation();stop(true);}},true);window.addEventListener('pagehide',()=>stop(false));sync();reconcile();
+})();

@@ -596,5 +596,13 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
    const h=board.querySelector('.p-decision-hints');if(h&&active.hintSizeKey===sizeKey)active.hintHeight=Math.max(active.hintHeight,h.offsetHeight);
  });
 }
+/* Read-only A30 preview: real render and layout, never launch or persist.
+   Only the dedicated document loads the isolated fixture, not the application. */
+if(location.pathname.endsWith('/pairing-preview.html')&&window.TMTPreviewFixture&&!session&&!data){
+ active=window.TMTPreviewFixture;active.history=[fresh()];
+ decisionKey=adviceDecisionKey();rec={phase:'offer',own:[2,3],away:[],comparison:{recommended:10,alternative:10,alternativeChoice:[2,4]}};
+ active.revealAdvice=rec;active.revealElapsed=1000;dlg.hidden=false;render();dlg.inert=true;
+ document.fonts.ready.then(()=>{scheduleBoardLayout();updateMatrixLayout();});return;
+}
 open.onclick=launch;window.PairingUI={refresh,isOpen,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales");if(isOpen())updateAdvice();}};if(session&&data)refresh();
 })();

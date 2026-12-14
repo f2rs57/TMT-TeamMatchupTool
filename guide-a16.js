@@ -87,7 +87,7 @@ function snapshot(){
 function go(action){
  const routes={opponent:['summary','opponent'],scenario:['summary','deploy'],summary:['summary','summaryPanel'],lists:['estimates','entries'],estimates:['estimates','entries'],matrix:['summary','matrixSection'],strategy:['pairing','pairingDialog'],pairing:['pairing','pairingDialog']};
  const route=routes[action];if(!route)return;navigateAfterClose=true;dialog.close();selectWorkspaceTab(route[0]);
- requestAnimationFrame(()=>{const target=action==='strategy'?$('pairingDialog').querySelector('.p-strategies'):$(route[1]);if(!target||!target.getClientRects().length)return;const focus=target.matches('select,button')&&!target.disabled?target:target.querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])');if(focus)focus.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});});
+ requestAnimationFrame(()=>{const target=action==='strategy'?$('pairingDialog').querySelector('.p-strategies'):$(route[1]);if(!target||!target.getClientRects().length)return;const focus=target.matches('select,button')&&!target.disabled?target:target.querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])');if(focus)focus.focus({preventScroll:true});target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});window.TMPTour?.flash(()=>action==='pairing'?window.TMPTour.pairingTargets():action==='strategy'?$('pairingDialog').querySelector('.p-strategies'):action==='scenario'?$('deploy').closest('.scenario-panel')||target:action==='opponent'?window.TMPTour.roundMatchTarget():action==='estimates'?$('entries').querySelector('.foe.todo')||$('entries'):$(route[1]));});
 }
 function render(){
  const s=snapshot();trigger.hidden=!s;
@@ -138,11 +138,14 @@ let guidePointerInput=false;
 document.addEventListener('pointerdown',()=>{guidePointerInput=true;trigger.setAttribute('data-a16-pointer-focus','');},true);
 document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey&& !['Shift','Control','Alt','Meta'].includes(e.key)){guidePointerInput=false;trigger.removeAttribute('data-a16-pointer-focus');}},true);
 dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');previousSignature='';if(!navigateAfterClose&&!trigger.hidden){if(guidePointerInput){if(document.activeElement===trigger)trigger.blur();}else trigger.focus({preventScroll:true});}navigateAfterClose=false;if(a18Eligible()){a18EligibleBefore=true;a18Schedule();}});
-document.addEventListener('pointerdown',e=>{if(dialog.open&&!dialog.contains(e.target)&&!trigger.contains(e.target)){navigateAfterClose=true;dialog.close();}},true);
+document.addEventListener('pointerdown',e=>{if(dialog.open&&!dialog.contains(e.target)&&!trigger.contains(e.target)&&!e.target.closest?.('.a28-tip')){navigateAfterClose=true;dialog.close();}},true);
 document.addEventListener('keydown',e=>{if(dialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dialog.close();}},true);
 window.addEventListener('resize',placeGuide);window.addEventListener('scroll',placeGuide,{passive:true});window.visualViewport?.addEventListener('resize',placeGuide);window.visualViewport?.addEventListener('scroll',placeGuide);
 function refresh(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;try{render();}catch(e){a18Cancel();trigger.hidden=true;if(dialog.open)dialog.close();console.warn('A16 guide unavailable',e?.name||'Error');}});}
-window.TMTGuide=Object.freeze({refresh});
+// The last tutorial step enters Summary while its controls are being laid out.
+// Open only after a fresh snapshot; unlike a click this cannot close an open book.
+function openForTour(){if(dialog.open)return true;try{render();if(!trigger.hidden){trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});openGuide();}}catch(e){console.warn('A16 tour book unavailable',e?.name||'Error');}return dialog.open;}
+window.TMTGuide=Object.freeze({refresh,openForTour});
 // Pairing saves and rebuilds its board on user decisions; do not observe per-frame animation attributes.
 new MutationObserver(refresh).observe($('pairingDialog'),{childList:true});
 document.addEventListener('change',e=>{if(e.target.id==='deploy'||e.target.id==='primary')refresh();});

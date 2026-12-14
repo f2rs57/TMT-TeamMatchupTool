@@ -1,6 +1,6 @@
 /* TMT 0.15 — diagnostic local de secours. Lecture seule, aucune transmission, aucun jeton ni donnée de jeu affiché. */
 (()=>{'use strict';
-const PREFIX='tmt-prod:yvgkebxvexsudifoaeqq:v1:',LEGACY='t9a-cloud-04:';
+const PREFIX="tmt-prod:yvgkebxvexsudifoaeqq:v1:",LEGACY='t9a-cloud-04:';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const scopeOK=v=>v==='classic'||typeof v==='string'&&v.startsWith('demo:')&&v.split(':').length===4&&v.split(':').slice(1).every(uuid);
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;

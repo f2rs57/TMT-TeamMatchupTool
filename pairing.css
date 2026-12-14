@@ -2341,13 +2341,13 @@ body>#armyTooltip{min-width:0!important;min-height:0!important;max-inline-size:v
 :root{--tmt-action-max:34px;}
 @media(max-width:600px){:root{--tmt-action-max:32px;}}
 /* R5.5: normal text actions use the same type and minimum height; retain original paint and special controls. */
-html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button):not([hidden],.workspace-tab,.person,.p-card,.foe,.emblem,.score,.supplement-head,.supplement-toggle,.tmt-drop,.tmt-status-message,.p-matrix-hold,.workspace-focus,.p-focus,.p-focus-exit,.tournament-toggle,.tournament-icon,#accountToggle,.tmt-language-choice,.team-picker-option,.p-strategy,.access-pairing,.file-button,.back,.tmt-report-remove,#linkTeamToggle,#reportBug,#tmtLangToggle,.r02-status){
+html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button):not([hidden],.workspace-tab,.person,.p-card,.foe,.emblem,.score,.supplement-head,.supplement-toggle,.tmt-drop,.tmt-status-message,.p-matrix-hold,.workspace-focus,.p-focus,.p-focus-exit,.tournament-toggle,.tournament-icon,#accountToggle,.tmt-language-choice,.team-picker-option,.p-strategy,.access-pairing,.file-button,.back,.tmt-report-remove,#linkTeamToggle,#reportBug,#tmtSupport,#tmtLangToggle,.r02-status){
  box-sizing:border-box!important;min-height:var(--tmt-action-max)!important;max-height:none!important;height:auto!important;padding-block:5px!important;align-items:center!important;justify-content:center!important;text-align:center!important;vertical-align:middle;line-height:1.2!important;font-family:"TMT Lato",Arial,sans-serif!important;font-size:13px!important;font-weight:400!important;
 }
 html body main > header .header-actions button:not([hidden]){height:var(--tmt-action-max)!important;}
 /* Preserve the shared footprint of the two footer icons at the same ceiling. */
 html body main .site-brand .tmt-footer-actions > #tmtLang,
-html body main .site-brand .tmt-footer-actions :is(#reportBug,#tmtLangToggle){width:var(--tmt-action-max)!important;height:var(--tmt-action-max)!important;min-width:var(--tmt-action-max)!important;min-height:var(--tmt-action-max)!important;flex-basis:var(--tmt-action-max)!important;padding:0!important;}
+html body main .site-brand .tmt-footer-actions #tmtLangToggle{width:var(--tmt-action-max)!important;height:var(--tmt-action-max)!important;min-width:var(--tmt-action-max)!important;min-height:var(--tmt-action-max)!important;flex-basis:var(--tmt-action-max)!important;padding:0!important;}
 html body main .site-brand .tmt-footer-actions #tmtLangToggle svg{width:var(--tmt-action-max)!important;height:var(--tmt-action-max)!important;max-width:var(--tmt-action-max)!important;max-height:var(--tmt-action-max)!important;}
 /* Header reference and the previously validated round-field alignment. */
 html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#refresh,#logout){height:var(--tmt-action-max)!important;min-height:var(--tmt-action-max)!important;}
@@ -2355,7 +2355,7 @@ html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-actio
  html body.captain-workspace[data-workspace-view=summary] #captainControls :is(#saveRound,#createMatch):is(#tmt-action-rule,button):is(#tmt-action-rule,button){height:34px!important;min-height:34px!important;}
  html body.summary-tight.captain-workspace[data-workspace-view=summary] #captainControls :is(#saveRound,#createMatch):is(#tmt-action-rule,button):is(#tmt-action-rule,button){height:28px!important;min-height:28px!important;}
 }
-html body main .site-brand .tmt-footer-actions :is(#reportBug,#tmtLangToggle):is(#tmt-action-rule,button):is(#tmt-action-rule,button){padding:0!important;height:var(--tmt-action-max)!important;min-height:var(--tmt-action-max)!important;}
+html body main .site-brand .tmt-footer-actions #tmtLangToggle:is(#tmt-action-rule,button):is(#tmt-action-rule,button){padding:0!important;height:var(--tmt-action-max)!important;min-height:var(--tmt-action-max)!important;}
 
 /* R5.4 — read-only hover cards must not mask other triggers. */
 body>#armyTooltip:not(.tip-overflow){pointer-events:none;}
@@ -3465,3 +3465,11 @@ html body.invite-mode main > header:has(#headerTitle) .header-account{display:fl
  html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) .matrix-id .tmt-player-name{font-size:11px!important;}
  html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) .matrix-id .faction-code{font-size:8px!important;}
 }
+
+/* A29 — slightly soften all language dice; preserve text and hit areas. */
+#tmtLangToggle svg, #tmtLangMenu .tmt-language-choice svg { opacity: .85 !important; }
+
+/* A28 — advice and validation remain in separate natural-height rows. */
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;align-items:stretch!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;gap:6px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{position:relative!important;display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:max-content!important;max-height:none!important;overflow:visible!important;justify-content:flex-start!important;margin:0!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-controls{position:static!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;margin:0!important;}

@@ -667,7 +667,7 @@ html body main>header #headerTitle .brand-meta>.brand-signature .lux-flag{positi
 /* R4: equal 38px action boxes, common centre and visible 16px separation. */
 body main .site-brand .tmt-footer-actions{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:16px!important;}
 body main .site-brand .tmt-footer-actions > #tmtLang{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;margin:0!important;padding:0!important;align-self:center!important;}
-body main .site-brand .tmt-footer-actions :is(#reportBug,#tmtLangToggle){box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;align-self:center!important;line-height:1!important;transform:none!important;translate:none!important;}
+body main .site-brand .tmt-footer-actions #tmtLangToggle{box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;align-self:center!important;line-height:1!important;transform:none!important;translate:none!important;}
 body main .site-brand .tmt-footer-actions #tmtLangToggle{background:transparent!important;border:0!important;box-shadow:none!important;}
 body main .site-brand .tmt-footer-actions #tmtLangToggle svg{width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;display:block!important;grid-area:1/1;overflow:visible;}
 /* Keep the metadata on a single shared axis, including public/login views. */
@@ -762,3 +762,7 @@ html body>.r02-tooltip #exportPending[hidden],#exportPendingFallback[hidden],#ex
 /* A19r6: admin-only wax seal silhouette, opaque red, without gold ring. RC13 dimensions and numeral alignment unchanged. */
 #adminTabReports .tmt-admin-report-badge{background:transparent url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M32%203%20Q39%202%2044%208%20Q53%208%2055%2017%20Q63%2023%2059%2032%20Q63%2042%2055%2048%20Q53%2057%2043%2057%20Q35%2064%2027%2059%20Q17%2062%2012%2053%20Q3%2049%206%2039%20Q0%2031%206%2023%20Q5%2013%2015%2010%20Q22%202%2032%203Z%22%20fill%3D%22%23983C2D%22%20fill-opacity%3D%221%22%20stroke%3D%22%23753024%22%20stroke-opacity%3D%221%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2221.5%22%20stroke%3D%22%23753024%22%20stroke-width%3D%221.4%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;border-radius:0;}
 #adminTabReports .tmt-admin-report-badge[data-unknown=true]{background-color:transparent;filter:grayscale(1);}
+
+/* r07 — language dice: 90% opacity, unchanged geometry and menu behaviour. */
+html body #tmtLangToggle,html body #tmtLangMenu .tmt-language-choice{opacity:.9!important}
+html body #tmtLangToggle>svg,html body #tmtLangMenu .tmt-language-choice>svg{opacity:1!important}
