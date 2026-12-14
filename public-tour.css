@@ -295,6 +295,9 @@ html body.a30-public-home main>header #tmtPublicAdminAccess:focus-visible{outlin
 .a34-offline-preview strong{font-family:Georgia,serif;font-size:28px}
 .a34-offline-preview p{max-width:90%;margin:0}
 
+/* Only desktop-like presentation: keep the exact historical header on touch-first screens and narrow viewports. */
+@media (min-width:701px) and (hover:hover) and (pointer:fine){
+
 /* Page de présentation only: symmetric brand alignment; never active demo. */
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header:has(#headerTitle){display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;}
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header:has(#headerTitle) #headerTitle{grid-column:2;grid-row:1;justify-self:center;align-self:center;justify-content:center;text-align:center;width:max-content;max-width:100%;min-width:0;}
@@ -324,4 +327,5 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header #headerTitle .brand-title h1{white-space:normal!important;text-align:center!important;font-size:clamp(12px,3.8vw,16px)!important;}
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header #headerTitle .brand-meta{flex-wrap:wrap!important;white-space:normal!important;row-gap:0!important;}
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header #headerTitle .brand-copy{width:100%;}
+}
 }
