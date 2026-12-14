@@ -58,3 +58,15 @@ html body main .site-brand .tmt-community-pair #tmtSupport.tmt-support-celebrati
 .tmt-heart-flight{color:#b84840}
 @keyframes tmt-heart-pulse-r20{0%,100%{transform:translateY(-13px) scale(1.18)}45%{transform:translateY(-13px) scale(1.28)}}
 @media(prefers-reduced-motion:reduce){html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-heart{animation:none!important;transition:none!important}}
+
+/* R01 logo colors sampled from unchanged source logo: red/blue cards, white silhouettes. */
+html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-mark>g:first-of-type>path,html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-silhouettes{transition:fill .16s ease;}
+@media(hover:hover){
+html body main .site-brand .tmt-community-pair #tmtSupport:hover .tmt-support-mark>g:first-of-type>path:first-child{fill:#82353a;}
+html body main .site-brand .tmt-community-pair #tmtSupport:hover .tmt-support-mark>g:first-of-type>path:nth-child(2){fill:#35578d;}
+html body main .site-brand .tmt-community-pair #tmtSupport:hover .tmt-support-silhouettes{fill:#fff;}
+}
+html body main .site-brand .tmt-community-pair #tmtSupport:is(:active,:focus-visible,.tmt-support-celebrating) .tmt-support-mark>g:first-of-type>path:first-child{fill:#82353a;}
+html body main .site-brand .tmt-community-pair #tmtSupport:is(:active,:focus-visible,.tmt-support-celebrating) .tmt-support-mark>g:first-of-type>path:nth-child(2){fill:#35578d;}
+html body main .site-brand .tmt-community-pair #tmtSupport:is(:active,:focus-visible,.tmt-support-celebrating) .tmt-support-silhouettes{fill:#fff;}
+@media(prefers-reduced-motion:reduce){html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-mark>g:first-of-type>path,html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-silhouettes{transition:none!important;}}
