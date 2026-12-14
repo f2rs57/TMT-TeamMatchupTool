@@ -329,3 +329,6 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) main>header #headerTitle .brand-copy{width:100%;}
 }
 }
+
+/* r5: one measured visual-viewport coordinate space for cutouts and tooltip. */
+html body .a28-layer,html body .a28-layer[popover]{inset:auto!important;left:var(--a28-x,0px)!important;top:var(--a28-y,0px)!important;width:var(--a28-w,100vw)!important;height:var(--a28-h,100dvh)!important;}

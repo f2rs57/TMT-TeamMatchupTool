@@ -144,7 +144,7 @@ function pvStrategy(){
  const frame=pv('iframe','a42-real-strategy');
  frame.title=ht('strategyPreview')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261214-r4&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./strategy-preview.html?v=0.17.2-prod-20261214-r5&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 function pvPairing(){
@@ -152,7 +152,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261214-r4&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./pairing-preview.html?v=0.17.2-prod-20261214-r5&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -243,20 +243,22 @@ if(dynamicDemo&&params.get('tour')==='1'){try{const u=new URL(location.href),p=n
 function stop(mark=false){document.body.classList.remove('a28-strategy-step');document.body.style.removeProperty('--a28-strategy-room');strategyRoom=0;idx=-1;targetFn=null;flashMode=false;placementRetry=false;clearTimeout(flashTimer);clearTimeout(fadeTimer);cancelAnimationFrame(frame);frame=0;hideLayer();tip.hidden=true;lastTargetKey=lastGeometry='';layer.classList.remove('a28-fade');}
 
 function visible(e){if(e?.parts)return e.parts.some(visible);return !!(e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
-function hideLayer(){if(layer.matches(':popover-open'))layer.hidePopover();layer.hidden=true;if(layer.parentNode!==document.body)document.body.append(layer);layer.removeAttribute('popover');}
+function hideLayer(){layer.style.visibility='hidden';if(layer.matches(':popover-open'))layer.hidePopover();layer.hidden=true;if(layer.parentNode!==document.body)document.body.append(layer);layer.removeAttribute('popover');}
 function showLayer(host){host=host||document.body;if(layer.parentNode!==host){if(layer.matches(':popover-open'))layer.hidePopover();host.append(layer);}if(host!==document.body&&typeof layer.showPopover==='function'){if(!layer.hasAttribute('popover'))layer.setAttribute('popover','manual');if(layer.hidden)layer.hidden=false;if(!layer.matches(':popover-open')){try{layer.showPopover();}catch{layer.removeAttribute('popover');}}}else{if(layer.matches(':popover-open'))layer.hidePopover();layer.removeAttribute('popover');if(layer.hidden)layer.hidden=false;}}
 // Use the measured overlay, not innerWidth (which includes the scrollbar).
 // Every fully visible target has the same margin on all four sides.
 function rect(e,view,pad=6){
  if(e?.parts){const rs=e.parts.filter(visible).map(x=>rect(x,view,0)).filter(Boolean);if(!rs.length)return null;return TMTSpotlight.highlightRect({left:view.left+Math.min(...rs.map(r=>r.l)),top:view.top+Math.min(...rs.map(r=>r.top)),right:view.left+Math.max(...rs.map(r=>r.right)),bottom:view.top+Math.max(...rs.map(r=>r.bottom))},view,[],pad);}
  const r=e.getBoundingClientRect(),clips=[];
- for(let p=e.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+ // A fixed board/top-layer dialog is not clipped by its normal-flow ancestors.
+ for(let p=getComputedStyle(e).position==='fixed'?null:e.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
   const cs=getComputedStyle(p),b=p.getBoundingClientRect(),sx=p.offsetWidth?b.width/p.offsetWidth:1,sy=p.offsetHeight?b.height/p.offsetHeight:1;
   const x=b.left+p.clientLeft*sx,y=b.top+p.clientTop*sy;
   const clip={};
   if(/auto|scroll|hidden|clip/.test(cs.overflowX)){clip.left=x;clip.right=x+p.clientWidth*sx;}
   if(/auto|scroll|hidden|clip/.test(cs.overflowY)){clip.top=y;clip.bottom=y+p.clientHeight*sy;}
   clips.push(clip);
+  if(cs.position==='fixed'||p.matches('dialog[open]'))break;
  }
  return TMTSpotlight.highlightRect(r,view,clips,pad);
 }
@@ -337,7 +339,7 @@ function getTarget(i){switch(i){
  case 1:return group('launch',launch);
  case 2:return group('round',$('deploy')?.closest('.scenario-panel'),[roundMatchRegion()],[$('deploy')?.closest('label'),$('opponent')?.closest('label')]);
  case 3:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('army',$('estimateDialog').querySelector('.estimate-away'),[],[$('army')?.querySelector(':first-child'),$('estimateDialog').querySelector('.list-title')]):group('wrong-estimate',$('estimateBack'))):group('missing-army',missing());
- case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('score',$('scores'),[$('a14Risk')?.closest('label')],[$('scores')?.querySelector('button')]):group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
+ case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?{key:'score',primary:$('scores'),els:[region($('a14Risk')?.closest('label'),$('scores'))],fallback:[$('scores')?.querySelector('button')]}:group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
  case 5:return supplementTarget('delegated');
  case 6:return supplementTarget('risk');
  case 7:return group('matrix',$('matrixSection'),[],[$('matrix'),$('matrix')?.querySelector('thead')]);
@@ -347,7 +349,7 @@ function getTarget(i){switch(i){
  case 11:case 12:case 15:return pairingTargets();
  case 13:return acceptOverview();
  case 14:return recommendationTarget();
- case 16:return group('updated-matrix',q('.p-matrix-panel'),[],[q('.p-matrix'),q('.p-matrix .p-confirmed')]);
+ case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
  case 17:return group('results',q('.p-results'),[],[q('.p-results summary')]);
  case 18:return group('book',$('a16Guide')?.open?$('a16Guide'):$('a16GuideButton'),[],[$('a16GuideButton')]);
  }}
@@ -357,6 +359,7 @@ function syncNext(){
  next.disabled=(idx===0||idx===1)&&!selected||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
 }
 function exerciseText(v){
+ if(idx===16){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
  if(idx===14){
  const fallback=["Si aucun joueur n’est encore mis en évidence, consulte les conseils du moteur. Tu peux poursuivre et choisir librement.","If no player is highlighted yet, read the engine’s advice. You can continue and choose freely.","Wenn noch kein Spieler markiert ist, lies die Hinweise des Algorithmus. Du kannst frei wählen.","Se nessun giocatore è ancora evidenziato, leggi i consigli del motore. Puoi scegliere liberamente.","Si todavía no hay jugadores destacados, consulta los consejos del motor. Puedes elegir libremente.","Jeśli żaden gracz nie jest jeszcze wyróżniony, przeczytaj wskazówki silnika. Możesz wybierać dowolnie."];
  const s=tr(v.key==='recommendation-pending'?fallback:steps[idx][1]);if(copy.textContent!==s)copy.textContent=s;return;
@@ -371,30 +374,33 @@ function exerciseText(v){
  else if(idx===6&&v.key==='risk-save')msg=exerciseCopy.riskSave;
  const s=tr(msg);if(copy.textContent!==s)copy.textContent=s;
 }
-function scrollTarget(){const v=normalize(targetFn?.());if(visible(v.primary))v.primary.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});if(!frame)frame=requestAnimationFrame(draw);}
-function renderShade(rs,W,H){const key=JSON.stringify([W,H,rs.map(r=>[r.l,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10))]);if(key===lastGeometry)return;lastGeometry=key;svg.setAttribute('viewBox','0 0 '+W+' '+H);for(const n of [mask,maskBase,shade]){n.setAttribute('x',0);n.setAttribute('y',0);n.setAttribute('width',W);n.setAttribute('height',H);}holes.replaceChildren();rims.replaceChildren();for(const r of rs){for(const host of [holes,rims]){const e=S('rect');for(const [k,v] of Object.entries({x:r.l,y:r.top,width:r.w,height:r.h,rx:7}))e.setAttribute(k,v);host.append(e);}}}
+function scrollTarget(){if(!frame)frame=requestAnimationFrame(draw);}
+// Match the scaled focused board and the visible Safari viewport, not the layout viewport.
+function syncSpotlightViewport(){const v=window.visualViewport,desired={x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||document.documentElement.clientWidth,h:v?.height||innerHeight};for(const k of ['w','h']){const value=desired[k]+'px';if(layer.style.getPropertyValue('--a28-'+k)!==value)layer.style.setProperty('--a28-'+k,value);}for(const k of ['x','y'])if(!layer.style.getPropertyValue('--a28-'+k))layer.style.setProperty('--a28-'+k,desired[k]+'px');const b=svg.getBoundingClientRect();for(const k of ['x','y']){const delta=desired[k]-b[k];if(Math.abs(delta)>.25){const previous=parseFloat(layer.style.getPropertyValue('--a28-'+k))||0;layer.style.setProperty('--a28-'+k,(previous+delta)+'px');}}}
+function scrollSpotlightTarget(e,block='center'){if(!visible(e)||focused()&&e.closest?.('#pairingDialog .p-active-board'))return; e.scrollIntoView({block,inline:'nearest',behavior:'instant'});}
+function renderShade(rs,W,H){const key=JSON.stringify([W,H,rs.map(r=>[r.l,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10))]);if(key===lastGeometry)return;lastGeometry=key;shade.setAttribute('opacity',rs.length?'1':'0');svg.setAttribute('viewBox','0 0 '+W+' '+H);for(const n of [mask,maskBase,shade]){n.setAttribute('x',0);n.setAttribute('y',0);n.setAttribute('width',W);n.setAttribute('height',H);}holes.replaceChildren();rims.replaceChildren();for(const r of rs){for(const host of [holes,rims]){const e=S('rect');for(const [k,v] of Object.entries({x:r.l,y:r.top,width:r.w,height:r.h,rx:7}))e.setAttribute(k,v);host.append(e);}}}
 function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused()){go(10);return;}const modal=[...document.querySelectorAll('dialog[open]')].find(d=>d.id!=='a16Guide');if(modal&&(modal.id!=='estimateDialog'||idx<3||idx>6)){hideLayer();frame=requestAnimationFrame(draw);return;}
- syncNext();let v=normalize(targetFn());if(!visible(v.primary)){if(flashMode){stop(false);return;}v=group('unavailable',idx<2?catalog:$('workspaceTabs'));if(!visible(v.primary)){hideLayer();frame=requestAnimationFrame(draw);return;}}
- if(!flashMode)exerciseText(v);if(v.key!==lastTargetKey){lastTargetKey=v.key;placementRetry=false;v.primary.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});}
- showLayer(modal||document.body);
+ syncNext();let v=normalize(targetFn());if(!visible(v.primary)){if(flashMode){stop(false);return;}const alternate=[...v.fallback,...v.els,idx<2?catalog:$('workspaceTabs')].find(e=>visible(e)&&!e.parts);if(alternate)v=group(v.key+'-fallback',alternate);}
+ if(!flashMode)exerciseText(v);if(v.key!==lastTargetKey){lastTargetKey=v.key;placementRetry=false;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary);frame=requestAnimationFrame(draw);return;}
+ showLayer(modal||document.body);syncSpotlightViewport();
  const view=svg.getBoundingClientRect(),W=view.width,H=view.height;
- if(W<=1||H<=1){frame=requestAnimationFrame(draw);return;}
+ if(W<=1||H<=1){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  const rects=els=>[...new Set(els.filter(visible))].map(e=>rect(e,view)).filter(r=>r&&r.w>1&&r.h>1);
- let rs=rects(v.els);if(!rs.length){tip.hidden=true;frame=requestAnimationFrame(draw);return;}
- const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)){tip.hidden=true;renderShade([...rs,...rects([popup])],W,H);frame=requestAnimationFrame(draw);return;}
- if(!flashMode){tip.hidden=false;tip.style.maxWidth=Math.max(1,W-20)+'px';tip.style.maxHeight=Math.max(1,H-20)+'px';tip.classList.remove('a28-compact');
+ let rs=rects(v.els);if(!rs.length)rs=rects(v.fallback);if(!rs.length){if(flashMode){stop(false);return;}if(!placementRetry&&!focused()&&visible(v.primary)){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}}
+ const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)||idx===16&&v.key==='matrix-held'){tip.hidden=true;renderShade(idx===8?[...rs,...rects([popup])]:rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
+ if(!flashMode){tip.hidden=false;tip.style.maxWidth=Math.max(1,Math.floor(W-20))+'px';tip.style.maxHeight=Math.max(1,Math.floor(H-20))+'px';tip.classList.remove('a28-compact');
  let preferred=idx===8?'bottom':null;
  let place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);
- if(idx===8&&place?.side!=='bottom'&&!strategyRoom&&H>tip.offsetHeight+rs[0].h+55){strategyRoom=Math.ceil(Math.max(0,tip.offsetHeight+30-rs[0].top));if(strategyRoom>0){document.body.style.setProperty('--a28-strategy-room',strategyRoom+'px');frame=requestAnimationFrame(draw);return;}}
+ if(idx===8&&W>700&&rs.length&&place?.side!=='bottom'&&!strategyRoom&&H>tip.offsetHeight+rs[0].h+55){strategyRoom=Math.ceil(Math.max(0,tip.offsetHeight+30-rs[0].top));if(strategyRoom>0){document.body.style.setProperty('--a28-strategy-room',strategyRoom+'px');frame=requestAnimationFrame(draw);return;}}
  if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
  if(!place){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
- if(!place&&!placementRetry){placementRetry=true;v.primary.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});frame=requestAnimationFrame(draw);return;}
- if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){tip.hidden=true;} }
+ if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
+ if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){layer.style.visibility='hidden';tip.hidden=true;frame=requestAnimationFrame(draw);return;} }
  if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
  }
- renderShade(rs,W,H);frame=requestAnimationFrame(draw);}
+ renderShade(rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);}
 function phaseStep(ph){return ({def:11,offer:12,accept:acceptExplained?15:13,done:17})[ph];}
 function hasConfirmedMatch(){return !!q('#pairingDialog .p-matrix .p-confirmed');}
 function go(i){
@@ -417,8 +423,8 @@ function go(i){
  kicker.textContent=t('tour').toUpperCase()+' · '+(idx+1)+' / '+steps.length;
  h.textContent=tr(steps[idx][0]);copy.textContent=tr(steps[idx][1]);meter.value=idx+1;
  back.disabled=idx===0||idx===2;next.textContent=t(idx===18?'finish':idx===1?'launch':'next');syncNext();
- tip.hidden=false;layer.hidden=false;layer.classList.remove('a28-fade');
- requestAnimationFrame(()=>{if(idx!==-1)scrollTarget();});
+ tip.hidden=false;layer.style.visibility='hidden';layer.classList.remove('a28-fade');
+ scrollTarget();
 }
 function advance(){
  if(next.disabled)return;
@@ -432,7 +438,7 @@ function advance(){
  else go(idx+1);
 }
 function start(i){if(i===0&&!grid.children.length)return;go(i);}
-function flash(get){stop(false);flashMode=true;targetFn=typeof get==='function'?get:()=>get;tip.hidden=true;layer.hidden=false;layer.classList.remove('a28-fade');scrollTarget();fadeTimer=setTimeout(()=>layer.classList.add('a28-fade'),3500);flashTimer=setTimeout(()=>stop(false),5000);}
+function flash(get){stop(false);flashMode=true;targetFn=typeof get==='function'?get:()=>get;tip.hidden=true;layer.style.visibility='hidden';layer.classList.remove('a28-fade');scrollTarget();fadeTimer=setTimeout(()=>layer.classList.add('a28-fade'),3500);flashTimer=setTimeout(()=>stop(false),5000);}
 window.TMPTour={flash,start,stop,pairingTargets,roundMatchTarget};
 document.addEventListener('tmt:estimate-saved',e=>{
  const ex=getExamples(),d=e.detail;if(!ex||!d||d.matchId!==ex.matchId)return;

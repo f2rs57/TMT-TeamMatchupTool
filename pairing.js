@@ -47,7 +47,7 @@ function showInfo(b,v,pin=true){
 }
 function deferInfoClose(b){cancelInfoClose();if(infoPinned||anchor!==b)return;infoCloseTimer=setTimeout(()=>{if(anchor===b&&!infoPinned)closeInfo();},infoLeaveDelay);}
 function bindInfoHover(wrap,b,v){
- wrap.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;cancelInfoOpen();if(infoBlockedStrategy===v||infoPinned)return;infoBlockedStrategy=null;if(anchor===b){cancelInfoClose();return;}if(anchor)closeInfo();infoOpenTimer=setTimeout(()=>{if(wrap.isConnected&&wrap.matches(':hover')&&!infoPinned)showInfo(b,v,false);},infoHoverDelay);});
+ wrap.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches)return;cancelInfoOpen();if(infoBlockedStrategy===v||infoPinned)return;infoBlockedStrategy=null;if(anchor===b){cancelInfoClose();return;}if(anchor)closeInfo();infoOpenTimer=setTimeout(()=>{if(wrap.isConnected&&wrap.matches(':hover')&&!infoPinned)showInfo(b,v,false);},infoHoverDelay);});
  wrap.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;cancelInfoOpen();if(popup.contains(e.relatedTarget))return;deferInfoClose(b);});
 }
 document.addEventListener('pointermove',e=>{if(infoBlockedStrategy&&e.pointerType==='mouse'&&e.target.closest?.('.a14-strategy-wrap')?.querySelector('input')?.value!==infoBlockedStrategy)infoBlockedStrategy=null;},{passive:true});

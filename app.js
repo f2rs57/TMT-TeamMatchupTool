@@ -116,6 +116,8 @@ function removeCachedData(){const k=cacheKey();(dynamicDemo?demoStorage():localS
 function read(k,d){if(localDemo){const raw=localStorage.getItem(localDemoPrefix()+k);if(raw!==null)return JSON.parse(raw)??d;if(demoMemory.has(k))return structuredClone(demoMemory.get(k));if(localDemoSize!==6||newLocalDemo)return d;}const isQueue=k.startsWith(prefix+'queue:');try{const result=JSON.parse((localDemo?sessionStorage:dynamicDemo?demoStorage():localStorage).getItem(localDemo?prefix+'demo:'+localDemo+':'+k:dynamicDemo?demoNamespace()+k:k))??d;if(isQueue){if(!result||typeof result!=='object'||Array.isArray(result))throw Error('Invalid queue');off01QueueReadFailed=false;}return result}catch{if(isQueue)off01QueueReadFailed=true;return d}}
 function write(k,v){if(localDemo){localStorage.setItem(localDemoPrefix()+k,JSON.stringify(v));demoMemory.set(k,structuredClone(v));return;}(dynamicDemo?demoStorage():localStorage).setItem(dynamicDemo?demoNamespace()+k:k,JSON.stringify(v));off02Schedule(k)}
 let session=retiredLocalDemo?null:localDemo?{user:{id:'local-'+localDemo,is_anonymous:true},access_token:'local-only'}:read(sessionKey,null),data=null,context={},queue={},busy=false,flushing=false,online=!!localDemo;
+// Reserve the authenticated mobile header geometry before the first async migration frame.
+if(!retiredLocalDemo&&(session||dynamicDemo))document.body.classList.add('tmt-header-pending');
 // Status messages are transient, outside the page flow, on every screen.
 let noticeTimer=null,demoUnavailable=false;
 function notify(t){
@@ -147,7 +149,7 @@ const off01Labels={local:'Démo locale — aucune synchronisation serveur',offli
 const r02Reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let r02Node=null,r02Mount=null,r02Tip=null,r02Text=null,r02Indicator=null,r02Raf=0,r02Pinned=false,r02CloseTimer=0;
 let releasePhase='',releasePhaseText='';
-function setReleasePhase(phase,label=''){releasePhase=phase;releasePhaseText=label;refreshOff01();}
+function setReleasePhase(phase,label=''){releasePhase=phase;releasePhaseText=label;document.body.classList.toggle('tmt-header-pending',phase==='migration'&&!!(session||dynamicDemo));refreshOff01();}
 function mountReleaseR02(){
  const host=document.querySelector('main>header .header-account');if(!host)return;
  if(!r02Node)createR02Node();
