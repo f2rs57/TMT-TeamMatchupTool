@@ -195,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261215-hotfix1&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.0-prod-20261215-hotfix2&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261215-hotfix1&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.0-prod-20261215-hotfix2&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -326,7 +326,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261215-hotfix1'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.0-prod-20261215-hotfix2'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
