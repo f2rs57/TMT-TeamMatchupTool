@@ -1,12 +1,13 @@
-name: PROD candidate R68 acceptance
+name: PROD 0.18.1 R68 version delta acceptance
 on:
   push:
-    branches: ['release/0.18.0-r68']
+    branches: ['release/0.18.1-r68']
 permissions:
   contents: read
 jobs:
-  static:
+  version-delta:
     runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,48 +16,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/prod-isolation-check.cjs && node tests/cache-closure-check.cjs && node tests/a27-a28-check.cjs && node tests/app-update-check.cjs
-  browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [ui, hosted, pwa]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - name: Verify identical runtime except version literals
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict');
+          const base='7056c8ba6a36413627728eb789703b5207f92568',allowed=new Set(['index.html','public-tour.js','pairing-preview.html','strategy-preview.html','privacy.html','secours.html','sw.js','release.json']);
+          for(const f of cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n')){
+            if(f.startsWith('tests/')||f.startsWith('.github/')||f==='REFERENTIEL-GRAPHIQUE-R68.md')continue;
+            assert(allowed.has(f),'unqualified runtime change '+f);
+            let before=cp.execFileSync('git',['show',base+':'+f],{encoding:'utf8'}).replaceAll('0.18.0-prod-20261215-r68','0.18.1-prod-20261215-r68');
+            if(f==='index.html'||f==='release.json')before=before.replaceAll('0.18.0','0.18.1');
+            assert.equal(fs.readFileSync(f,'utf8'),before,'non-version change '+f);
+          }
+          console.log('PASS version-only delta against fully qualified R68');
+          NODE
+      - run: node tests/prod-isolation-check.cjs && node tests/cache-closure-check.cjs && node tests/app-update-check.cjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: |
-          for attempt in 1 2 3; do
+          for attempt in 1 2; do
             if npx playwright install --with-deps chromium; then exit 0; fi
-            sleep 5
           done
           exit 1
-      - if: matrix.suite == 'pwa'
-        run: |
+      - run: |
           sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=t9a.tmt-pairing.com' -addext 'subjectAltName=DNS:t9a.tmt-pairing.com' -keyout /tmp/tmt.key -out /tmp/tmt.crt
           echo TMT_TLS_KEY=/tmp/tmt.key >> "$GITHUB_ENV"
           echo TMT_TLS_CERT=/tmp/tmt.crt >> "$GITHUB_ENV"
-      - if: matrix.suite == 'ui'
-        run: node tests/browser-check.cjs --ui-only
-      - if: matrix.suite == 'hosted'
-        run: node tests/hosted-demo-check.cjs
-      - if: matrix.suite == 'pwa'
-        run: node tests/browser-check.cjs --pwa-only
-      - if: matrix.suite == 'pwa'
-        run: |
+      - run: node tests/browser-check.cjs --pwa-only
+      - run: |
           git worktree add --detach /tmp/tmt-old cabd4d203100c726fe060834f7c730eb053b10b5
           TMT_OLD_ROOT=/tmp/tmt-old node tests/prod-migration-check.cjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: prod-failures-${{ matrix.suite }}
+          name: prod-version-delta-failures
           path: browser-failure-*.png
           if-no-files-found: ignore

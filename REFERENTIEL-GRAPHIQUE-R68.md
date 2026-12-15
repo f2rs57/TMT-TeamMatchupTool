@@ -1,4 +1,4 @@
-# Référentiel graphique — 0.18.0 R68
+# Référentiel graphique — 0.18.1 R68
 
 Statut : référence PREPROD approuvée par l'utilisateur et recette automatisée réussie ; candidat PROD préparé, non déployé. Ce document complète le R01 historique, sans l'écraser. Date : 15/12/2026.
 
@@ -6,13 +6,17 @@ Statut : référence PREPROD approuvée par l'utilisateur et recette automatisé
 
 - Référence PREPROD R68 : 390689ae1a9e61e85900861c202626a517f3385a (recette 49655536224 : succès).
 - Base PROD réparée : cabd4d203100c726fe060834f7c730eb053b10b5.
-- Version publique : 0.18.0 ; release technique : 0.18.0-prod-20261215-r68.
+- Version publique : 0.18.1 ; release technique : 0.18.1-prod-20261215-r68.
 
 ## Règles sanctuarisées
 
 - R66–R68 : bureau, grille profil à deux lignes autour de l'axe médian des commandes ; pseudo 13 px ; rôle en dessous. Logo, boutons, dé centrés. Empreinte de connexion fixe 28 × 28 px, maillons et cadenas seul 16 px au centre (14,14), cadenas superposé 13 px centré à (21,21), diagonale 45°, aucun déplacement du pseudo ni des maillons lors des transitions. Tests géométriques du R68 conservés dans le dépôt PREPROD.
 - R65–R67 : ordre capitaine : accès, présentation (nom, tournoi, capitaine, compteurs), composition. Joueur : aucun accès de gestion, présentation en premier, compteur d'estimations personnelles. Design B, logos authentiques à 86 %, étoile, statut et mention Mon profil. Trois colonnes bureau pour six joueurs ; disposition responsive existante.
 - Conserver toutes les règles R01 hors évolutions explicitement approuvées. Aucun autre changement graphique, SQL, ni effacement du stockage local.
+
+## Qualification et changement de version
+
+R68 0.18.0 a réussi la recette intégrale 49657647386. La publication est renommée 0.18.1 à la demande de l'utilisateur ; seuls les identifiants de release, métadonnées et assertions associées changent. La recette ciblée vérifie la fermeture du cache, le démarrage et la migration avec les nouveaux identifiants.
 
 ## Promotion bloquante
 
