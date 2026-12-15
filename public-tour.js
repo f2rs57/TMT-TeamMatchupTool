@@ -32,7 +32,7 @@ const matrixGuideStep=i=>i===16||i===19;
 const stepNumber=i=>stepOrder.indexOf(i)+1;
 steps[10][1]=["Pool rouge en haut : adversaires. Pool bleu en bas : ton équipe.","Red pool above: opponents. Blue pool below: your team.","Roter Pool oben: Gegner. Blauer Pool unten: dein Team.","Pool rosso in alto: avversari. Pool blu in basso: la tua squadra.","Grupo rojo arriba: rivales. Grupo azul abajo: tu equipo.","Czerwona pula u góry: przeciwnicy. Niebieska na dole: twoja drużyna."];
 steps[14][1]=["La carte dorée indique le défenseur conseillé selon ta stratégie. Lis la recommandation et ses alternatives. Tu restes libre de choisir un autre joueur.","The gold card identifies the recommended defender for your strategy. Read the advice and alternatives. You remain free to choose another player.","Die goldene Karte zeigt den empfohlenen Verteidiger für deine Strategie. Lies Empfehlung und Alternativen. Du kannst einen anderen Spieler wählen.","La carta dorata indica il difensore consigliato per la strategia. Leggi il consiglio e le alternative. Puoi scegliere un altro giocatore.","La carta dorada señala el defensor recomendado según tu estrategia. Lee el consejo y las alternativas. Puedes elegir otro jugador.","Złota karta wskazuje zalecanego obrońcę zgodnie ze strategią. Przeczytaj wskazówkę i alternatywy. Możesz wybrać innego gracza."];
-steps.push([["Lis les symboles de la matrice","Read the matrix symbols","Matrixsymbole lesen","Leggi i simboli della matrice","Lee los símbolos de la matriz","Odczytaj symbole macierzy"],["Une fourchette indique une estimation saisie. ★ : saisie par le capitaine. ±5 : matchup incertain. ✓ : appariement validé, pas simplement estimé.","A score range means an estimate is entered. ★: entered by the captain. ±5: uncertain matchup. ✓: confirmed pairing, not just an estimate.","Eine Punktespanne zeigt eine erfasste Einschätzung. ★: vom Kapitän erfasst. ±5: unsicheres Matchup. ✓: bestätigte Paarung, nicht nur Einschätzung.","Un intervallo indica una stima inserita. ★: inserita dal capitano. ±5: incontro incerto. ✓: abbinamento confermato, non solo stimato.","Un intervalo indica una estimación registrada. ★: registrada por el capitán. ±5: cruce incierto. ✓: emparejamiento confirmado, no solo estimado.","Przedział oznacza wpisaną ocenę. ★: wpisana przez kapitana. ±5: niepewne starcie. ✓: zatwierdzona para, nie tylko ocena."]]);
+steps.push([["Lis la matrice d’appariement","Read the pairing matrix","Paarungsmatrix lesen","Leggi la matrice degli abbinamenti","Lee la matriz de emparejamientos","Odczytaj macierz parowania"],["Lignes : ton équipe. Colonnes : les adversaires. Chaque case indique une estimation. ★ dorée : estimation renseignée par le capitaine pour un coéquipier. ±5 rouge : matchup explosif (risque de variation de 5 points), pris en compte dans les recommandations. ✓ : appariement validé.","Rows: your team. Columns: opponents. Each cell shows an estimate. Gold ★: estimate entered by the captain for a teammate. Red ±5: explosive matchup (risk of a five-point swing), factored into recommendations. ✓: confirmed pairing.","Zeilen: dein Team. Spalten: Gegner. Jede Zelle enthält eine Einschätzung. Goldener ★: vom Kapitän für einen Mitspieler erfasst. Rotes ±5: explosives Matchup (Risiko einer Abweichung um fünf Punkte), bei Empfehlungen berücksichtigt. ✓: bestätigte Paarung.","Righe: la tua squadra. Colonne: avversari. Ogni casella mostra una stima. ★ dorata: stima inserita dal capitano per un compagno. ±5 rosso: incontro esplosivo (rischio di variazione di cinque punti), considerato nei consigli. ✓: abbinamento confermato.","Filas: tu equipo. Columnas: rivales. Cada casilla muestra una estimación. ★ dorada: estimación introducida por el capitán para un compañero. ±5 rojo: cruce explosivo (riesgo de variación de cinco puntos), tenido en cuenta en las recomendaciones. ✓: emparejamiento confirmado.","Wiersze: twoja drużyna. Kolumny: przeciwnicy. Każda komórka pokazuje ocenę. Złota ★: ocena wpisana przez kapitana za kolegę z drużyny. Czerwone ±5: ryzykowne starcie (możliwe odchylenie o pięć punktów), uwzględniane w zaleceniach. ✓: zatwierdzona para."]]);
 const lang=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang), tr=a=>a[Math.max(0,lang)]??a[1], t=k=>tr(words[k]);
 const b=(key,fn,cls='')=>{const e=make('button',cls,t(key));e.type='button';e.addEventListener('click',fn);
  if(key==='tour'){
@@ -195,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261215-r68&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261215-r69&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261215-r68&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261215-r69&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -326,7 +326,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261215-r68'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261215-r69'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -349,7 +349,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);const wasHome=lastHome;lastHome=home;if(home&&!wasHome){load();if(geckoPreviewLayout)refitPreviews();}if(!home&&wasHome){++checkGeneration;clearTimeout(checkTimer);}if(!home&&idx>=0&&idx<2)stop(false);}
 window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
-const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
+const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','4');rims.setAttribute('mask','url(#a28-cutout)');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
 const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialog');tip.setAttribute('aria-modal','false');const kicker=make('div','a28-kicker'),cross=b('skip',()=>stop(true),'a28-cross');cross.textContent='×';cross.setAttribute('aria-label',t('skip'));const h=make('h3','');h.id='a28-title';tip.setAttribute('aria-labelledby',h.id);const copy=make('p',''),meter=make('progress','');meter.max=steps.length;meter.setAttribute('aria-label',t('tour'));const foot=make('div','a28-foot');const skip=b('skip',()=>stop(true),'a28-skip'),back=b('back',()=>go(stepOrder[stepOrder.indexOf(idx)-1])),next=b('next',advance,'primary');foot.append(skip,back,next);tip.append(kicker,cross,h,copy,meter,foot);layer.append(tip);
 let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0,scrollGraceUntil=0,enterPending=false;
 // A32: a guided launch is a one-shot navigation instruction, not a stored preference.
@@ -467,14 +467,14 @@ function getTarget(i){switch(i){
  case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?{key:'score',primary:$('scores'),els:[region($('a14Risk')?.closest('label'),$('scores'))],fallback:[$('scores')?.querySelector('button')]}:group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
  case 5:return supplementTarget('delegated');
  case 6:return supplementTarget('risk');
- case 7:return phonePortrait()?group('matrix-mobile',$('matrixSection')):group('matrix',$('matrixSection'),[],[$('matrix'),$('matrix')?.querySelector('thead')]);
+ case 7:return group('matrix-whole',$('matrix')||$('matrixSection'));
  case 8:return group('strategy',q('.p-strategies'),[],[q('.p-strategies label')]);
  case 9:return group('fullscreen',focusButton());
  case 10:return poolOverview();
  case 11:case 12:case 15:return pairingTargets();
  case 13:return acceptOverview();
  case 14:return recommendationTarget();
- case 19:case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
+ case 19:case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return i===19?group('pairing-matrix-whole',q('.p-matrix')||panel):group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
  case 17:return group('results',q('.p-results'),[],[q('.p-results summary')]);
  case 18:return group('book',$('a16Guide')?.open?$('a16Guide'):$('a16GuideButton'),[],[$('a16GuideButton')]);
  }}
@@ -537,11 +537,11 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
- if(!place&&idx!==10&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&![7,10,19,11,12,15].includes(idx)&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
  if(!place&&rs.length&&performance.now()<scrollGraceUntil){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
  if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){layer.style.visibility='hidden';tip.hidden=true;frame=requestAnimationFrame(draw);return;} }
- if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
+ if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.gap>28?'none':place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
  }
  renderShade(rs,W,H);revealSpotlight();frame=requestAnimationFrame(draw);}
 function phaseStep(ph){return ({def:11,offer:12,accept:acceptExplained?15:13,done:17})[ph];}

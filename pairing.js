@@ -417,15 +417,17 @@ function scheduleBoardLayout(){
        const chrome=(parseFloat(bc.getPropertyValue('--d16-focus-top'))||48)+(parseFloat(bc.getPropertyValue('--d16-focus-bottom'))||7);
        const outer=e=>{const c=getComputedStyle(e);return e.getBoundingClientRect().height+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0);};
        const needed=()=>chrome+gap*(parts.length-1)+parts.reduce((sum,e)=>sum+(e?outer(e):0),0);
-       let width=target;
+       const sizeKey=[innerWidth,innerHeight,document.body.classList.contains('workspace-focused'),active.n].join(':');
+       const locked=active.r69CardKey===sizeKey&&Number.isFinite(active.r69CardWidth);
+       let width=locked?active.r69CardWidth:target;
        board.style.setProperty('--card-width',width+'px');
        // Shrink only where the actual board cannot fit, keeping matrix minimums
        // and every control intact. Very short viewports may scroll rather than clip.
-       while(width>32&&needed()>innerHeight-2){
+       while(!locked&&width>32&&needed()>innerHeight-2){
          width=Math.max(32,width-Math.max(1,Math.ceil((needed()-innerHeight+2)/6)));
          board.style.setProperty('--card-width',width+'px');
        }
-       board.dataset.d16Fit=needed()<=innerHeight-2?'fit':'scroll';
+       active.r69CardKey=sizeKey;active.r69CardWidth=width;board.dataset.d16Fit=needed()<=innerHeight-2?'fit':'scroll';
      }else{
      const focused=document.body.classList.contains('workspace-focused');
      // Preserve one row of cards, including the 10px gaps and 6px side margins.

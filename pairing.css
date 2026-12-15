@@ -3489,3 +3489,23 @@ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-activ
  top:max(8px,var(--focus-safe-top,0px),env(safe-area-inset-top,0px))!important;
  right:max(8px,var(--focus-safe-right,0px),env(safe-area-inset-right,0px))!important;
 }
+
+/* R69: the score and risk flag stay inside the existing matrix cell. */
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td.a14-risk-cell > .a14-risk-stack{
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:0;pointer-events:none;line-height:1;white-space:nowrap;overflow:hidden;
+}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-risk-stack .a14-risk-score{display:block;line-height:1;font-size:min(1em,calc(var(--matrix-row-height,42px)*.55));}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-risk-stack .a14-risk-label{position:static;inset:auto;display:block;font:700 clamp(7px,.65em,10px)/1 Arial,sans-serif;}
+@media(max-width:700px){html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-risk-stack .a14-risk-score{font-size:min(1em,11px);}html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-risk-stack .a14-risk-label{font-size:8px;}}
+/* R69: invariant desktop decision rows; long advice remains scrollable. */
+@media(min-width:1024px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{
+  height:clamp(72px,9dvh,130px)!important;min-height:clamp(72px,9dvh,130px)!important;max-height:clamp(72px,9dvh,130px)!important;flex:0 0 clamp(72px,9dvh,130px)!important;overflow:auto!important;margin:0!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-controls{
+  height:clamp(40px,4.6dvh,64px)!important;min-height:clamp(40px,4.6dvh,64px)!important;max-height:clamp(40px,4.6dvh,64px)!important;flex:0 0 clamp(40px,4.6dvh,64px)!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated{gap:6px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-controls button{min-height:0!important;height:100%!important;max-height:100%!important;overflow:auto!important;}
+}

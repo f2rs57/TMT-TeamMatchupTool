@@ -119,13 +119,17 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   assert.equal(writes[2].explosive,true);
   await page.locator('#matrix').waitFor({state:'visible'});assert.equal(await page.locator('#matrix tbody tr').count(),6);
   // Complete the actual UI guide: no direct mutation of pairing state.
+  const riskInside=async selector=>page.locator(selector).evaluateAll(cells=>cells.length>0&&cells.every(c=>{const b=c.getBoundingClientRect(),r=c.querySelector('.a14-risk-label').getBoundingClientRect();return r.top>=b.top-.5&&r.bottom<=b.bottom+.5&&r.left>=b.left-.5&&r.right<=b.right+.5;}));
+  assert(await riskInside('#matrix td.a14-risk-cell'),'summary risk within cell');
+  await page.waitForFunction(()=>document.querySelector('.a28-layer svg>g[mask] rect'));
+  assert.equal(await page.locator('.a28-layer svg>g[mask]').getAttribute('mask'),'url(#a28-cutout)');
   await next();await step(9);
   const board=page.locator('#pairingDialog'),phase=async p=>{await page.waitForFunction(p=>document.getElementById('pairingDialog').dataset.phase===p,p);};
   await phase('def');
   await board.locator('.p-strategies input[value="balanced"]').check();
   await next();await step(10);
   await board.locator('.p-heading-row .p-focus').click();await step(11);
-  await next();await step(12);assert.equal(await page.locator('#a28-title').textContent(),'Read the matrix symbols');
+  await next();await step(12);assert.equal(await page.locator('#a28-title').textContent(),'Read the pairing matrix');
   await next();await step(13);assert.equal(await page.locator('#a28-title').textContent(),'Identify recommended players');
   await next();await step(14);
   const action=board.locator('.pv-action');
@@ -136,8 +140,15 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   assert(await action.isDisabled());
   await pick('own',0);assert(await action.isDisabled());await pick('away',0);await confirm();
   await phase('offer');await step(15);
+  assert(await riskInside('#pairingDialog .p-matrix td.a14-risk-cell'),'pairing risk within cell');
+  await page.waitForFunction(()=>document.querySelector('.p-active-board')?.dataset.d16Fit);
+  const cardSize=await board.locator('.p-pool.own .p-card').first().boundingBox();
+  const poolBefore=await board.locator('.p-pool.own').boundingBox();
   await pick('own',1);await pick('own',2);await pick('away',1);await pick('away',2);await confirm();
-  await phase('accept');await step(16);await next();await step(17);assert(await action.isDisabled());
+  await phase('accept');await step(16);
+  await page.waitForFunction(()=>document.querySelector('.p-active-board')?.dataset.d16Fit);
+  const afterSize=await board.locator('.p-pool.own .p-card').first().boundingBox();const poolAfter=await board.locator('.p-pool.own').boundingBox();assert(Math.abs(cardSize.width-afterSize.width)<=1&&Math.abs(cardSize.height-afterSize.height)<=1,'card dimensions changed after attacker confirmation');assert(Math.abs(poolBefore.y-poolAfter.y)<=2,'pool position changed after attacker confirmation');
+  await next();await step(17);assert(await action.isDisabled());
   await pick('own',1);await pick('away',1);await confirm();
   await phase('def');await step(18);assert.equal(await board.locator('.p-matrix .p-confirmed').count(),2);
   await next();await step(14);
