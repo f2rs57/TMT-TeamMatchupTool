@@ -378,3 +378,9 @@ html body .a28-layer,html body .a28-layer[popover]{inset:auto!important;left:var
 .r30-strategy-art :is(.shine,.star){display:none}
 .r29-strategy-row strong{font:700 19px/1.1 Georgia,serif;color:#44372b}
 .r29-strategy-row small{font-size:14px;line-height:1.2;color:#625744}
+
+/* R31: approved B, 28px vector icon with transparent door. */
+button.r31-tour-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+button.r31-tour-button>.r31-tour-icon{display:block;width:28px;height:28px;flex:0 0 28px;color:#705331;pointer-events:none}
+button.r31-tour-button>.r31-tour-label{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+#publicDemo .a30-demo-box .a27-actions>button.r31-tour-button{padding:7px 10px}
