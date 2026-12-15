@@ -147,6 +147,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await pick('own',1);await pick('own',2);await pick('away',1);await pick('away',2);await confirm();
   await phase('accept');await step(16);
   await page.waitForFunction(()=>document.querySelector('.p-active-board')?.dataset.d16Fit);
+  await page.waitForFunction(()=>{const h=document.querySelector('#pairingDialog .p-decision-hints');return h&&getComputedStyle(h).overflowY==='hidden'&&h.scrollHeight<=h.clientHeight+1;});
   const afterSize=await board.locator('.p-pool.own .p-card').first().boundingBox();const poolAfter=await board.locator('.p-pool.own').boundingBox();assert(Math.abs(cardSize.width-afterSize.width)<=1&&Math.abs(cardSize.height-afterSize.height)<=1,'card dimensions changed after attacker confirmation');assert(Math.abs(poolBefore.y-poolAfter.y)<=2,'pool position changed after attacker confirmation');
   await next();await step(17);assert(await action.isDisabled());
   await pick('own',1);await pick('away',1);await confirm();

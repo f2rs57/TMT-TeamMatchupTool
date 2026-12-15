@@ -26,3 +26,7 @@ R68 0.18.0 a réussi la recette intégrale 49657647386. La publication est renom
 4. Ne publier sur main qu'après qualification du candidat final et autorisation. Après déploiement, vérifier le site public et l'activation de la bonne release. Pas de suppression du stockage local.
 
 Limite : aucune nouvelle capture navigateur finale du candidat PROD ; la recette PREPROD ne certifie pas le comportement en PROD. Le candidat ne doit pas être considéré comme déployé ou qualifié PROD.
+
+## R69 — correction du plateau, règle graphique complémentaire
+
+Pas de scrollbar interne dans les conseils du plateau desktop. À viewport et mode constants, la taille des cartes et les commandes ne changent pas lors de la validation des défenseurs ou des attaquants. Priorité à une police adaptée puis à une formulation concise des recommandations, avec le texte intégral disponible en infobulle et pour les technologies d'assistance. Toute exception doit être vérifiée visuellement avant sanctuarisation définitive. Les étapes 8 et 12 présentent la matrice entière ; le ±5 doit rester dans sa cellule ; les spotlights ne doivent pas montrer de bordures internes superposées.
