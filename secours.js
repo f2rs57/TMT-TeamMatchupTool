@@ -11,7 +11,7 @@ async function validJournal(r){if(!plain(r)||!uuid(r.account)||!scopeOK(r.scope)
 function validOperations(r){return plain(r)&&r.schema===1&&uuid(r.account)&&scopeOK(r.scope)&&!!entries(r.ops)&&entries(r.ops).every(([k,o])=>TMTContextOps.valid(k,o));}
 function collect(storage,kind){const out=[];for(let i=0;i<storage.length;i++){
  const key=storage.key(i);if(typeof key!=='string')continue;
- // Shared legacy keys are not attributable to PREPROD without a server check. Only count potential work.
+ // Shared legacy keys are not attributable to PROD without a server check. Only count potential work.
  const legacyAt=key.startsWith(LEGACY)?0:key.startsWith('tmt-demo:')&&/^tmt-demo:[0-9a-f]{64}:t9a-cloud-04:/.test(key)?key.indexOf(LEGACY):-1;
  if(legacyAt>=0&&key.slice(legacyAt+LEGACY.length).startsWith('queue:')){out.push({kind:'legacy',raw:storage.getItem(key)});continue;}
  if(!key.startsWith(PREFIX))continue;
@@ -21,7 +21,7 @@ function collect(storage,kind){const out=[];for(let i=0;i<storage.length;i++){
  // Keep keys only in memory for consistency comparison; never return them in reports.
  out.push({kind,type,account,scope,key,raw:storage.getItem(key)});
  }return out.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));}
-async function summarize(local,journals,operations,checkpoints,errors=[]){const r={schema:1,environment:'PREPROD',journals:0,estimatesPending:0,uncertainRevisions:0,contextPending:0,contextRecords:0,localQueuesPending:0,legacyQueuesPending:0,pairingRecords:0,localContextRecords:0,checkpointQueuesPending:0,invalidRecords:0,unmatchedQueues:0,unmatchedJournals:0,unreadableStores:errors.length,localSnapshotStable:true,directRollbackAuthorized:false};
+async function summarize(local,journals,operations,checkpoints,errors=[]){const r={schema:1,environment:'PROD',journals:0,estimatesPending:0,uncertainRevisions:0,contextPending:0,contextRecords:0,localQueuesPending:0,legacyQueuesPending:0,pairingRecords:0,localContextRecords:0,checkpointQueuesPending:0,invalidRecords:0,unmatchedQueues:0,unmatchedJournals:0,unreadableStores:errors.length,localSnapshotStable:true,directRollbackAuthorized:false};
  const map=new Map(),locals=new Set();for(const j of journals){if(!await validJournal(j)){r.invalidRecords++;continue;}r.journals++;r.estimatesPending+=Object.keys(j.queue).length;r.uncertainRevisions+=j.attempted.length;map.set(j.account+'|'+j.scope,j);}
  for(const o of operations){if(!validOperations(o)){r.invalidRecords++;continue;}r.contextRecords++;r.contextPending+=Object.keys(o.ops).length;}
  for(const v of local){try{const q=JSON.parse(v.raw);if(v.kind==='legacy'){if(!TMTRecovery.validQueue(q)){r.invalidRecords++;continue;}if(Object.keys(q).length)r.legacyQueuesPending++;continue;}
