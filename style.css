@@ -788,3 +788,33 @@ html body #roundLabel[hidden]{display:none!important}
  body:not(.team-workspace):not(.admin-workspace) main>header #accountActions button:not([hidden]){width:auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;padding:5px 7px!important;font-size:12px!important}
  body:not(.team-workspace):not(.admin-workspace) main>header .header-account:has(#accountActions button:not([hidden])){flex-wrap:wrap!important;flex:0 0 100%!important;max-width:100%!important;justify-content:flex-end!important}
 }
+
+/* R33 — approved conflict choice: R02 original glyphs, equal choices, no state logic. */
+#conflictDialog .r33-conflict-heading{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:7px}
+#conflictDialog .r33-conflict-title-glyph,#conflictDialog .r33-conflict-title-glyph svg{display:block;width:30px;height:30px}
+#conflictDialog .r33-conflict-heading h2{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+#conflictDialog .r33-conflict-heading #conflictCount{max-width:70px;text-align:right;overflow-wrap:anywhere;line-height:1.2}
+#conflictDialog .conflict-values{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:36px minmax(32px,auto) minmax(32px,auto) minmax(56px,auto) minmax(44px,auto);align-items:stretch;row-gap:5px}
+#conflictDialog .r33-conflict-card{min-width:0;display:grid;grid-row:span 5;grid-template-rows:subgrid;gap:5px;align-items:center;justify-items:stretch}
+#conflictDialog .r33-conflict-card label{margin:0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;font-weight:700}
+#conflictDialog .r33-conflict-subtitle{display:block;min-width:0;overflow-wrap:anywhere;color:#82745f;font-size:11px;line-height:1.2;text-align:center}
+#conflictDialog .r33-conflict-art{display:block;position:relative;width:36px;height:36px;justify-self:center}
+#conflictDialog .r33-conflict-chain{display:block;position:absolute;inset:0}
+#conflictDialog .r33-conflict-chain svg{display:block;width:36px;height:36px}
+#conflictDialog .r33-conflict-art:has(.r33-conflict-lock) .r33-conflict-chain{inset:0 auto auto 0}
+#conflictDialog .r33-conflict-art:has(.r33-conflict-lock) .r33-conflict-chain svg{width:26.1818px;height:26.1818px}
+#conflictDialog .r33-conflict-lock{position:absolute;width:22.9091px;height:22.9091px;right:0;bottom:0;display:grid;place-items:center;background:transparent}
+#conflictDialog .r33-conflict-lock svg{display:block;width:21.2727px;height:21.2727px;filter:none}
+#conflictDialog .r33-conflict-card .conflict-score{margin:0;min-height:56px;align-self:stretch}
+#conflictDialog .r33-conflict-card button{--tmt-action-max:44px;min-width:0;width:100%;height:auto!important;min-height:44px!important;max-height:none!important;align-self:stretch;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:8px 5px;background:#f5eee1;border:1px solid #cbb38c;color:#51412f;font-size:12px;box-shadow:none}
+#conflictDialog .r33-conflict-card button:disabled{opacity:.55}
+#conflictDialog .r33-conflict-footer{display:block;border-top:1px solid #ded2ba;padding-top:10px;text-align:center;color:#82745f}
+@media(max-width:480px){#conflictDialog .r33-conflict-heading h2{font-size:19px}#conflictDialog .r33-conflict-heading #conflictCount{max-width:48px}#conflictDialog .r33-conflict-card button{font-size:11px}}
+
+/* R33 — preserve the two-line identity axis with the R32 22px composite.
+   Centre a lone chain on its nickname; keep the two-symbol overlay unchanged. */
+html body main>header #profileName>.r02-status[data-local-cache=false] .r02-glyph{top:3px;}
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>:is(.r02-pseudo,.tmt-player-name){align-self:flex-end;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>.r02-status[data-local-cache=false] .r02-glyph{top:auto;bottom:0;}
+}

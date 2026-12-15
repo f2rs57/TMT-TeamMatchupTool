@@ -828,6 +828,15 @@ async function forgetQueueItem(k,item){refreshQueue();if(off01QueueReadFailed)th
 function setConflict(k,item,current){cacheEstimate(k,current);const signature=JSON.stringify([k,item,versionOf(current),scoreOf(current),riskOf(current),current?.source]);conflicts.set(k,{k,item,current,signature});}
 function conflictStatus(){refreshQueue();const n=conflicts.size,b=$('resolveConflicts');b.hidden=!session||matrixMode||!!teamToken||!!inviteToken||!n;b.textContent=n===1?TMTI18n.t("Résoudre le conflit"):TMTI18n.t("Résoudre les ")+n+TMTI18n.t(" conflits");b.disabled=resolvingConflict;}
 function conflictScore(id,v,risk){const n=$(id);n.className='conflict-score '+(color(v)||'legacy');n.textContent=v||TMTI18n.t("Non renseignée");if(risk)n.append(el('span','±5','a14-conflict-risk'));}
+// R33: illustrative provenance only, never a claim about a remote user's live connectivity.
+{
+ const dlg=$('conflictDialog');
+ dlg.querySelector('.r33-conflict-title-glyph').innerHTML=R02SVGs.error;
+ for(const node of dlg.querySelectorAll('[data-r33-shape]'))node.innerHTML=R02SVGs[node.dataset.r33Shape];
+ const lock=dlg.querySelector('.r33-conflict-lock');
+ lock.innerHTML=R02SVGs.local;
+ lock.querySelector('svg').setAttribute('viewBox','11 7 34 43');
+}
 function renderConflict({force=false}={}){conflictStatus();const dlg=$('conflictDialog');if(resolvingConflict)return;if(!conflicts.size){if(dlg.open)dlg.close();return;}if(!session||matrixMode||inviteToken||teamToken)return;
  const c=conflicts.get(dlg.dataset.key)||[...conflicts.values()].find(x=>force||!deferredConflicts.has(x.signature));if(!c)return;
  if(!dlg.open&&!force&&deferredConflicts.has(c.signature))return;
