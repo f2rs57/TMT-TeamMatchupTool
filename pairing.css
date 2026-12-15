@@ -3509,3 +3509,14 @@ html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-ris
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated{gap:6px!important;}
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-controls button{min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important;}
 }
+
+/* R69: invariant advice typography for a given viewport, regardless of phase.
+   Only wording changes when a recommendation needs less space. */
+@media(min-width:1024px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help,.a11-loading-label){
+  font-size:clamp(10px,1.1dvh,15px)!important;line-height:1.15!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints .p-pool-advice strong{
+  font-size:clamp(11px,1.2dvh,16px)!important;line-height:1.15!important;
+ }
+}

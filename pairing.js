@@ -169,24 +169,20 @@ function fitDecisionAdvice(board){
  const hints=board?.querySelector('.p-decision-hints');
  if(!hints||!matchMedia('(min-width:1024px)').matches||phoneLayout()||!hints.clientHeight)return;
  const note=hints.querySelector('.p-pool-advice'),detail=note?.querySelector(':scope > span'),title=note?.querySelector(':scope > strong'),help=hints.querySelector('.p-help');
- const nodes=[...hints.querySelectorAll('.p-pool-advice,.p-pool-advice strong,.p-pool-advice span,.p-help,.a11-loading-label')];
- for(const n of nodes){n.style.removeProperty('font-size');n.style.removeProperty('line-height');}
+ // Fonts are determined exclusively by the responsive CSS, never by phase or text.
  if(detail?.dataset.r69Full)detail.textContent=detail.dataset.r69Full;
  if(title?.dataset.r69Full)title.textContent=title.dataset.r69Full;
  if(help)help.style.removeProperty('display');
  const fit=()=>hints.scrollHeight<=hints.clientHeight+1&&hints.scrollWidth<=hints.clientWidth+1;
  if(fit())return;
- const initial=nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)||11);
- const scale=f=>nodes.forEach((n,i)=>{n.style.setProperty('font-size',Math.max(9,initial[i]*f)+'px','important');n.style.setProperty('line-height','1.08','important');});
- for(const f of [.95,.9,.85,.8,.75]){scale(f);if(fit())return;}
- // Use the concise wording only when the complete text would be too small.
  if(detail?.dataset.r69Compact)detail.textContent=detail.dataset.r69Compact;
  if(title?.dataset.r69Compact)title.textContent=title.dataset.r69Compact;
- for(const f of [1,.95,.9,.85,.8,.75]){scale(f);if(fit())return;}
- // The contextual help repeats the phase and the validation button.
- // Keep it in the accessible label, while prioritising the actual advice.
+ if(fit())return;
+ // Phase help duplicates the button and lane captions. Keep its full wording accessible.
  if(help){hints.setAttribute('aria-label',help.textContent);help.style.setProperty('display','none','important');}
- for(const f of [1,.95,.9,.85,.8,.75]){scale(f);if(fit())return;}
+ if(fit())return;
+ if(detail?.dataset.r69Essential)detail.textContent=detail.dataset.r69Essential;
+ if(title?.dataset.r69Essential)title.textContent=title.dataset.r69Essential;
 }
 function refreshAdviceInPlace(){
  if(matrixHolding){renderPending=true;return true;}
@@ -304,7 +300,7 @@ function recommendationNote(pool,side){
  const shortContext=s.phase==='def'?'':TMTI18n.t("Contre ")+shortName(offer?active.away[s.e]:active.own[s.d])+' : '+(offer?own.map(i=>score(i,s.e)).join(' / '):score(s.d,away[0]))+'. ';
  const shortDetail=detail.replace(TMTI18n.t(" pour la meilleure alternative."),'.').replace(TMTI18n.t(' pts pour la meilleure alternative.'),' pts.');
  const shortAlt=tieNames?' '+TMTI18n.t("Choix équivalents : ")+ties.slice(0,2).map(i=>shortName(active[source][i])).join(' / ')+(ties.length>2?' +'+(ties.length-2):'')+'.':altNames?' '+TMTI18n.t(" Alternative : ")+(Array.isArray(alternative)?alternative:[alternative]).map(i=>shortName(active[source][i])).join(' + ')+'.':'';
- const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;detailEl.title=full;detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
+ const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;titleEl.dataset.r69Essential='✧ '+chosen.map(i=>shortName(active[source][i])).join(' + ');detailEl.dataset.r69Essential=shortContext+shortDetail;detailEl.title=full;detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
  pool.append(box);
 }
 function selectionProgress(s){
