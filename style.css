@@ -766,3 +766,25 @@ html body>.r02-tooltip #exportPending[hidden],#exportPendingFallback[hidden],#ex
 /* r07 — language dice: 90% opacity, unchanged geometry and menu behaviour. */
 html body #tmtLangToggle,html body #tmtLangMenu .tmt-language-choice{opacity:.9!important}
 html body #tmtLangToggle>svg,html body #tmtLangMenu .tmt-language-choice>svg{opacity:1!important}
+
+.r02-status .r02-cache-lock{display:none;}
+/* R28 — two independent states in one fixed-width R02 footprint. */
+html body main>header #profileName>.r02-status{flex:0 0 22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;}
+html body main>header #profileName>.r02-status .r02-glyph{position:absolute;left:0;top:0;width:16px;height:16px;}
+html body main>header #profileName>.r02-status .r02-cache-lock{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:0;background:transparent;visibility:hidden;display:grid;place-items:center;pointer-events:none;}
+html body main>header #profileName>.r02-status .r02-cache-lock svg{width:13px;height:13px;filter:none;}
+html body main>header #profileName>.r02-status[data-local-cache=true] .r02-cache-lock{visibility:visible;}
+html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-glyph{visibility:hidden;}
+
+/* R29 — a single compact local-demo strip. The round controls stay independent. */
+html body #demoBanner.r29-demo-banner:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;flex:1 1 100%;min-width:0;margin:4px 0 8px;padding:7px 10px;border:1px dashed #aa946e;border-radius:7px;background:#f4efe4}
+html body #demoBanner.r29-demo-banner .r29-demo-copy{display:grid;gap:2px;min-width:0;flex:1 1 auto;text-align:left}
+html body #demoBanner.r29-demo-banner .r29-demo-title{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+html body #demoBanner.r29-demo-banner .r29-demo-note{font-size:11px;font-weight:400;line-height:1.2}
+html body #demoBanner.r29-demo-banner .a28-restart{flex:0 0 auto;min-height:36px!important;max-width:46%;height:auto;margin:0;white-space:normal;padding:5px 9px;line-height:1.2}
+html body #roundLabel[hidden]{display:none!important}
+@media(max-width:700px){
+ body:not(.team-workspace):not(.admin-workspace) main>header #accountActions:has(button:not([hidden])){display:flex!important;flex-wrap:wrap!important;width:auto!important;max-width:100%!important;min-width:0;gap:5px!important}
+ body:not(.team-workspace):not(.admin-workspace) main>header #accountActions button:not([hidden]){width:auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;padding:5px 7px!important;font-size:12px!important}
+ body:not(.team-workspace):not(.admin-workspace) main>header .header-account:has(#accountActions button:not([hidden])){flex-wrap:wrap!important;flex:0 0 100%!important;max-width:100%!important;justify-content:flex-end!important}
+}

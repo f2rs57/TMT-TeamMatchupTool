@@ -91,3 +91,11 @@ html body main .site-brand .sponsor-seal{width:30px;}
 html body main .site-brand .sponsor-divider{height:24px;}
 }
 @media(max-width:360px){html body main .site-brand .tmt-community-pair{column-gap:16px;}}
+
+/* R29 — smaller community marks, more closely aligned with the sponsor row. */
+html body main .site-brand .tmt-footer-actions{width:min(100%,210px)!important}
+html body main .site-brand .tmt-community-pair{grid-template-rows:38px auto auto;column-gap:12px;row-gap:3px}
+html body main .site-brand .tmt-community-pair :is(#reportBug,#tmtSupport){width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important}
+html body main .site-brand .tmt-community-pair #reportBug svg{width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important}
+html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-mark{width:32px!important;max-width:32px!important;max-height:32px!important}
+html body main .site-brand .tmt-community-label{font-size:11px}

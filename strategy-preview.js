@@ -12,4 +12,5 @@ for(const [v,t,desc] of options){
  l.append(r,art,copy);wrap.append(l,info);group.append(wrap);
 }
 root.append(group);root.inert=true;
+if(window.parent!==window)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(group.querySelectorAll('label').length===3&&group.getBoundingClientRect().height>0)window.parent.postMessage({type:'TMT_STRATEGY_PREVIEW_READY'},'*');}));
 })();

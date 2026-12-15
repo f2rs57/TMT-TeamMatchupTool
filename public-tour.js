@@ -141,18 +141,28 @@ function pvOfflineNotice(key){
 }
 function pvStrategy(){
  if(!navigator.onLine)return pvOfflineNotice('strategyPreview');
+ const shell=pv('div','r29-strategy-shell'),fallback=pv('div','r29-strategy-fallback');
+ const choices=[['global','Défensive','Sécurise le score collectif et limite les risques.'],['balanced','Équilibrée','Favorise le score collectif et les gros scores, avec un risque maîtrisé.'],['high','Offensive','Recherche les gros scores et accepte davantage de risques.']];
+ for(const [key,name,detail] of choices){
+  const row=pv('div','r29-strategy-row'),img=pv('img','');img.alt='';img.src='./emblems/strategy-'+key+'.webp?v=0.10.38';
+  const text=pv('span','');text.append(pv('strong','',TMTI18n.t(name)),pv('small','',TMTI18n.t(detail)));
+  row.dataset.strategy=key;row.append(img,text);fallback.append(row);
+ }
  const frame=pv('iframe','a42-real-strategy');
  frame.title=ht('strategyPreview')+' · '+ht('htmlPreview');
- frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r7&lang='+encodeURIComponent(TMTI18n.lang);
- return frame;
+ frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','eager');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
+ shell.append(fallback,frame);
+ const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
+ window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
+ frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r12&lang='+encodeURIComponent(TMTI18n.lang);
+ return shell;
 }
 function pvPairing(){
  if(!navigator.onLine)return pvOfflineNotice('pairing');
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r7&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r12&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -218,7 +228,7 @@ function buildPresentation(){
  gallery.append(htmlPreviewCard('profile','profileDesc',pvProfile),htmlPreviewCard('estimates','estimatesDesc',pvEstimates),htmlPreviewCard('matrix','matrixDesc',pvMatrix),htmlPreviewCard('strategyPreview','strategyPreviewDesc',pvStrategy),htmlPreviewCard('pairing','pairingDesc',pvPairing));
  wrap.append(hero,how,flow,notice,heading,gallery);return wrap;
 }
-const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',()=>{if(!selected)return;const u=new URL(homeURL(false));u.hash=new URLSearchParams(idx===1?{sandbox:selected,tour:'1'}:{sandbox:selected}).toString();history.pushState(null,'',u.href);window.scrollTo({top:0,left:0,behavior:'instant'});location.reload();},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(status,restart,launch);
+const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',async()=>{if(cacheState!=='ready'||!['offline:6','offline:8'].includes(selected)||launching)return;const chosen=selected,guided=idx===1;launching=true;launch.disabled=true;try{const ready=await offlineShellReady();if(ready!=='ready'||selected!==chosen||!lastHome){if(lastHome)applyReadiness(ready==='ready'?'unavailable':ready);return;}const u=new URL(homeURL(false)),p={'offline-demo':chosen.slice(8)};if(guided)p.tour='1';u.hash=new URLSearchParams(p).toString();u.searchParams.set('offline-entry',p['offline-demo']);location.assign(u.href);}finally{launching=false;launch.disabled=cacheState!=='ready'||!selected;}},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(restart,launch,status);
 const demoBox=make('div','a30-demo-box');demoBox.append(title,intro,grid,actions);
 const adminLink=homeLink(ht('adminAccess'),homeURL(true),'a30-admin-link');
 adminLink.id='tmtPublicAdminAccess';adminLink.hidden=true;
@@ -229,48 +239,63 @@ const languageHost=document.getElementById('tmtLang');
 languageHost.before(adminLink);
 catalog.append(buildPresentation(),demoBox);
 const adminBack=homeLink(ht('returnHome'),homeURL(false),'a30-admin-back');adminBack.hidden=!adminMode;$('login').prepend(adminBack);
-let selected='',loading=false,loaded=false,lastHome=false;
-const publicCacheKey=prefix+'public-demo-catalogue:v1';
-const cacheWords={
- cached:['Catalogue enregistré hors ligne. Seules les sessions déjà préparées peuvent reprendre.','Saved catalogue (offline). Only previously prepared sessions can resume.','Gespeicherter Katalog (offline). Nur vorbereitete Sitzungen können fortgesetzt werden.','Catalogo salvato (offline). Solo le sessioni già preparate possono riprendere.','Catálogo guardado (sin conexión). Solo se pueden reanudar las sesiones ya preparadas.','Zapisany katalog (offline). Można wznowić tylko przygotowane sesje.'],
- first:['Connexion requise pour découvrir et préparer les démonstrations.','Connect once to discover and prepare demos.','Einmal verbinden, um Demos zu entdecken und vorzubereiten.','Connettiti una volta per scoprire e preparare le demo.','Conéctate una vez para descubrir y preparar las demos.','Połącz się raz, aby odkryć i przygotować demonstracje.'],
- ready:['Disponible hors ligne','Available offline','Offline verfügbar','Disponibile offline','Disponible sin conexión','Dostępna offline'],
- needed:['Connexion nécessaire','Connection required','Verbindung erforderlich','Connessione necessaria','Conexión necesaria','Wymagane połączenie']
+let selected='',lastHome=false,cacheState='preparing',launching=false,checkGeneration=0,checkTimer=0,prepareUntil=0;
+const demoWords={
+ preparing:['Préparation du cache hors ligne…','Preparing offline cache…','Offline-Cache wird vorbereitet…','Preparazione cache offline…','Preparando caché sin conexión…','Przygotowywanie pamięci offline…'],
+ ready:['Démonstrations disponibles hors ligne','Demos available offline','Demos offline verfügbar','Demo disponibili offline','Demostraciones disponibles sin conexión','Demonstracje dostępne offline'],
+ unavailable:['Cache indisponible ou incomplet. Reconnecte-toi puis réessaie.','Offline cache unavailable or incomplete. Reconnect and retry.','Offline-Cache fehlt oder ist unvollständig. Stelle die Verbindung wieder her und versuche es erneut.','Cache offline non disponibile o incompleta. Riconnettiti e riprova.','Caché sin conexión no disponible o incompleta. Vuelve a conectarte e inténtalo de nuevo.','Pamięć offline niedostępna lub niekompletna. Połącz się i spróbuj ponownie.'],
+ fictional:['Données fictives','Fictional data','Fiktive Daten','Dati fittizi','Datos ficticios','Dane fikcyjne']
 };
-const cw=k=>tr(cacheWords[k]);
-function catalogueRows(rows){if(!Array.isArray(rows))throw Error('catalogue');return rows.filter(r=>r&&typeof r.name==='string'&&r.name.length<=300&&/^[0-9a-f]{64}$/.test(r.token)&&[3,4,5,6,8].includes(r.team_size)).map(({name,team_size,token})=>({name,team_size,token}));}
-async function renderCatalogue(rows,cached){
- const previous=selected,entries=await Promise.all(rows.map(async r=>({r,ready:await cachedPublicDemoReady(r.token)})));
- grid.replaceChildren();selected='';
- for(const {r,ready} of entries){
-  const label=make('label','a27-card'),radio=make('input');radio.type='radio';radio.name='public-demo';radio.value=r.token;radio.disabled=cached&&!ready;
-  const copy=make('span','');copy.append(make('strong','',r.name.replace(/\s*[—–-]\s*Luxembourg$/i,'')),make('small','',r.team_size+' '+t('players')));
-  if(cached||ready)copy.append(make('small','',cw(ready?'ready':'needed')));
-  label.append(radio,copy);grid.append(label);
-  if(previous===r.token&&!radio.disabled){radio.checked=true;selected=r.token;}
-  radio.addEventListener('change',()=>{if(radio.disabled)return;selected=radio.value;launch.disabled=false;syncNext();});
- }
- loaded=true;launch.disabled=!selected;restart.disabled=!entries.some(({ready})=>!cached||ready);syncNext();
- status.replaceChildren(document.createTextNode(cached?cw(rows.length?'cached':'first')+' ':rows.length?'':t('empty')));
- if(cached)status.append(b('retry',load));
+const cacheIcon=make('span','a27-cache-icon');cacheIcon.setAttribute('aria-hidden','true');
+const cacheText=make('span','a27-cache-text');
+const retryCache=b('retry',()=>void load());retryCache.classList.add('a27-cache-retry');retryCache.hidden=true;
+status.replaceChildren(cacheIcon,cacheText,retryCache);
+const radios=[];
+for(const size of [8,6]){
+ const label=make('label','a27-card'),radio=make('input');radio.type='radio';radio.name='public-demo';radio.value='offline:'+size;radio.disabled=true;
+ const copy=make('span','');copy.append(make('strong','',size===8?'ETC':'Inter-Régions'),make('small','',size+' '+t('players')),make('small','',tr(demoWords.fictional)));
+ label.append(radio,copy);grid.append(label);radios.push(radio);
+ radio.addEventListener('change',()=>{if(cacheState!=='ready'||radio.disabled)return;selected=radio.value;launch.disabled=launching;syncNext();});
 }
-async function load(){
- if(loading)return;loading=true;
- try{
-  if(!navigator.onLine)throw Error('offline');
-  const rows=catalogueRows(await request('/rest/v1/rpc/tmt_demo_catalog_v171',{method:'POST',body:{}}));
-  try{localStorage.setItem(publicCacheKey,JSON.stringify(rows));}catch{}
-  await renderCatalogue(rows,false);
- }catch(e){
-  let rows=[];try{rows=catalogueRows(JSON.parse(localStorage.getItem(publicCacheKey)||'[]'));}catch{}
-  // Never reuse a catalogue after an explicit server refusal.
-  if(e?.status&&!transientNetwork(e)){rows=[];try{localStorage.removeItem(publicCacheKey);}catch{}}
-  await renderCatalogue(rows,true);
- }finally{loading=false;}
+function applyReadiness(state){
+ cacheState=state;status.dataset.cacheState=state;
+ // Fixed inline glyphs; no extra asset or font dependency.
+ const paths={preparing:'<circle cx="12" cy="12" r="9" opacity=".25"/><path d="M12 3a9 9 0 0 1 9 9"/>',ready:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',unavailable:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>'};
+ cacheIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths[state]+'</svg>';
+ cacheText.textContent=tr(demoWords[state]);retryCache.hidden=state!=='unavailable';
+ const ready=state==='ready';
+ for(const radio of radios){radio.disabled=!ready;if(!ready)radio.checked=false;}
+ if(!ready)selected='';
+ launch.disabled=!ready||!selected||launching;restart.disabled=!ready;syncNext();
 }
-window.addEventListener('online',()=>{if(lastHome)void load();});
-window.addEventListener('offline',()=>{if(lastHome)void load();});
-function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);if(home&&!lastHome)void load();if(!home&&idx>=0&&idx<2)stop(false);lastHome=home;}
+async function offlineShellReady(){
+ const workers=navigator.serviceWorker;
+ if(!workers||!window.isSecureContext)return 'unavailable';
+ const sw=workers.controller;if(!sw)return navigator.onLine?'preparing':'unavailable';
+ return new Promise(resolve=>{
+  const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
+  const timer=setTimeout(()=>finish('unavailable'),2500);
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r12'?'ready':'unavailable');
+  try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
+ });
+}
+async function checkReady(generation){
+ const state=await offlineShellReady();if(generation!==checkGeneration||!lastHome)return;
+ if(state==='preparing'&&Date.now()<prepareUntil){applyReadiness('preparing');checkTimer=setTimeout(()=>void checkReady(generation),1000);return;}
+ applyReadiness(state==='preparing'?'unavailable':state);
+}
+function load(){
+ clearTimeout(checkTimer);const generation=++checkGeneration;prepareUntil=Date.now()+30000;
+ if(cacheState!=='ready')applyReadiness('preparing');
+ void checkReady(generation);
+}
+function checkHome(){if(lastHome)load();}
+navigator.serviceWorker?.addEventListener('controllerchange',checkHome);
+window.addEventListener('online',checkHome);
+window.addEventListener('offline',checkHome);
+window.addEventListener('focus',checkHome);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkHome();});
+function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);const wasHome=lastHome;lastHome=home;if(home&&!wasHome)load();if(!home&&wasHome){++checkGeneration;clearTimeout(checkTimer);}if(!home&&idx>=0&&idx<2)stop(false);}
 window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
 const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
@@ -278,7 +303,7 @@ const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialo
 let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0;
 // A32: a guided launch is a one-shot navigation instruction, not a stored preference.
 let guidedLaunch=false;
-if(dynamicDemo&&params.get('tour')==='1'){try{const u=new URL(location.href),p=new URLSearchParams(u.hash.slice(1));p.delete('tour');u.hash=p.toString();history.replaceState(history.state,'',u);guidedLaunch=true;}catch{/* A manual restart remains available. */}}
+if((dynamicDemo||localDemo)&&params.get('tour')==='1'){try{const u=new URL(location.href),p=new URLSearchParams(u.hash.slice(1));p.delete('tour');u.hash=p.toString();history.replaceState(history.state,'',u);guidedLaunch=true;}catch{/* A manual restart remains available. */}}
 function stop(mark=false,keepReserve=false){if(!keepReserve)window.PairingUI?.setGuideReserve(0);document.body.classList.remove('a28-strategy-step');document.body.style.removeProperty('--a28-strategy-room');strategyRoom=0;idx=-1;targetFn=null;flashMode=false;placementRetry=false;clearTimeout(flashTimer);clearTimeout(fadeTimer);cancelAnimationFrame(frame);frame=0;hideLayer();tip.hidden=true;lastTargetKey=lastGeometry='';layer.classList.remove('a28-fade');}
 
 function visible(e){if(e?.parts)return e.parts.some(visible);return !!(e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
@@ -398,7 +423,7 @@ function getTarget(i){if(phonePortrait()&&i>=10&&i<=15)return mobilePairingTarge
 function normalize(v){return v?.els?v:group('flash',v);}
 function syncNext(){
  if(idx===3&&$('estimateDialog')?.open&&sameCell(dialogCell(),getExamples()?.personal))listOpened=true;
- next.disabled=(idx===0||idx===1)&&!selected||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
+ next.disabled=(idx===0||idx===1)&&(!selected||cacheState!=='ready'||launching)||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
 }
 function exerciseText(v){
  if(idx===16){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
@@ -496,6 +521,6 @@ document.addEventListener('tmt:estimate-saved',e=>{
  if(to!==null){syncNext();requestAnimationFrame(()=>{if(idx===from)go(to);});}
 });
 // Re-resolve targets after the real pairing UI re-renders; never synthesize choices or mutate the pairing state.
-let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(idx>=10&&idx<=17){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if(dynamicDemo&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');$('workspaceRoundControls').append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
+let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(idx>=10&&idx<=17){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if((dynamicDemo||localDemo)&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');(localDemo?$('demoBanner'):$('workspaceRoundControls')).append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
 new MutationObserver(records=>{if(records.some(r=>!layer.contains(r.target)))reconcile();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-phase']});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(idx>=0||flashMode)){e.stopPropagation();stop(true);}},true);window.addEventListener('pagehide',()=>stop(false));sync();reconcile();
 })();
