@@ -3,9 +3,9 @@
 const {chromium}=require('playwright'),https=require('node:https'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const HOME='https://t9a.tmt-pairing.com/',oldRoot=process.env.TMT_OLD_ROOT,newRoot=path.resolve(__dirname,'..');
 const prefix='tmt-prod:yvgkebxvexsudifoaeqq:v1:',oldRelease='0.18.0-prod-20261215-hotfix2',nextRelease=JSON.parse(fs.readFileSync(path.join(newRoot,'release.json'))).release;
-let root=oldRoot;const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon'};
+let root=oldRoot;const traffic=[];const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server=https.createServer({key:fs.readFileSync(process.env.TMT_TLS_KEY),cert:fs.readFileSync(process.env.TMT_TLS_CERT)},(req,res)=>{try{
- const u=new URL(req.url,HOME);if(u.origin!==new URL(HOME).origin||!['GET','HEAD'].includes(req.method)){res.writeHead(403);return res.end();}
+ const u=new URL(req.url,HOME);if(/(?:sw\.js|release\.json|index\.html)$/.test(u.pathname))traffic.push([root===oldRoot?'old':'new',u.pathname+u.search]);if(u.origin!==new URL(HOME).origin||!['GET','HEAD'].includes(req.method)){res.writeHead(403);return res.end();}
  const f=path.resolve(root,decodeURIComponent(u.pathname.slice(1))||'index.html');if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end();}
  res.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});res.end(fs.readFileSync(f));
  }catch(e){res.writeHead(500);res.end(String(e));}});
@@ -26,7 +26,12 @@ const run=async()=>{await new Promise((ok,no)=>{server.once('error',no);server.l
     const c=await caches.open('tmt-preprod-shell-v-migration-test');await c.put(new URL('foreign-test',location.href),new Response('keep'));
     return {account,scope,key,hash:saved.hash};
   },prefix);
-  root=newRoot;await page.evaluate(()=>{void TMTAppUpdate.refresh();});
+  root=newRoot;
+  console.log('before migration',await page.evaluate(()=>({canReload:releaseCanReload(),feedback:document.querySelector('#tmtReleaseFeedback')?.textContent,online:navigator.onLine})));
+  await page.evaluate(async()=>{await navigator.serviceWorker.getRegistration().then(r=>r.update());});
+  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,null,{timeout:30000});
+  console.log('candidate worker waiting');
+  await page.evaluate(()=>{void TMTAppUpdate.refresh();});
   await page.waitForFunction(release=>document.querySelector('meta[name=tmt-release]')?.content===release,nextRelease,{timeout:90000});
   await page.waitForFunction(()=>window.TMTAppUpdate&&window.TMTRecovery&&!!navigator.serviceWorker.controller);
   const result=await page.evaluate(async ({prefix,marker})=>{
@@ -36,5 +41,5 @@ const run=async()=>{await new Promise((ok,no)=>{server.once('error',no);server.l
   },{prefix,marker});
   assert.equal(result.release,nextRelease);assert.equal(result.hash,marker.hash);assert.equal(result.estimate,'14-16');assert.equal(result.local,'keep');assert.equal(result.legacy,'keep-legacy');assert.equal(result.foreign,'keep-foreign');assert.equal(result.language,'fr');assert(result.caches.includes('tmt-preprod-shell-v-migration-test'));assert(!result.caches.includes('tmt-prod-yvgkebxvexsudifoaeqq-shell-v'+oldRelease));assert.deepEqual(errors,[]);
   console.log('PASS migration actual hotfix2 to candidate: app update, worker, pending IndexedDB journal, language, local/legacy/foreign stores preserved',result);
- }finally{await ctx.close();await browser.close();await new Promise(ok=>server.close(ok));}
+ }catch(e){console.error('migration diagnostic', {traffic,errors,state:await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {release:document.querySelector('meta[name=tmt-release]')?.content,canReload:releaseCanReload(),feedback:document.querySelector('#tmtReleaseFeedback')?.textContent,notice:document.querySelector('#notice')?.textContent,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,caches:await caches.keys(),remote:await fetch('./release.json',{cache:'no-store'}).then(x=>x.json()).catch(String)};}).catch(String)});await page.screenshot({path:'browser-failure-migration.png',fullPage:true}).catch(()=>{});throw e;}finally{await ctx.close();await browser.close();await new Promise(ok=>server.close(ok));}
 };run().catch(e=>{console.error(e);process.exitCode=1;});

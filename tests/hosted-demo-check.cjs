@@ -327,7 +327,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     const root=new URL('./',location.href);
     const own=await caches.open('tmt-prod-yvgkebxvexsudifoaeqq-shell-v-r40-test'),foreign=await caches.open('tmt-preprod-shell-v-r40-test');
     await own.put(new URL('test-cache.bin',root),new Response(new Uint8Array(1234)));
-    await own.put(new URL('/outside-cache.bin',root),new Response(new Uint8Array(777)));
+    await own.put(new URL('https://f2rs57.github.io/TMT-PREPROD/outside-cache.bin'),new Response(new Uint8Array(777)));
     await foreign.put(new URL('test-cache.bin',root),new Response(new Uint8Array(999)));
     return new TextEncoder().encode(localStorage.getItem(cacheKey())).byteLength;
    });

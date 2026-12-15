@@ -32,7 +32,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - if: matrix.suite == 'pwa'
         run: |
           sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
