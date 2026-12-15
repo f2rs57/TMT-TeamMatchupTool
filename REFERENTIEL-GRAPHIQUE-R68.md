@@ -1,0 +1,24 @@
+# Référentiel graphique — 0.18.0 R68
+
+Statut : référence PREPROD approuvée par l'utilisateur et recette automatisée réussie ; candidat PROD préparé, non déployé. Ce document complète le R01 historique, sans l'écraser. Date : 15/12/2026.
+
+## Sources immuables
+
+- Référence PREPROD R68 : 390689ae1a9e61e85900861c202626a517f3385a (recette 49655536224 : succès).
+- Base PROD réparée : cabd4d203100c726fe060834f7c730eb053b10b5.
+- Version publique : 0.18.0 ; release technique : 0.18.0-prod-20261215-r68.
+
+## Règles sanctuarisées
+
+- R66–R68 : bureau, grille profil à deux lignes autour de l'axe médian des commandes ; pseudo 13 px ; rôle en dessous. Logo, boutons, dé centrés. Empreinte de connexion fixe 28 × 28 px, maillons et cadenas seul 16 px au centre (14,14), cadenas superposé 13 px centré à (21,21), diagonale 45°, aucun déplacement du pseudo ni des maillons lors des transitions. Tests géométriques du R68 conservés dans le dépôt PREPROD.
+- R65–R67 : ordre capitaine : accès, présentation (nom, tournoi, capitaine, compteurs), composition. Joueur : aucun accès de gestion, présentation en premier, compteur d'estimations personnelles. Design B, logos authentiques à 86 %, étoile, statut et mention Mon profil. Trois colonnes bureau pour six joueurs ; disposition responsive existante.
+- Conserver toutes les règles R01 hors évolutions explicitement approuvées. Aucun autre changement graphique, SQL, ni effacement du stockage local.
+
+## Promotion bloquante
+
+1. Construire depuis PROD et intégrer uniquement le delta validé. Préserver domaine, clé publique, namespace PROD, garde d'hôte, configuration service worker, secours, CNAME et stockage. Interdire toute dépendance runtime TMTPreprod, URL de base de test et mention PREPROD dans le header.
+2. Contrôler syntaxe JS, métadonnées, label, identifiants de release, closure du cache, absence de dépendances manquantes. Contrôles statiques du candidat réalisés : 64 URL de cache, toutes les ressources versionnées référencées par les cinq pages vérifiées.
+3. Recette navigateur du paquet PROD final, migration depuis la PROD active, ouverture à froid, session admin, capitaine/joueur, démo, synchronisation et récupération, six langues, spotlights et responsive. Les tests PREPROD seuls ne suffisent pas.
+4. Ne publier sur main qu'après qualification du candidat final et autorisation. Après déploiement, vérifier le site public et l'activation de la bonne release. Pas de suppression du stockage local.
+
+Limite : aucune nouvelle capture navigateur finale du candidat PROD ; la recette PREPROD ne certifie pas le comportement en PROD. Le candidat ne doit pas être considéré comme déployé ou qualifié PROD.

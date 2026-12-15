@@ -821,7 +821,18 @@ const r48SharedLinks=new Map(),r48LinkKey=()=>JSON.stringify([session?.user?.id,
 function renderTeamOverview(w){
  const team=teams().find(t=>t.id===context.team),players=roster(context.team);
  $('teamOverviewTitle').textContent=team?.name||TMTI18n.t('Notre équipe');
- $('teamOverviewMeta').textContent=[tour()?.name||'',players.length+' '+TMTI18n.t('joueurs'),(tour()?.round_count??0)+' '+TMTI18n.t('rondes')].filter(Boolean).join(' · ');
+ const cap=players.find(p=>isCaptain(p));
+ $('teamOverviewMeta').textContent=[tour()?.name||'',(tour()?.round_count??0)+' '+TMTI18n.t('rondes')].filter(Boolean).join(' · ');
+ $('teamOverviewCaptain').hidden=!cap;
+ $('teamOverviewCaptain').textContent=cap?TMTI18n.t('Capitaine')+' : '+(cap.nickname||cap.name):'';
+ const teamMembers=(data.members||[]).filter(m=>m.team_id===context.team);
+ const encounters=(data.matches||[]).filter(m=>m.own_team_id===context.team);
+ const estimates=(data.estimates||[]).filter(e=>e.own_team_id===context.team||(!e.own_team_id&&encounters.some(m=>m.id===e.matchup_id)));
+ const accessKnown=w?.role==='captain'&&!dynamicDemo&&(!localDemo||adminPreviewRequested);
+ const assigned=new Set(teamMembers.map(m=>m.player_id).filter(id=>players.some(p=>p.id===id))).size;
+ const captain=w?.role==='captain';
+ const metrics=[accessKnown?[assigned+'/'+players.length,'Profils attribués']:[players.length,'Joueurs de l’équipe'],[encounters.length,'Rencontres enregistrées'],[captain?estimates.length:estimates.filter(e=>e.player_id===w?.player_id).length,captain?'Estimations synchronisées':'Mes estimations synchronisées']];
+ $('teamOverviewMetrics').replaceChildren(...metrics.map(([value,label])=>{const cell=el('div',null,'r65-team-metric');cell.append(el('strong',String(value),'r65-metric-value'),el('span',TMTI18n.t(label),'r65-metric-label'));return cell;}));
  const host=$('teamRoster');host.dataset.count=String(players.length);host.replaceChildren();
  for(const p of players){
   // R54: roster-specific identity, preserving the original faction emblem and captain marker.
