@@ -1,6 +1,45 @@
 /* A16 — read-only, role- and round-aware preparation guide. */
 (()=>{'use strict';
-const t=key=>TMTI18n.t(key);
+const bookText={
+"Choisir les défenseurs":["Choose defenders","Verteidiger wählen","Scegli i difensori","Elegir defensores","Wybierz obrońców"],
+"Choisir les attaquants":["Choose attackers","Angreifer wählen","Scegli gli attaccanti","Elegir atacantes","Wybierz atakujących"],
+"Retenir les attaquants":["Accept attackers","Angreifer annehmen","Accetta gli attaccanti","Aceptar atacantes","Zaakceptuj atakujących"],
+"Mon appariement":["My pairing","Meine Paarungen","I miei abbinamenti","Mis emparejamientos","Moje parowanie"],
+"Ma préparation":["My preparation","Meine Vorbereitung","La mia preparazione","Mi preparación","Moje przygotowanie"],
+"Progression de la préparation":["Preparation progress","Vorbereitungsfortschritt","Avanzamento della preparazione","Progreso de preparación","Postęp przygotowania"],
+"Confirmation manuelle, pour cette ronde et cette page.":["Manual confirmation for this round and page.","Manuelle Bestätigung für diese Runde und Seite.","Conferma manuale per questo turno e questa pagina.","Confirmación manual para esta ronda y página.","Ręczne potwierdzenie dla tej rundy i strony."],
+"En attente de la rencontre.":["Waiting for the matchup.","Warten auf die Begegnung.","In attesa dell'incontro.","En espera del encuentro.","Oczekiwanie na spotkanie."],
+"estimations renseignées":["estimates entered","Einschätzungen erfasst","stime inserite","estimaciones introducidas","wpisanych ocen"],
+"Choisis une stratégie ou commence avec celle par défaut.":["Choose a strategy or start with the default.","Wähle eine Strategie oder beginne mit der Standardstrategie.","Scegli una strategia o inizia con quella predefinita.","Elige una estrategia o empieza con la predeterminada.","Wybierz strategię lub zacznij od domyślnej."],
+"Erreur ou conflit : vérifie la synchronisation.":["Error or conflict: check synchronisation.","Fehler oder Konflikt: Synchronisierung prüfen.","Errore o conflitto: verifica la sincronizzazione.","Error o conflicto: comprueba la sincronización.","Błąd lub konflikt: sprawdź synchronizację."],
+"saisie(s) en attente sur cet appareil":["entries pending on this device","ausstehende Einträge auf diesem Gerät","voci in attesa su questo dispositivo","entradas pendientes en este dispositivo","wpisów oczekujących na tym urządzeniu"],
+"Aucune saisie en attente sur cet appareil.":["No pending entries on this device.","Keine ausstehenden Einträge auf diesem Gerät.","Nessuna voce in attesa su questo dispositivo.","No hay entradas pendientes en este dispositivo.","Brak oczekujących wpisów na tym urządzeniu."],
+"Hors connexion : confirmation serveur indisponible.":["Offline: server confirmation unavailable.","Offline: Serverbestätigung nicht verfügbar.","Offline: conferma del server non disponibile.","Sin conexión: confirmación del servidor no disponible.","Offline: potwierdzenie serwera niedostępne."],
+"Vérification en cours.":["Checking…","Prüfung läuft…","Verifica in corso…","Comprobando…","Sprawdzanie…"],
+"L’appariement est sauvegardé sur cet appareil uniquement.":["Pairing is saved on this device only.","Die Paarungen werden nur auf diesem Gerät gespeichert.","Gli abbinamenti sono salvati solo su questo dispositivo.","Los emparejamientos se guardan solo en este dispositivo.","Parowanie zapisano tylko na tym urządzeniu."],
+"Assistant d’appariement non activé pour cette équipe.":["Pairing assistant is not enabled for this team.","Paarungsassistent für dieses Team nicht aktiviert.","Assistente di abbinamento non attivo per questa squadra.","Asistente de emparejamientos no activado para este equipo.","Asystent parowania nie jest włączony dla tej drużyny."],
+"Démonstration locale : aucune synchronisation serveur.":["Local demo: no server synchronisation.","Lokale Demo: keine Serversynchronisierung.","Demo locale: nessuna sincronizzazione con il server.","Demo local: sin sincronización con el servidor.","Demo lokalne: brak synchronizacji z serwerem."],
+"Le guide ne bloque aucune action.":["The guide does not block any action.","Der Leitfaden blockiert keine Aktion.","La guida non blocca alcuna azione.","La guía no bloquea ninguna acción.","Przewodnik nie blokuje żadnych działań."],
+"Guide de préparation":["Preparation guide","Vorbereitungsleitfaden","Guida alla preparazione","Guía de preparación","Przewodnik przygotowania"],
+"Ouvrir cette étape":["Open this step","Diesen Schritt öffnen","Apri questo passaggio","Abrir este paso","Otwórz ten krok"],
+"J’ai consulté les listes.":["I have read the army lists.","Ich habe die Armeelisten gelesen.","Ho consultato le liste.","He consultado las listas.","Przeczytałem rozpiski armii."],
+"Équipe adverse disponible":["Opponent team available","Gegnerisches Team verfügbar","Squadra avversaria disponibile","Equipo rival disponible","Drużyna przeciwnika dostępna"],
+"Renseigner le scénario":["Enter the scenario","Szenario eintragen","Inserisci lo scenario","Introducir el escenario","Wprowadź scenariusz"],
+"Scénario disponible":["Scenario available","Szenario verfügbar","Scenario disponibile","Escenario disponible","Scenariusz dostępny"],
+"Consulter les listes adverses":["Read opposing army lists","Gegnerische Armeelisten lesen","Consulta le liste avversarie","Consultar las listas rivales","Przeczytaj rozpiski przeciwników"],
+"Compléter mes estimations":["Complete my estimates","Meine Einschätzungen vervollständigen","Completa le mie stime","Completar mis estimaciones","Uzupełnij moje oceny"],
+"Compléter la matrice collective":["Complete the team matrix","Teammatrix vervollständigen","Completa la matrice di squadra","Completar la matriz del equipo","Uzupełnij macierz drużyny"],
+"Choisir une stratégie":["Choose a strategy","Strategie wählen","Scegli una strategia","Elegir una estrategia","Wybierz strategię"],
+"Effectuer les appariements":["Complete the pairings","Paarungen abschließen","Completa gli abbinamenti","Completar los emparejamientos","Zakończ parowanie"],
+"Synchroniser les saisies":["Synchronise entries","Einträge synchronisieren","Sincronizza le voci","Sincronizar las entradas","Synchronizuj wpisy"],
+"Choisis et enregistre ton adversaire.":["Choose and save your opponent.","Wähle und speichere deinen Gegner.","Scegli e salva l'avversario.","Elige y guarda el rival.","Wybierz i zapisz przeciwnika."],
+"Le capitaine doit enregistrer la rencontre.":["The captain must save the matchup.","Der Kapitän muss die Begegnung speichern.","Il capitano deve salvare l'incontro.","El capitán debe guardar el encuentro.","Kapitan musi zapisać spotkanie."],
+"Enregistre le déploiement et l’objectif.":["Save the deployment and objective.","Aufstellung und Ziel speichern.","Salva lo schieramento e l'obiettivo.","Guarda el despliegue y el objetivo.","Zapisz rozstawienie i cel."],
+"Le scénario est renseigné par le capitaine.":["The captain enters the scenario.","Der Kapitän trägt das Szenario ein.","Il capitano inserisce lo scenario.","El capitán introduce el escenario.","Kapitan wprowadza scenariusz."],
+"Terminé":["Done","Abgeschlossen","Completato","Completado","Ukończono"],
+"À faire maintenant":["Do now","Jetzt erledigen","Da fare ora","Hacer ahora","Do zrobienia teraz"],
+"À faire":["To do","Offen","Da fare","Pendiente","Do zrobienia"]
+};const t=key=>{const i=['en','de','it','es','pl'].indexOf(TMTI18n.lang);return i>=0&&Object.hasOwn(bookText,key)?bookText[key][i]:TMTI18n.t(key);};
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,cls,fn)=>{const b=node('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;};
 const trigger=button(null,'a16-trigger',openGuide);trigger.id='a16GuideButton';trigger.hidden=true;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','a16Guide');trigger.setAttribute('aria-expanded','false');
@@ -117,10 +156,11 @@ function statusBanner(state){
 function placeGuide(){
  if(!dialog.open)return;
  const r=trigger.getBoundingClientRect(),v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
- if(r.bottom<y||r.top>y+h){dialog.close();return;}
+ if((r.bottom<y||r.top>y+h)&&dialog.dataset.tour!=='true'){dialog.close();return;}
  const ring=trigger.querySelector('.a16-ring-track'),svg=trigger.querySelector('svg'),rr=ring.getBoundingClientRect(),stroke=2*svg.getBoundingClientRect().width/110;
  const mobile=matchMedia('(max-width:700px)').matches;
- const right=Math.min(rr.right+stroke,x+w-12),width=mobile?Math.max(1,2*(right-x)-w):Math.min(410,right-x-12),left=right-width;
+ if(mobile){const width=Math.min(410,Math.floor(w*.92),w-24),left=x+(w-width)/2,band=Math.min(210,Math.floor(h*.38)),tourMode=dialog.dataset.tour==='true';const below=y+h-rr.bottom-18,above=rr.top-y-18,limit=tourMode?Math.max(80,h-band-22):Math.max(80,Math.min(h*.70,Math.max(below,above,Math.min(h*.60,h-24))));let top=tourMode?y+band+10:below>=Math.min(180,limit)?rr.bottom+6:above>=Math.min(180,limit)?Math.max(y+12,rr.top-6-limit):y+(h-limit)/2;dialog.style.width=width+'px';dialog.style.maxHeight=limit+'px';dialog.style.left=left+'px';dialog.style.top=top+'px';dialog.style.bottom='auto';let b=dialog.getBoundingClientRect();top=Math.max(y+10,Math.min(top,y+h-b.height-10));dialog.style.left=(left+left-b.left)+'px';dialog.style.top=(top+Number.parseFloat(dialog.style.top)-b.top)+'px';updateScrollIndicator();return;}
+ const right=Math.min(rr.right+stroke,x+w-12),width=Math.min(410,right-x-12),left=right-width;
  const separator=$('workspaceRoundBar').getBoundingClientRect().bottom-.5;
  const ringBottom=rr.bottom+stroke;
  const top=(ringBottom+Math.max(ringBottom,separator))/2;
@@ -137,14 +177,14 @@ function openGuide(){if(dialog.open){dialog.close();return;}const s=snapshot();i
 let guidePointerInput=false;
 document.addEventListener('pointerdown',()=>{guidePointerInput=true;trigger.setAttribute('data-a16-pointer-focus','');},true);
 document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey&& !['Shift','Control','Alt','Meta'].includes(e.key)){guidePointerInput=false;trigger.removeAttribute('data-a16-pointer-focus');}},true);
-dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');previousSignature='';if(!navigateAfterClose&&!trigger.hidden){if(guidePointerInput){if(document.activeElement===trigger)trigger.blur();}else trigger.focus({preventScroll:true});}navigateAfterClose=false;if(a18Eligible()){a18EligibleBefore=true;a18Schedule();}});
+dialog.addEventListener('close',()=>{delete dialog.dataset.tour;trigger.setAttribute('aria-expanded','false');previousSignature='';if(!navigateAfterClose&&!trigger.hidden){if(guidePointerInput){if(document.activeElement===trigger)trigger.blur();}else trigger.focus({preventScroll:true});}navigateAfterClose=false;if(a18Eligible()){a18EligibleBefore=true;a18Schedule();}});
 document.addEventListener('pointerdown',e=>{if(dialog.open&&!dialog.contains(e.target)&&!trigger.contains(e.target)&&!e.target.closest?.('.a28-tip')){navigateAfterClose=true;dialog.close();}},true);
 document.addEventListener('keydown',e=>{if(dialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dialog.close();}},true);
 window.addEventListener('resize',placeGuide);window.addEventListener('scroll',placeGuide,{passive:true});window.visualViewport?.addEventListener('resize',placeGuide);window.visualViewport?.addEventListener('scroll',placeGuide);
 function refresh(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;try{render();}catch(e){a18Cancel();trigger.hidden=true;if(dialog.open)dialog.close();console.warn('A16 guide unavailable',e?.name||'Error');}});}
 // The last tutorial step enters Summary while its controls are being laid out.
 // Open only after a fresh snapshot; unlike a click this cannot close an open book.
-function openForTour(){if(dialog.open)return true;try{render();if(!trigger.hidden){trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});openGuide();}}catch(e){console.warn('A16 tour book unavailable',e?.name||'Error');}return dialog.open;}
+function openForTour(){if(dialog.open){dialog.dataset.tour='true';placeGuide();return true;}try{render();if(!trigger.hidden){trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});dialog.dataset.tour='true';openGuide();}}catch(e){console.warn('A16 tour book unavailable',e?.name||'Error');}return dialog.open;}
 window.TMTGuide=Object.freeze({refresh,openForTour});
 // Pairing saves and rebuilds its board on user decisions; do not observe per-frame animation attributes.
 new MutationObserver(refresh).observe($('pairingDialog'),{childList:true});

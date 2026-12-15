@@ -93,3 +93,6 @@
 
 /* A16r7 — suppress only pointer-induced focus, not keyboard focus. */
 #workspaceRoundBar #a16GuideButton[data-a16-pointer-focus]:focus{outline:none!important;}
+
+/* r6: mobile book has a readable independent width; only its rows scroll. */
+@media(max-width:700px){#a16Guide[open]{min-width:0!important;max-width:calc(100vw - 24px)!important;overflow:hidden!important;}#a16Guide .a16-heading,#a16Guide .a16-scroll-wrap,#a16Guide .a16-scroll-body,#a16Guide .a16-steps{min-width:0;}#a16Guide .a16-heading h2{min-width:0;max-width:100%;font-size:clamp(17px,5.2vw,22px)!important;white-space:normal!important;overflow-wrap:normal;word-break:normal;}#a16Guide .a16-step{grid-template-columns:26px minmax(0,1fr) 44px!important;gap:8px;padding-inline:4px;}#a16Guide .a16-copy{min-width:0;word-break:normal;overflow-wrap:break-word;}#a16Guide .a16-copy strong,#a16Guide .a16-copy small{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;} }

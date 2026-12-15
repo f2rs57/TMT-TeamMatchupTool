@@ -476,19 +476,21 @@ function syncPairingFocus(){const focused=document.body.classList.contains('work
 function pairingFocusButton(){const b=button('',()=>{releaseMatrix();const focused=document.body.classList.toggle('workspace-focused');dlg.style.removeProperty('min-height');if(active){active.hintSizeKey=null;active.hintHeight=0;}dlg.querySelector('.p-active-board')?.style.removeProperty('--advice-reserve');if(active?.state.phase==='done')render();syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();if(phoneLayout()){window.scrollTo(0,0);return;}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');if(!a||!z)return;const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span',TMTI18n.t("Plein écran")));return b;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();});
 const phoneLayout=()=>matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
+let guideReserve=0;
+function setGuideReserve(px){const n=Math.max(0,Math.round(px||0));if(n===guideReserve)return;guideReserve=n;if(isOpen())scheduleBoardLayout();}
 function fitPhoneFocus(board){
  const focused=phoneLayout()&&document.body.classList.contains('workspace-focused');
  const keys=['--focus-x','--focus-y','--focus-w','--focus-h','--focus-scale','--focus-dock',...['top','right','bottom','left'].map(k=>'--focus-safe-'+k)];
  if(!focused){for(const k of keys)board.style.removeProperty(k);return;}
- const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight;
- const landscape=w>h,computed=getComputedStyle(board);
+ const v=window.visualViewport,w=v?.width||innerWidth,fullH=v?.height||innerHeight;
+ const landscape=w>fullH, reserve=!landscape?Math.min(guideReserve,Math.max(0,fullH-180)):0,h=fullH-reserve,computed=getComputedStyle(board);
  const safe=Object.fromEntries(['top','right','bottom','left'].map(k=>[k,Math.max(0,parseFloat(computed.getPropertyValue('--tmt-safe-'+k))||0)]));
  // Reserve the actual safe-area pixels even when the board is scaled down.
  // Do not assume the browser chrome will hide or use screen.height.
  const minH=landscape?360:600,usableH=Math.max(1,h-safe.top-safe.bottom);
  let scale=Math.min(1,usableH/minH);
  function applyScale(){
-   for(const [k,val] of Object.entries({'--focus-x':(v?.offsetLeft||0)+'px','--focus-y':(v?.offsetTop||0)+'px','--focus-w':w/scale+'px','--focus-h':h/scale+'px','--focus-scale':scale}))board.style.setProperty(k,val);
+   for(const [k,val] of Object.entries({'--focus-x':(v?.offsetLeft||0)+'px','--focus-y':((v?.offsetTop||0)+reserve)+'px','--focus-w':w/scale+'px','--focus-h':h/scale+'px','--focus-scale':scale}))board.style.setProperty(k,val);
    for(const [k,val] of Object.entries(safe))board.style.setProperty('--focus-safe-'+k,val/scale+'px');
  }
  applyScale();
@@ -604,5 +606,5 @@ if(location.pathname.endsWith('/pairing-preview.html')&&window.TMTPreviewFixture
  active.revealAdvice=rec;active.revealElapsed=1000;dlg.hidden=false;render();dlg.inert=true;
  document.fonts.ready.then(()=>{scheduleBoardLayout();updateMatrixLayout();});return;
 }
-open.onclick=launch;window.PairingUI={refresh,isOpen,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales");if(isOpen())updateAdvice();}};if(session&&data)refresh();
+open.onclick=launch;window.PairingUI={refresh,isOpen,setGuideReserve,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales");if(isOpen())updateAdvice();}};if(session&&data)refresh();
 })();

@@ -332,3 +332,9 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 
 /* r5: one measured visual-viewport coordinate space for cutouts and tooltip. */
 html body .a28-layer,html body .a28-layer[popover]{inset:auto!important;left:var(--a28-x,0px)!important;top:var(--a28-y,0px)!important;width:var(--a28-w,100vw)!important;height:var(--a28-h,100dvh)!important;}
+
+/* r6: mobile tutorial owns a separate band; controls never overlay the tactical board. */
+@media(max-width:700px) and (orientation:portrait){
+ html body .a28-layer>.a28-tip.a28-mobile-dock:not([hidden]){display:flex!important;flex-direction:column;gap:3px;width:calc(var(--a28-w,100vw) - 20px)!important;padding:8px 11px!important;overflow:hidden!important;font-size:12px;}
+ .a28-tip.a28-mobile-dock .a28-kicker{flex:none;font-size:9px;line-height:1.15;}.a28-tip.a28-mobile-dock h3{flex:none;font-size:16px;line-height:1.15;margin:1px 0!important;padding-right:24px;}.a28-tip.a28-mobile-dock p{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:12px;line-height:1.23;margin:0!important;}.a28-tip.a28-mobile-dock progress{flex:0 0 4px;height:4px;}.a28-tip.a28-mobile-dock .a28-foot{flex:none;flex-wrap:nowrap;gap:5px;margin:0!important;}.a28-tip.a28-mobile-dock .a28-foot button{min-height:32px!important;padding:3px 8px!important;font-size:12px!important;white-space:nowrap;}.a28-tip.a28-mobile-dock .a28-cross{top:3px;right:5px;min-height:26px;}
+}
