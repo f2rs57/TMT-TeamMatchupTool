@@ -1,6 +1,6 @@
 # TMT — Team Matchup Tool
 
-**Beta 0.17.2 — Production** · The 9th Age
+**Beta 0.17.3 — Production** · The 9th Age
 
 [Ouvrir TMT](https://t9a.tmt-pairing.com/)
 
@@ -15,7 +15,7 @@ TMT est un outil communautaire gratuit de préparation des tournois par équipes
 
 ## Version et assistance
 
-La version frontend en ligne est **0.17.2**. Les mises à jour sont testées séparément avant publication. Pour actualiser TMT, synchroniser ses saisies, puis fermer et rouvrir les onglets ou l'application. Ne pas supprimer le stockage du navigateur : des modifications non synchronisées pourraient être perdues.
+La version frontend en ligne est **0.17.3**. Les mises à jour sont testées séparément avant publication. Pour actualiser TMT, synchroniser ses saisies, puis fermer et rouvrir les onglets ou l'application. Ne pas supprimer le stockage du navigateur : des modifications non synchronisées pourraient être perdues.
 
 Contact et retours : [f2rs57@gmail.com](mailto:f2rs57@gmail.com).
 
