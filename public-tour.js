@@ -66,7 +66,7 @@ const homeWords={
  phasePreview:["Choix des attaquants","Offer attackers","Angreifer anbieten","Proponi gli attaccanti","Proponer atacantes","Zaproponuj atakujących"],
  chooseAttackers:["Valider les attaquants","Confirm attackers","Angreifer bestätigen","Conferma gli attaccanti","Validar atacantes","Zatwierdź atakujących"],
 
- headline:["Toutes les estimations de ton équipe. Une seule matrice.","Every player's estimates. One shared matrix.","Alle Spielereinschätzungen. Eine gemeinsame Matrix.","Le stime di tutti i giocatori. Un’unica matrice condivisa.","Las estimaciones de todos los jugadores. Una matriz compartida.","Oceny wszystkich graczy. Jedna wspólna macierz."],
+ headline:["Une matrice interactive et synchronisée pour toute ton équipe.","One interactive, synchronised matrix for your whole team.","Eine interaktive, synchronisierte Matrix für dein gesamtes Team.","Una matrice interattiva e sincronizzata per tutta la tua squadra.","Una matriz interactiva y sincronizada para todo tu equipo.","Jedna interaktywna, zsynchronizowana macierz dla całej twojej drużyny."],
  lead:["Conçu spécialement pour les tournois par équipes du 9e Âge, TMT simplifie la préparation des appariements. Les listes d’armée et les estimations de chaque joueur sont centralisées dans une matrice collective pour le capitaine, qui peut compléter les estimations manquantes.","Built specifically for The 9th Age team tournaments, TMT makes pairing preparation simple and intuitive. It brings army lists and every player's matchup estimates together in a shared matrix for the captain, who can also fill in missing estimates.","Speziell für Teamturniere von The 9th Age entwickelt, vereinfacht TMT die Vorbereitung der Paarungen. Armeelisten und Matchup-Einschätzungen aller Spieler werden in einer gemeinsamen Matrix für den Kapitän gebündelt, der fehlende Einschätzungen ergänzen kann.","Progettato appositamente per i tornei a squadre di The 9th Age, TMT semplifica la preparazione degli abbinamenti. Riunisce liste e stime di ogni giocatore in una matrice condivisa per il capitano, che può anche completare le stime mancanti.","Diseñado específicamente para torneos por equipos de The 9th Age, TMT facilita la preparación de los emparejamientos. Reúne las listas de ejército y las estimaciones de cada jugador en una matriz compartida para el capitán, que también puede completar las estimaciones pendientes.","TMT został zaprojektowany specjalnie z myślą o turniejach drużynowych The 9th Age, aby ułatwić przygotowanie parowań. Zbiera rozpiski armii i oceny starć wszystkich graczy we wspólnej macierzy dla kapitana, który może też uzupełnić brakujące oceny."],
  how:["Comment fonctionne TMT ?","How does TMT work?","Wie funktioniert TMT?","Come funziona TMT?","¿Cómo funciona TMT?","Jak działa TMT?"],
  admin:["Administrateur","Administrator","Administrator","Amministratore","Administrador","Administrator"],
@@ -195,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.17.2-prod-20261215-r331&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.17.2-prod-20261215-r34&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.17.2-prod-20261215-r331&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.17.2-prod-20261215-r34&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -261,12 +261,12 @@ function buildPresentation(){
  hero.append(features,make('small','',ht('noAccount')));
  const how=make('h3','a30-heading',ht('how')),flow=make('div','a30-flow');
  const icons=[
- '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h4m-2-2v4"/>',
- '<path d="M12 3 20 6v6c0 4-3 7-8 9-5-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
- '<path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6M14 10.5a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/>',
- '<path d="M12 3v18M4 6h16M6 6l-3.5 7h7L6 6Zm12 0-3.5 7h7L18 6ZM8 21h8M2.5 13q3.5 5 7 0m5 0q3.5 5 7 0"/>',
- '<path d="m4 3 4 1 11 11-3 3L5 7 4 3Zm16 0-4 1-4 4m-4 4-3 3 3 3 4-4M14.5 19.5l5-5M4.5 14.5l5 5M18 18l3 3M6 18l-3 3"/>'
- ];
+  "<path d=\"M12 2.8C9.4 5 6.7 5.7 3.8 6.1v5.5c0 4.8 2.8 7.8 8.2 9.6 5.4-1.8 8.2-4.8 8.2-9.6V6.1c-2.9-.4-5.6-1.1-8.2-3.3Z\"/><path d=\"M12 7c-2.5 2.2-2.5 4.1-.6 6.3-2.7-3.8-6.2-2.1-4.3.8.6-.9 1.8-1 3 .3h3.8c1.2-1.3 2.4-1.2 3-.3 1.9-2.9-1.6-4.6-4.3-.8C14.5 11.1 14.5 9.2 12 7ZM10.4 15.7h3.2L12 18Z\" fill=\"currentColor\" stroke=\"none\"/>",
+  "<path d=\"M8.2 8.5V6.7a3.8 3.8 0 0 1 7.6 0v1.8c0 2.8-1.7 4.4-3.8 4.4s-3.8-1.6-3.8-4.4ZM3.2 20.5v-2.1c0-3.2 3-5.2 5.5-5.5l3.3 2.3 3.3-2.3M3.3 20.5h8.2\"/><path d=\"m18.5 15 1.3 2.6 2.8.4-2 2 .5 2.8-2.6-1.3-2.6 1.3.5-2.8-2-2 2.8-.4Z\" transform=\"translate(1.05 -0.5) scale(.93)\" fill=\"currentColor\" stroke=\"none\"/>",
+  "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1.5\"/><path d=\"M9 3v4m6-4v3M3 9h4M3 15h3m12-6h3m-4 6h4M9 18v3m6-4v4\" stroke-width=\"1.05\"/><path d=\"M11 13a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1M13 11a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1\" stroke-width=\"1.7\"/>",
+  "<path d=\"M8 5H5a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 19 5h-3M8 4h2a2 2 0 0 1 4 0h2v3H8Z\"/><path d=\"M12 17.5V10m-2.5 2.5L12 10l2.5 2.5M9.5 17.5l-3-3v-2m0 0H9m-2.5 0V15m8 2.5 3-3v-2m0 0H15m2.5 0V15\" stroke-width=\"1.25\"/>",
+  "<g transform=\"rotate(-12 7.1 12)\"><rect x=\"3.3\" y=\"7.5\" width=\"7.6\" height=\"9\" rx=\"1.15\"/><path d=\"m5.5 13.5 3.2-3.1m-2.9.4 2.6 2.6\" stroke-width=\"1.15\"/></g><g transform=\"rotate(12 16.9 12)\"><rect x=\"13.1\" y=\"7.5\" width=\"7.6\" height=\"9\" rx=\"1.15\"/><path d=\"m15.3 13.5 3.2-3.1m-2.9.4 2.6 2.6\" stroke-width=\"1.15\"/></g><path d=\"M7.5 4.7a7.5 7.5 0 0 1 9-.1m-2.8.4 2.8-.4-.7-2.5M16.5 19.3a7.5 7.5 0 0 1-9 .1m2.8-.4-2.8.4.7 2.5\" stroke-width=\"1.35\"/>"
+];
  const steps=[['admin','adminDesc'],['captain','captainDesc'],['link','linkDesc'],['strategyFlow','strategyFlowDesc'],['pairingFlow','pairingFlowDesc']];
  for(const [i,[k,d]] of steps.entries()){
   const x=make('div','a30-flow-step'),badge=make('span','a30-number',String(i+1)),icon=make('span','a30-symbol');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icons[i]+'</svg>';x.append(badge,icon,make('strong','',ht(k)),make('p','',ht(d)));flow.append(x);
@@ -322,7 +322,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r331'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r34'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }

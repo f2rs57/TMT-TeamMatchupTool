@@ -384,3 +384,19 @@ button.r32-tour-button{display:inline-flex;align-items:center;justify-content:ce
 button.r32-tour-button>.r32-tour-icon{display:block;width:52px;height:24px;flex:0 0 52px;color:#89682f;pointer-events:none}
 button.r32-tour-button>.r32-tour-label{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 #publicDemo .a30-demo-box .a27-actions>button.r32-tour-button{padding:7px 10px}
+
+/* R34 responsive titles: whole words, preserve five-step desktop presentation. */
+@media(max-width:560px){
+ #publicDemo .a30-flow-step strong{max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:12px}
+ #publicDemo .a30-flow-step p{overflow-wrap:normal;word-break:normal}
+}
+@media(max-width:399px){
+ #publicDemo .a30-flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #publicDemo .a30-flow>.a30-flow-step{grid-column:span 2}
+ #publicDemo .a30-flow>.a30-flow-step:nth-child(3){grid-column:1/span 2;grid-row:2}
+ #publicDemo .a30-flow>.a30-flow-step:nth-child(4){grid-column:3/span 2;grid-row:2}
+ #publicDemo .a30-flow>.a30-flow-step:nth-child(5){grid-column:2/span 2;grid-row:3}
+ #publicDemo .a30-flow>.a30-flow-step:is(:nth-child(2),:nth-child(4))::after{display:none;content:none}
+ #publicDemo .a30-flow>.a30-flow-step:nth-child(3)::after{content:'';display:block;position:absolute;top:50%;right:calc(var(--flow-gap) * -.5 - 1px);width:5px;height:5px;border:0;border-top:1.6px solid #987b43;border-right:1.6px solid #987b43;box-sizing:border-box;transform:translate(50%,-50%) rotate(45deg);z-index:1}
+ #publicDemo .a30-flow-step strong{font-size:13px}
+}
