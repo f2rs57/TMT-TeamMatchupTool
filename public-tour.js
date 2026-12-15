@@ -156,6 +156,30 @@ function pvOfflineNotice(key){
  ])));
  return box;
 }
+function stagePreviewFrame(frame,url,lazy=false){
+ if(!geckoPreviewLayout){frame.src=url;return;}
+ frame.style.setProperty('display','none','important');
+ const start=()=>{
+  if(!frame.isConnected)return;
+  frame.setAttribute('loading','eager');
+  frame.addEventListener('load',()=>{
+   frame.style.removeProperty('display');
+   refitPreviews();
+  },{once:true});
+  frame.src=url;
+ };
+ if(!lazy){frame.addEventListener('load',()=>{frame.style.removeProperty('display');refitPreviews();},{once:true});frame.src=url;return;}
+ requestAnimationFrame(()=>{
+  if(!frame.isConnected)return;
+  const canvas=frame.parentElement;
+  if(!canvas||typeof IntersectionObserver!=='function'){start();return;}
+  const io=new IntersectionObserver(entries=>{
+   if(!frame.isConnected){io.disconnect();return;}
+   if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}
+  },{rootMargin:'300px'});
+  io.observe(canvas);
+ });
+}
 function pvStrategy(){
  if(!navigator.onLine)return pvOfflineNotice('strategyPreview');
  const shell=pv('div','r29-strategy-shell'),fallback=pv('div','r29-strategy-fallback');
@@ -171,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r33&lang='+encodeURIComponent(TMTI18n.lang);
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.17.2-prod-20261215-r331&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -179,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r33&lang='+encodeURIComponent(TMTI18n.lang);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.17.2-prod-20261215-r331&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -188,7 +212,10 @@ function fitPreview(stage){
  const width=canvas.offsetWidth||540,height=canvas.offsetHeight||408;
  canvas.style.setProperty('--a34-scale',String(Math.min(rect.width/width,rect.height/height)));
 }
-const previewObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(e=>fitPreview(e.target))):null;
+// Gecko can flush a loading sandboxed iframe from a parent ResizeObserver (Mozilla 2087325).
+// The gallery has fixed-aspect stages; on Firefox refit on the relevant layout events.
+const geckoPreviewLayout=/Firefox\//.test(navigator.userAgent);
+const previewObserver=!geckoPreviewLayout&&typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(e=>fitPreview(e.target))):null;
 function watchPreview(stage){previewObserver?.observe(stage);requestAnimationFrame(()=>fitPreview(stage));}
 function openPreview(key,build,trigger){
  if(!previewDialog){
@@ -204,7 +231,10 @@ function htmlPreviewCard(key,desc,build){
  const {f,stage}=previewCard(key,desc,'htmlPreview');f.dataset.preview=key;stage.classList.add('a34-stage');if(build===pvStrategy){f.classList.add('a41-strategy-card');stage.classList.add('a41-strategy-stage');}if(build===pvPairing){f.classList.add('a39-pairing-wide');stage.classList.add('a39-pairing-stage');}stage.append(pvCanvas(build));watchPreview(stage);
  const enlarge=pv('button','a34-enlarge',ht('enlarge'));enlarge.type='button';enlarge.setAttribute('aria-label',ht('enlarge')+' : '+ht(key));enlarge.onclick=()=>openPreview(key,build,enlarge);f.querySelector('figcaption').append(enlarge);return f;
 }
-window.addEventListener('resize',()=>document.querySelectorAll('.a34-stage').forEach(fitPreview));
+let previewFitFrame=0;
+function refitPreviews(){if(previewFitFrame)return;previewFitFrame=requestAnimationFrame(()=>{previewFitFrame=0;document.querySelectorAll('.a34-stage').forEach(fitPreview);});}
+window.addEventListener('resize',refitPreviews);
+if(geckoPreviewLayout){window.addEventListener('load',refitPreviews,{once:true});document.fonts?.ready.then(refitPreviews);window.visualViewport?.addEventListener('resize',refitPreviews);}
 function refreshPreviewConnectivity(){
  for(const canvas of document.querySelectorAll('.a34-canvas.a35-pairing-canvas,.a34-canvas.a41-strategy-canvas')){
   const offline=!!canvas.querySelector('.a34-offline-preview');
@@ -292,7 +322,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r33'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r331'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -312,7 +342,7 @@ window.addEventListener('online',checkHome);
 window.addEventListener('offline',checkHome);
 window.addEventListener('focus',checkHome);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkHome();});
-function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);const wasHome=lastHome;lastHome=home;if(home&&!wasHome)load();if(!home&&wasHome){++checkGeneration;clearTimeout(checkTimer);}if(!home&&idx>=0&&idx<2)stop(false);}
+function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);const wasHome=lastHome;lastHome=home;if(home&&!wasHome){load();if(geckoPreviewLayout)refitPreviews();}if(!home&&wasHome){++checkGeneration;clearTimeout(checkTimer);}if(!home&&idx>=0&&idx<2)stop(false);}
 window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
 const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);

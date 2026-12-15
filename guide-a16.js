@@ -53,7 +53,9 @@ const stepsHost=node('ol',null,'a16-steps'),foot=node('p',null,'a16-foot');const
 const mobileGuide=matchMedia('(max-width:700px)');
 function updateScrollIndicator(){const h=scrollBody.clientHeight,range=scrollBody.scrollHeight-h,overflow=mobileGuide.matches&&dialog.open&&h>0&&range>1;scrollRail.hidden=!overflow;if(!overflow)return;const rail=scrollRail.clientHeight,thumb=Math.min(rail,Math.max(18,rail*h/scrollBody.scrollHeight));scrollThumb.style.height=thumb+'px';scrollThumb.style.transform=`translateY(${(rail-thumb)*Math.max(0,Math.min(1,scrollBody.scrollTop/range))}px)`;}
 scrollBody.addEventListener('scroll',updateScrollIndicator,{passive:true});
-if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(updateScrollIndicator);observer.observe(scrollBody);observer.observe(stepsHost);}
+// Never observe the closed guide: Firefox may flush unrelated loading preview frames.
+const guideResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(updateScrollIndicator):null;
+function observeGuide(){guideResizeObserver?.observe(scrollBody);guideResizeObserver?.observe(stepsHost);}
 let frame=0,previousSignature='',ackScope='',listsRead=false,dialogScope='',navigateAfterClose=false;
 // RC3: one recurring reminder, start-to-start 10 s; no animation in the open guide.
 const a18ReduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -172,12 +174,12 @@ function placeGuide(){
  if(!up&&Math.abs(top-rect.top)>.05)dialog.style.top=(top+top-rect.top)+'px';
  updateScrollIndicator();
 }
-function openGuide(){if(dialog.open){dialog.close();return;}const s=snapshot();if(!s||document.querySelector('dialog[open]'))return;dialogScope=s.scope;previousSignature='';navigateAfterClose=false;dialog.show();scrollBody.scrollTop=0;dialog.scrollTop=0;trigger.setAttribute('aria-expanded','true');render();title.focus({preventScroll:true});placeGuide();requestAnimationFrame(placeGuide);}
+function openGuide(){if(dialog.open){dialog.close();return;}const s=snapshot();if(!s||document.querySelector('dialog[open]'))return;dialogScope=s.scope;previousSignature='';navigateAfterClose=false;dialog.show();observeGuide();scrollBody.scrollTop=0;dialog.scrollTop=0;trigger.setAttribute('aria-expanded','true');render();title.focus({preventScroll:true});placeGuide();requestAnimationFrame(placeGuide);}
 // A16r7 — track input modality; do not restore a touch/mouse focus ring.
 let guidePointerInput=false;
 document.addEventListener('pointerdown',()=>{guidePointerInput=true;trigger.setAttribute('data-a16-pointer-focus','');},true);
 document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey&& !['Shift','Control','Alt','Meta'].includes(e.key)){guidePointerInput=false;trigger.removeAttribute('data-a16-pointer-focus');}},true);
-dialog.addEventListener('close',()=>{delete dialog.dataset.tour;trigger.setAttribute('aria-expanded','false');previousSignature='';if(!navigateAfterClose&&!trigger.hidden){if(guidePointerInput){if(document.activeElement===trigger)trigger.blur();}else trigger.focus({preventScroll:true});}navigateAfterClose=false;if(a18Eligible()){a18EligibleBefore=true;a18Schedule();}});
+dialog.addEventListener('close',()=>{guideResizeObserver?.disconnect();delete dialog.dataset.tour;trigger.setAttribute('aria-expanded','false');previousSignature='';if(!navigateAfterClose&&!trigger.hidden){if(guidePointerInput){if(document.activeElement===trigger)trigger.blur();}else trigger.focus({preventScroll:true});}navigateAfterClose=false;if(a18Eligible()){a18EligibleBefore=true;a18Schedule();}});
 document.addEventListener('pointerdown',e=>{if(dialog.open&&!dialog.contains(e.target)&&!trigger.contains(e.target)&&!e.target.closest?.('.a28-tip')){navigateAfterClose=true;dialog.close();}},true);
 document.addEventListener('keydown',e=>{if(dialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dialog.close();}},true);
 window.addEventListener('resize',placeGuide);window.addEventListener('scroll',placeGuide,{passive:true});window.visualViewport?.addEventListener('resize',placeGuide);window.visualViewport?.addEventListener('scroll',placeGuide);
