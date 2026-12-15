@@ -7,7 +7,7 @@ const words={
 const steps=[
 [["Choisis le tournoi à tester","Choose the tournament to try","Wähle das Turnier zum Testen","Scegli il torneo da provare","Elige el torneo que quieres probar","Wybierz turniej do przetestowania"],["ETC : 8 joueurs par équipe. Inter-Régions : 6 joueurs par équipe.","ETC: 8 players per team. Inter-Régions: 6 players per team.","ETC: 8 Spieler pro Team. Inter-Régions: 6 Spieler pro Team.","ETC: 8 giocatori per squadra. Inter-Régions: 6 giocatori per squadra.","ETC: 8 jugadores por equipo. Inter-Régions: 6 jugadores por equipo.","ETC: 8 graczy w drużynie. Inter-Régions: 6 graczy w drużynie."]],
 [['Lance ta session','Launch your session','Starte deine Sitzung','Avvia la sessione','Inicia tu sesión','Rozpocznij sesję'],['Ta session est indépendante : tes modifications n’affectent pas le modèle ni les autres visiteurs.','Your session is independent: changes do not affect the template or other visitors.','Deine Sitzung ist unabhängig: Änderungen betreffen weder Vorlage noch andere Besucher.','La sessione è indipendente: le modifiche non toccano il modello né gli altri visitatori.','Tu sesión es independiente: los cambios no afectan al modelo ni a otros visitantes.','Twoja sesja jest niezależna: zmiany nie wpływają na szablon ani innych odwiedzających.']],
-[['Prépare la ronde','Prepare the round','Runde vorbereiten','Prepara il turno','Prepara la ronda','Przygotuj rundę'],['Identifie l’équipe adverse, le déploiement et l’objectif primaire. Enregistre si nécessaire.','Identify the opposing team, deployment and primary objective. Save if needed.','Prüfe Gegnerteam, Aufstellung und Primärziel. Speichere bei Bedarf.','Identifica squadra avversaria, schieramento e obiettivo primario. Salva se necessario.','Identifica rival, despliegue y objetivo primario. Guarda si hace falta.','Sprawdź przeciwnika, rozstawienie i cel główny. Zapisz w razie potrzeby.']],
+[['Prépare la ronde','Prepare the round','Runde vorbereiten','Prepara il turno','Prepara la ronda','Przygotuj rundę'],['Identifie l’équipe adverse, le déploiement et l’objectif principal. Clique sur « Valider la ronde » si nécessaire.','Identify the opposing team, deployment and primary objective. Click Validate round if needed.','Prüfe Gegnerteam, Aufstellung und Primärziel. Bestätige bei Bedarf die Runde.','Identifica squadra avversaria, schieramento e obiettivo primario. Convalida il turno se necessario.','Identifica rival, despliegue y objetivo primario. Valida la ronda si hace falta.','Sprawdź przeciwnika, rozstawienie i cel główny. Zatwierdź rundę w razie potrzeby.']],
 [["Consulte les listes","Read the army lists","Armeelisten lesen","Consulta le liste","Consulta las listas","Przejrzyj rozpiski"],["Clique sur un adversaire dont l’estimation est manquante pour consulter sa liste d’armée.","Select an opponent with a missing estimate to read their army list.","Wähle einen Gegner ohne Einschätzung, um seine Armeeliste zu lesen.","Seleziona un avversario senza stima per leggere la sua lista.","Selecciona un rival sin estimación para consultar su lista.","Wybierz przeciwnika bez oceny, aby przeczytać jego rozpiskę."]],
 [["Renseigne les estimations","Enter estimates","Einschätzungen eingeben","Inserisci le stime","Introduce estimaciones","Wprowadź oceny"],["Clique sur un bouton de score pour enregistrer ta fourchette de points. Coche ±5 si le matchup est explosif.","Click a score button to save your estimated points range. Tick ±5 for an explosive matchup.","Klicke auf eine Punktschaltfläche, um deine Spanne zu speichern. Markiere ±5 bei einem explosiven Matchup.","Clicca un pulsante di punteggio per salvare la stima. Seleziona ±5 per un incontro esplosivo.","Pulsa un botón de puntuación para guardar tu estimación. Marca ±5 si el cruce es explosivo.","Kliknij przycisk wyniku, aby zapisać przedział punktów. Zaznacz ±5 przy ryzykownym starciu."]],
 [["Complète une estimation oubliée","Complete a missing teammate estimate","Fehlende Einschätzung ergänzen","Completa una stima mancante","Completa una estimación olvidada","Uzupełnij brakującą ocenę"],["Un coéquipier a oublié une estimation. Clique sur « Modifier les estimations », sélectionne ce joueur, puis le matchup manquant. Compare les listes et clique sur un score pour l’enregistrer.","A teammate missed an estimate. Open Edit estimates, select that player and the missing matchup. Compare army lists and click a score to save.","Ein Mitspieler hat eine Einschätzung vergessen. Öffne Einschätzungen bearbeiten, wähle den Spieler und das fehlende Matchup. Vergleiche die Listen und speichere einen Punktebereich.","Un compagno ha dimenticato una stima. Apri Modifica stime, seleziona il giocatore e l’incontro mancante. Confronta le liste e salva un punteggio.","Un compañero olvidó una estimación. Abre Modificar estimaciones, selecciona al jugador y el cruce pendiente. Compara las listas y pulsa una puntuación para guardar.","Członek drużyny zapomniał o ocenie. Otwórz Edytuj oceny, wybierz gracza i brakujące starcie. Porównaj rozpiski i zapisz wynik."]],
@@ -195,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.17.3-prod-20261215-r34&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.0-prod-20261215-r64&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.17.3-prod-20261215-r34&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.0-prod-20261215-r64&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -259,6 +259,10 @@ function buildPresentation(){
   row.append(icon,make('span','a40-hero-copy',ht(key)));features.append(row);
  }
  hero.append(features,make('small','',ht('noAccount')));
+ const jump=make('button','primary a57-demo-jump',ht('test'));jump.type='button';jump.setAttribute('aria-controls','publicDemoLaunch');jump.onclick=()=>{
+  const box=document.getElementById('publicDemoLaunch');if(!box)return;
+  box.focus({preventScroll:true});box.scrollIntoView({block:'center',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ };hero.append(jump);
  const how=make('h3','a30-heading',ht('how')),flow=make('div','a30-flow');
  const icons=[
   "<path d=\"M12 2.8C9.4 5 6.7 5.7 3.8 6.1v5.5c0 4.8 2.8 7.8 8.2 9.6 5.4-1.8 8.2-4.8 8.2-9.6V6.1c-2.9-.4-5.6-1.1-8.2-3.3Z\"/><path d=\"M12 7c-2.5 2.2-2.5 4.1-.6 6.3-2.7-3.8-6.2-2.1-4.3.8.6-.9 1.8-1 3 .3h3.8c1.2-1.3 2.4-1.2 3-.3 1.9-2.9-1.6-4.6-4.3-.8C14.5 11.1 14.5 9.2 12 7ZM10.4 15.7h3.2L12 18Z\" fill=\"currentColor\" stroke=\"none\"/>",
@@ -276,7 +280,7 @@ function buildPresentation(){
  wrap.append(hero,how,flow,notice,heading,gallery);return wrap;
 }
 const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',async()=>{if(cacheState!=='ready'||!['offline:6','offline:8'].includes(selected)||launching)return;const chosen=selected,guided=idx===1;launching=true;launch.disabled=true;try{const ready=await offlineShellReady();if(ready!=='ready'||selected!==chosen||!lastHome){if(lastHome)applyReadiness(ready==='ready'?'unavailable':ready);return;}const u=new URL(homeURL(false)),p={'offline-demo':chosen.slice(8)};if(guided)p.tour='1';u.hash=new URLSearchParams(p).toString();u.searchParams.set('offline-entry',p['offline-demo']);location.assign(u.href);}finally{launching=false;launch.disabled=cacheState!=='ready'||!selected;}},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(restart,launch,status);
-const demoBox=make('div','a30-demo-box');demoBox.append(title,intro,grid,actions);
+const demoBox=make('div','a30-demo-box');demoBox.id='publicDemoLaunch';demoBox.tabIndex=-1;demoBox.setAttribute('role','region');demoBox.setAttribute('aria-labelledby',title.id);demoBox.append(title,intro,grid,actions);
 const adminLink=homeLink(ht('adminAccess'),homeURL(true),'a30-admin-link');
 adminLink.id='tmtPublicAdminAccess';adminLink.hidden=true;
 adminLink.title=ht('adminAccess');adminLink.setAttribute('aria-label',ht('adminAccess'));
@@ -322,7 +326,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.3-prod-20261215-r34'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.0-prod-20261215-r64'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -347,11 +351,11 @@ window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
 const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
 const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialog');tip.setAttribute('aria-modal','false');const kicker=make('div','a28-kicker'),cross=b('skip',()=>stop(true),'a28-cross');cross.textContent='×';cross.setAttribute('aria-label',t('skip'));const h=make('h3','');h.id='a28-title';tip.setAttribute('aria-labelledby',h.id);const copy=make('p',''),meter=make('progress','');meter.max=steps.length;meter.setAttribute('aria-label',t('tour'));const foot=make('div','a28-foot');const skip=b('skip',()=>stop(true),'a28-skip'),back=b('back',()=>go(stepOrder[stepOrder.indexOf(idx)-1])),next=b('next',advance,'primary');foot.append(skip,back,next);tip.append(kicker,cross,h,copy,meter,foot);layer.append(tip);
-let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0;
+let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0,scrollGraceUntil=0,enterPending=false;
 // A32: a guided launch is a one-shot navigation instruction, not a stored preference.
 let guidedLaunch=false;
-if((dynamicDemo||localDemo)&&params.get('tour')==='1'){try{const u=new URL(location.href),p=new URLSearchParams(u.hash.slice(1));p.delete('tour');u.hash=p.toString();history.replaceState(history.state,'',u);guidedLaunch=true;}catch{/* A manual restart remains available. */}}
-function stop(mark=false,keepReserve=false){if(!keepReserve)window.PairingUI?.setGuideReserve(0);document.body.classList.remove('a28-strategy-step');document.body.style.removeProperty('--a28-strategy-room');strategyRoom=0;idx=-1;targetFn=null;flashMode=false;placementRetry=false;clearTimeout(flashTimer);clearTimeout(fadeTimer);cancelAnimationFrame(frame);frame=0;hideLayer();tip.hidden=true;lastTargetKey=lastGeometry='';layer.classList.remove('a28-fade');}
+if(!adminPreviewRequested&&(dynamicDemo||localDemo)&&params.get('tour')==='1'){try{const u=new URL(location.href),p=new URLSearchParams(u.hash.slice(1));p.delete('tour');u.hash=p.toString();history.replaceState(history.state,'',u);guidedLaunch=true;}catch{/* A manual restart remains available. */}}
+function stop(mark=false,keepReserve=false){if(!keepReserve)window.PairingUI?.setGuideReserve(0);document.body.classList.remove('a28-strategy-step');document.body.style.removeProperty('--a28-strategy-room');strategyRoom=0;idx=-1;targetFn=null;flashMode=false;placementRetry=false;clearTimeout(flashTimer);clearTimeout(fadeTimer);cancelAnimationFrame(frame);frame=0;hideLayer();tip.hidden=true;lastTargetKey=lastGeometry='';scrollGraceUntil=0;enterPending=false;layer.classList.remove('a28-fade','a58-enter');}
 
 function visible(e){if(e?.parts)return e.parts.some(visible);return !!(e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
 function hideLayer(){layer.style.visibility='hidden';if(layer.matches(':popover-open'))layer.hidePopover();layer.hidden=true;if(layer.parentNode!==document.body)document.body.append(layer);layer.removeAttribute('popover');}
@@ -423,8 +427,22 @@ function supplementTarget(kind){
 }
 const group=(key,primary,others=[],fallback=[])=>({key,primary,els:[primary,...others],fallback});
 const region=(...parts)=>({parts});
-function roundMatchRegion(){return region($('captainControls')?.querySelector(':scope > h3'),$('captainMatchForm'));}
-function roundMatchTarget(){const form=$('captainMatchForm');return {key:'round-match',primary:form,els:[roundMatchRegion()],fallback:[form]};}
+// R52: target the actual responsive round grid and shared validation.
+function roundTargets(part='all'){
+ if(visible($('playerRoundReadout'))){
+  const readout=$('playerRoundReadout'),groups=[...readout.querySelectorAll('.r49-round-group')],target=part==='match'?groups[0]:part==='scenario'?groups[1]:readout;
+  return group('round-player-'+part,target,[],groups);
+ }
+ const opponent=$('opponent'),deploy=$('deploy'),objective=$('primary'),validate=$('validateRound');
+ const match=region($('roundEncounterTitle'),opponent?.closest('label')),scenario=deploy?.closest('.scenario-panel'),fields=[opponent,deploy,objective];
+ const pending=fields.find(e=>visible(e)&&!e.disabled&&!e.value);
+ const primary=part==='match'?opponent:part==='scenario'?(fields.slice(1).find(e=>visible(e)&&!e.disabled&&!e.value)||deploy):pending||(!validate?.disabled&&visible(validate)?validate:opponent);
+ const action=visible(validate)?[validate]:[];
+ const els=part==='match'?[match,...action]:part==='scenario'?[scenario,...action]:[match,scenario,...action];
+ const compact=matchMedia('(max-width:760px)').matches;
+ return {key:'round-'+part+'-'+(compact?'compact':'wide')+'-'+(primary?.id||'none'),primary:primary||$('captainControls'),els,fallback:[primary,...fields,...action].filter(Boolean)};
+}
+function roundMatchTarget(){return roundTargets('match');}
 function focusButton(){return [...$('pairingDialog').querySelectorAll('.p-focus')].find(visible);}
 function focused(){return document.body.classList.contains('workspace-focused');}
 function poolOverview(){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');return group('pools',away||own,[own],[away,own]);}
@@ -444,7 +462,7 @@ const phonePortrait=()=>matchMedia('(max-width:700px) and (orientation:portrait)
 function getTarget(i){switch(i){
  case 0:return group('tournament',grid,[launch],[grid.querySelector('.a27-card')]);
  case 1:return group('launch',launch);
- case 2:return group('round',$('deploy')?.closest('.scenario-panel'),[roundMatchRegion()],[$('deploy')?.closest('label'),$('opponent')?.closest('label')]);
+ case 2:return roundTargets();
  case 3:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('army',$('estimateDialog').querySelector('.estimate-away'),[],[$('army')?.querySelector(':first-child'),$('estimateDialog').querySelector('.list-title')]):group('wrong-estimate',$('estimateBack'))):group('missing-army',missing());
  case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?{key:'score',primary:$('scores'),els:[region($('a14Risk')?.closest('label'),$('scores'))],fallback:[$('scores')?.querySelector('button')]}:group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
  case 5:return supplementTarget('delegated');
@@ -484,11 +502,23 @@ function exerciseText(v){
 function scrollTarget(){if(!frame)frame=requestAnimationFrame(draw);}
 // Match the scaled focused board and the visible Safari viewport, not the layout viewport.
 function syncSpotlightViewport(){const v=window.visualViewport,desired={x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||document.documentElement.clientWidth,h:v?.height||innerHeight};for(const k of ['w','h']){const value=desired[k]+'px';if(layer.style.getPropertyValue('--a28-'+k)!==value)layer.style.setProperty('--a28-'+k,value);}for(const k of ['x','y'])if(!layer.style.getPropertyValue('--a28-'+k))layer.style.setProperty('--a28-'+k,desired[k]+'px');const b=svg.getBoundingClientRect();for(const k of ['x','y']){const delta=desired[k]-b[k];if(Math.abs(delta)>.25){const previous=parseFloat(layer.style.getPropertyValue('--a28-'+k))||0;layer.style.setProperty('--a28-'+k,(previous+delta)+'px');}}}
-function scrollSpotlightTarget(e,block='center'){if(!visible(e)||focused()&&e.closest?.('#pairingDialog .p-active-board')||e.id==='a16Guide')return; if(idx===7&&phonePortrait()){const h=window.visualViewport?.height||innerHeight;const old=e.style.scrollMarginTop;e.style.scrollMarginTop=(Math.min(180,Math.floor(h*.30))+12)+'px';e.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});e.style.scrollMarginTop=old;return;}e.scrollIntoView({block,inline:'nearest',behavior:'instant'});}
+// R58: smooth guided navigation; geometry still follows the actual DOM on every frame.
+const reducedGuideMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scrollSpotlightTarget(e,block='center',progressive=false){
+ if(!visible(e)||focused()&&e.closest?.('#pairingDialog .p-active-board')||e.id==='a16Guide')return;
+ const smooth=progressive&&!flashMode&&!reducedGuideMotion(),behavior=smooth?'smooth':'instant';
+ if(smooth)scrollGraceUntil=performance.now()+550;
+ if(idx===7&&phonePortrait()){const h=window.visualViewport?.height||innerHeight;const old=e.style.scrollMarginTop;e.style.scrollMarginTop=(Math.min(180,Math.floor(h*.30))+12)+'px';e.scrollIntoView({block:'start',inline:'nearest',behavior});e.style.scrollMarginTop=old;return;}
+ e.scrollIntoView({block,inline:'nearest',behavior});
+}
+function revealSpotlight(){
+ if(enterPending){enterPending=false;if(!flashMode&&!reducedGuideMotion())layer.classList.add('a58-enter');}
+ layer.style.visibility='visible';
+}
 function renderShade(rs,W,H){const key=JSON.stringify([W,H,rs.map(r=>[r.l,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10))]);if(key===lastGeometry)return;lastGeometry=key;shade.setAttribute('opacity',rs.length?'1':'0');svg.setAttribute('viewBox','0 0 '+W+' '+H);for(const n of [mask,maskBase,shade]){n.setAttribute('x',0);n.setAttribute('y',0);n.setAttribute('width',W);n.setAttribute('height',H);}holes.replaceChildren();rims.replaceChildren();for(const r of rs){for(const host of [holes,rims]){const e=S('rect');for(const [k,v] of Object.entries({x:r.l,y:r.top,width:r.w,height:r.h,rx:7}))e.setAttribute(k,v);host.append(e);}}}
 function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused()){go(10);return;}const modal=[...document.querySelectorAll('dialog[open]')].find(d=>d.id!=='a16Guide');if(modal&&(modal.id!=='estimateDialog'||idx<3||idx>6)){hideLayer();frame=requestAnimationFrame(draw);return;}
  syncNext();let v=normalize(targetFn());if(!visible(v.primary)){if(flashMode){stop(false);return;}const alternate=[...v.fallback,...v.els,idx<2?catalog:$('workspaceTabs')].find(e=>visible(e)&&!e.parts);if(alternate)v=group(v.key+'-fallback',alternate);}
- if(!flashMode)exerciseText(v);if(v.key!==lastTargetKey){lastTargetKey=v.key;placementRetry=false;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary);frame=requestAnimationFrame(draw);return;}
+ if(!flashMode)exerciseText(v);if(v.key!==lastTargetKey){lastTargetKey=v.key;placementRetry=false;scrollGraceUntil=0;enterPending=!flashMode;layer.classList.remove('a58-enter');layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'center',true);frame=requestAnimationFrame(draw);return;}
  showLayer(modal||document.body);syncSpotlightViewport();
  const view=svg.getBoundingClientRect(),W=view.width,H=view.height;
  if(W<=1||H<=1){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
@@ -497,10 +527,10 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  const board=boardDock?q('#pairingDialog .p-active-board'):null;
  if(boardDock&&(!board||board.getBoundingClientRect().top<view.top+band-2)){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  const rects=els=>[...new Set(els.filter(visible))].map(e=>rect(e,view)).filter(r=>r&&r.w>1&&r.h>1);
- let rs=rects(v.els);if(docked&&idx===7)rs=rs.map(r=>({...r,top:Math.max(r.top,band),h:r.bottom-Math.max(r.top,band)})).filter(r=>r.h>1);if(!rs.length&&!docked)rs=rects(v.fallback);if(!rs.length){if(flashMode){stop(false);return;}if(!docked&&!placementRetry&&!focused()&&visible(v.primary)){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}}
- const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)||matrixGuideStep(idx)&&v.key==='matrix-held'){tip.hidden=true;renderShade(idx===8?[...rs,...rects([popup])]:rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
+ let rs=rects(v.els);if(docked&&idx===7)rs=rs.map(r=>({...r,top:Math.max(r.top,band),h:r.bottom-Math.max(r.top,band)})).filter(r=>r.h>1);if(!rs.length&&!docked)rs=rects(v.fallback);if(!rs.length){if(flashMode){stop(false);return;}if(performance.now()<scrollGraceUntil){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}if(!docked&&!placementRetry&&!focused()&&visible(v.primary)){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}}
+ const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)||matrixGuideStep(idx)&&v.key==='matrix-held'){tip.hidden=true;renderShade(idx===8?[...rs,...rects([popup])]:rs,W,H);revealSpotlight();frame=requestAnimationFrame(draw);return;}
  if(!flashMode){tip.hidden=false;tip.classList.toggle('a28-mobile-dock',docked);tip.style.maxWidth=Math.max(1,Math.floor(W-20))+'px';tip.style.maxHeight=Math.max(1,Math.floor(docked?band-16:H-20))+'px';tip.style.height=docked?Math.max(1,band-16)+'px':'';tip.classList.remove('a28-compact');
- if(docked){tip.style.left='10px';tip.style.top='8px';tip.dataset.side='none';tip.style.setProperty('--arrow','0px');renderShade(rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
+ if(docked){tip.style.left='10px';tip.style.top='8px';tip.dataset.side='none';tip.style.setProperty('--arrow','0px');renderShade(rs,W,H);revealSpotlight();frame=requestAnimationFrame(draw);return;}
  let preferred=idx===8?'bottom':null;
  let place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);
  if(idx===8&&W>700&&rs.length&&place?.side!=='bottom'&&!strategyRoom&&H>tip.offsetHeight+rs[0].h+55){strategyRoom=Math.ceil(Math.max(0,tip.offsetHeight+30-rs[0].top));if(strategyRoom>0){document.body.style.setProperty('--a28-strategy-room',strategyRoom+'px');frame=requestAnimationFrame(draw);return;}}
@@ -508,11 +538,12 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
  if(!place&&idx!==10&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&rs.length&&performance.now()<scrollGraceUntil){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
  if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){layer.style.visibility='hidden';tip.hidden=true;frame=requestAnimationFrame(draw);return;} }
  if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
  }
- renderShade(rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);}
+ renderShade(rs,W,H);revealSpotlight();frame=requestAnimationFrame(draw);}
 function phaseStep(ph){return ({def:11,offer:12,accept:acceptExplained?15:13,done:17})[ph];}
 function hasConfirmedMatch(){return !!q('#pairingDialog .p-matrix .p-confirmed');}
 function go(i){
@@ -521,7 +552,7 @@ function go(i){
  if(i!==18&&$('a16Guide')?.open)$('a16Guide').close();
  stop(false,boardGuideStep(i)&&focused());idx=i;flashMode=false;targetFn=()=>getTarget(idx);
  if((i>=2&&i<=17||i===19)&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
-  const tab=i>=3&&i<=6?'estimates':i>=8?'pairing':'summary';
+  const tab=i===2?'round':i>=3&&i<=6?'estimates':i>=8?'pairing':'summary';
   if(document.body.dataset.workspaceView!==tab)selectWorkspaceTab(tab);
  }
  if(i===8)document.body.classList.add('a28-strategy-step');
@@ -551,7 +582,7 @@ function advance(){
 }
 function start(i){if(i===0&&!grid.children.length)return;go(i);}
 function flash(get){stop(false);flashMode=true;targetFn=typeof get==='function'?get:()=>get;tip.hidden=true;layer.style.visibility='hidden';layer.classList.remove('a28-fade');scrollTarget();fadeTimer=setTimeout(()=>layer.classList.add('a28-fade'),3500);flashTimer=setTimeout(()=>stop(false),5000);}
-window.TMPTour={flash,start,stop,pairingTargets,roundMatchTarget};
+window.TMPTour={flash,start,stop,pairingTargets,roundMatchTarget,roundTargets};
 document.addEventListener('tmt:estimate-saved',e=>{
  const ex=getExamples(),d=e.detail;if(!ex||!d||d.matchId!==ex.matchId)return;
  let to=null;const from=idx;
@@ -561,6 +592,6 @@ document.addEventListener('tmt:estimate-saved',e=>{
  if(to!==null){syncNext();requestAnimationFrame(()=>{if(idx===from)go(to);});}
 });
 // Re-resolve targets after the real pairing UI re-renders; never synthesize choices or mutate the pairing state.
-let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pairingGuideStep(idx)){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if((dynamicDemo||localDemo)&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');(localDemo?$('demoBanner'):$('workspaceRoundControls')).append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
+let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pairingGuideStep(idx)){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if(!adminPreviewRequested&&(dynamicDemo||localDemo)&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');(localDemo?$('demoBanner'):$('workspaceRoundControls')).append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
 new MutationObserver(records=>{if(records.some(r=>!layer.contains(r.target)))reconcile();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-phase']});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(idx>=0||flashMode)){e.stopPropagation();stop(true);}},true);window.addEventListener('pagehide',()=>stop(false));sync();reconcile();
 })();

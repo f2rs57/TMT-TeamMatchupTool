@@ -99,3 +99,39 @@ html body main .site-brand .tmt-community-pair :is(#reportBug,#tmtSupport){width
 html body main .site-brand .tmt-community-pair #reportBug svg{width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important}
 html body main .site-brand .tmt-community-pair #tmtSupport .tmt-support-mark{width:32px!important;max-width:32px!important;max-height:32px!important}
 html body main .site-brand .tmt-community-label{font-size:11px}
+
+/* R61 — actions first, then the centered decorative and partner signature. */
+html body:not(.workspace-focused) main>footer.site-brand{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0!important;
+ width:100%;max-width:100%;padding-top:12px!important;margin-inline:auto!important;box-sizing:border-box;
+ --r61-footer-pair:216px;
+}
+html body main .site-brand .tmt-footer-actions{width:min(100%,var(--r61-footer-pair,216px))!important;margin:0 auto 12px!important;}
+html body main .site-brand .tmt-community-pair{grid-template-rows:38px auto auto;column-gap:12px;row-gap:4px;}
+html body main .site-brand .tmt-community-label{font-size:11px;line-height:1.25;}
+html body main .site-brand .footer-flourish{width:136px;height:19px;margin:0 auto 8px!important;}
+html body main .site-brand .t9a-footer-banner{width:min(100%,360px);height:auto;margin:0 auto 10px!important;}
+/* R62 — restore the original compact partner lockup, without its divider. */
+html body main .site-brand .sponsor-footer{
+ display:flex!important;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%;
+ margin:0 auto 9px!important;padding:0;box-sizing:border-box;
+}
+html body main .site-brand .sponsor-logo{width:128px;height:auto;object-fit:contain;margin:0!important;}
+html body main .site-brand .sponsor-seal{width:35px;height:auto;object-fit:contain;margin:0!important;}
+html body main .site-brand #tmtPrivacyLink{margin:0 auto!important;text-align:center;align-self:center;}
+@media(max-width:480px){
+ html body:not(.workspace-focused) main>footer.site-brand{padding-top:8px!important;--r61-footer-pair:208px;}
+ html body main .site-brand .tmt-footer-actions{margin-bottom:10px!important;}
+ html body main .site-brand .footer-flourish{width:120px;height:17px;margin-bottom:8px!important;}
+ html body main .site-brand .t9a-footer-banner{width:min(100%,290px);margin-bottom:10px!important;}
+ html body main .site-brand .sponsor-footer{gap:10px;}
+ html body main .site-brand .sponsor-logo{width:110px;}
+ html body main .site-brand .sponsor-seal{width:30px;}
+}
+
+/* R63 — public contact already disclosed in the privacy notice. */
+#reportDialog .r63-report-contact{margin:2px 0 0;padding-top:10px;border-top:1px solid var(--line,#d5c7aa);text-align:center;font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+#reportDialog .r63-report-contact a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+/* R64 — discreet calligraphic footer link, using the existing embedded typeface. */
+html body main .site-brand #tmtPrivacyLink:not([hidden]){font:italic 400 13px/1.35 "TMT Libertine",Georgia,serif;letter-spacing:.15px;}

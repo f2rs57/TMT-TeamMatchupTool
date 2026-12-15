@@ -3483,3 +3483,9 @@ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pa
 #pairingDialog .p-result-score{font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
 #pairingDialog .p-results>summary,#pairingDialog .p-results>.p-footnote{text-align:center}
 @media(max-width:700px){#pairingDialog .p-result{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 48px;gap:5px;font-size:12px;padding:4px 2px}#pairingDialog .p-result-score{font-size:11px}}
+
+/* R57 — identical insets for the actual fullscreen exit, including the public iframe. */
+html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{
+ top:max(8px,var(--focus-safe-top,0px),env(safe-area-inset-top,0px))!important;
+ right:max(8px,var(--focus-safe-right,0px),env(safe-area-inset-right,0px))!important;
+}

@@ -400,3 +400,19 @@ button.r32-tour-button>.r32-tour-label{min-width:0;overflow-wrap:anywhere;line-h
  #publicDemo .a30-flow>.a30-flow-step:nth-child(3)::after{content:'';display:block;position:absolute;top:50%;right:calc(var(--flow-gap) * -.5 - 1px);width:5px;height:5px;border:0;border-top:1.6px solid #987b43;border-right:1.6px solid #987b43;box-sizing:border-box;transform:translate(50%,-50%) rotate(45deg);z-index:1}
  #publicDemo .a30-flow-step strong{font-size:13px}
 }
+
+/* R55 — equal top and right offsets for the guide close control. */
+html body .a28-tip .a28-cross{top:8px!important;right:8px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;margin:0!important;display:grid;place-items:center;line-height:1!important;box-sizing:border-box;}
+html body .a28-tip.a28-mobile-dock .a28-cross{top:5px!important;right:5px!important;}
+
+/* R57 — public hero shortcut to the existing demo selector. */
+#publicDemo .a57-demo-jump{display:block;margin:14px auto 0;min-width:160px;min-height:44px!important;}
+#publicDemoLaunch{scroll-margin-block:12px;}
+#publicDemoLaunch:focus{outline:none;}
+
+/* R58 — a short entrance fade, without interpolating the mask away from its real target. */
+@media(prefers-reduced-motion:no-preference){
+ .a28-layer.a58-enter:not(.a28-fade)>svg{animation:a58-spotlight-in 180ms ease-out both;}
+ .a28-layer.a58-enter:not(.a28-fade)>.a28-tip{animation:a58-spotlight-in 240ms ease-out both;}
+ @keyframes a58-spotlight-in{from{opacity:0}to{opacity:1}}
+}

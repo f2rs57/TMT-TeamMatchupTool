@@ -1,7 +1,7 @@
 /* A30 r05 — isolated fictional data and presentation-only helpers from app.js.
    No app bootstrap, API keys, session, storage access, network or pairing engine. */
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
-const session=null,data=null,localDemo=true,offlineDemoSize=0,online=false,matrixMode=false,context={r:1};
+const session=null,data=null,localDemo=true,offlineDemoSize=0,adminPreviewRequested=false,online=false,matrixMode=false,context={r:1};
 const inWorkspace=()=>true,isCaptain=p=>p?.id==='A1',factionLabel=f=>f;
 const write=()=>{throw Error('Read-only preview');};const read=()=>null;
 const markCaptainEstimate=(td,_m,p,q)=>{if(p==='A1'&&q==='B4'){td.classList.add('a14-risk-cell');const flag=el('span','±5','a14-risk-label');flag.title=TMTI18n.t('Matchup explosif (±5 points)');td.append(flag);}},wireMissingEstimate=()=>{};

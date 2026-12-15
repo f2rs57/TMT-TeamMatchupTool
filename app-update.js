@@ -26,13 +26,25 @@
  es:{migration:'Comprobación y migración de la sesión…',download:'Descarga de la nueva versión…',activate:'Actualizando TMT…'},
  pl:{migration:'Sprawdzanie i migracja sesji…',download:'Pobieranie nowej wersji…',activate:'Aktualizowanie TMT…'}};
  const phaseLabel=phase=>(phases[document.documentElement.lang.split('-')[0]]||phases.en)[phase]||'';
- let running=false,config=null,latest=null,lastCheck=0,interacted=false,phase='';
+ let running=false,config=null,latest=null,lastCheck=0,interacted=false,phase='',manualBusy=false,checkDone=Promise.resolve();
  function setPhase(options,next){phase=next;options?.onPhase?.(next,phaseLabel(next));}
  // During the committed reload transition, prevent any new UI writes.
  for(const type of ['click','submit','beforeinput','keydown'])document.addEventListener(type,e=>{
   if(phase==='activate'&&!e.target?.closest?.('#r02Status,.r02-tooltip')){e.preventDefault();e.stopImmediatePropagation();}
  },true);
- const status=document.getElementById('tmtReleaseStatus'),button=document.getElementById('tmtReleaseUpdate'),label=document.getElementById('tmtReleaseLabel');
+ const status=document.getElementById('tmtReleaseStatus'),button=document.getElementById('tmtReleaseUpdate'),label=document.getElementById('tmtReleaseLabel'),feedback=document.getElementById('tmtReleaseFeedback');
+ const extra={
+ fr:['Vérification de la version et des données…','Connexion réseau nécessaire.','Mise à jour pas encore prête. Ferme les autres onglets TMT puis réessaie.','Version actuelle à jour.','Données actualisées.','Actualisation impossible pour le moment. Réessaie.','Mise à jour annulée.'],
+ en:['Checking version and data…','Network connection required.','Update not ready yet. Close other TMT tabs and try again.','Current version is up to date.','Data refreshed.','Unable to refresh right now. Try again.','Update cancelled.'],
+ de:['Version und Daten werden geprüft…','Netzwerkverbindung erforderlich.','Update noch nicht bereit. Schließe andere TMT-Tabs und versuche es erneut.','Aktuelle Version ist auf dem neuesten Stand.','Daten aktualisiert.','Aktualisierung derzeit nicht möglich. Versuche es erneut.','Update abgebrochen.'],
+ it:['Verifica della versione e dei dati…','Connessione di rete necessaria.','Aggiornamento non ancora pronto. Chiudi le altre schede TMT e riprova.','La versione corrente è aggiornata.','Dati aggiornati.','Impossibile aggiornare ora. Riprova.','Aggiornamento annullato.'],
+ es:['Comprobando versión y datos…','Se necesita conexión de red.','Actualización aún no disponible. Cierra las otras pestañas TMT e inténtalo de nuevo.','La versión actual está al día.','Datos actualizados.','No se puede actualizar ahora. Inténtalo de nuevo.','Actualización cancelada.'],
+ pl:['Sprawdzanie wersji i danych…','Wymagane połączenie z siecią.','Aktualizacja nie jest jeszcze gotowa. Zamknij pozostałe karty TMT i spróbuj ponownie.','Aktualna wersja jest najnowsza.','Dane odświeżone.','Nie można teraz odświeżyć. Spróbuj ponownie.','Aktualizacja anulowana.']};
+ const detail=i=>(extra[document.documentElement.lang.split('-')[0]]||extra.en)[i];
+ function inform(options,text){
+  if(feedback){feedback.textContent=text;feedback.hidden=!text;}
+  options?.notify?.(text);
+ }
  for(const event of ['pointerdown','keydown','input','touchstart'])document.addEventListener(event,()=>{interacted=true;},{capture:true,passive:true});
  function timeout(p,ms){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('timeout')),ms);})]).finally(()=>clearTimeout(t));}
  function valid(m){return m?.schema===1&&typeof m.version==='string'&&/^\d+\.\d+\.\d+$/.test(m.version)&&typeof m.release==='string'&&m.release.startsWith(m.version+'-prod-')&&/^\d+\.\d+\.\d+-prod-\d{8}-r\d+$/.test(m.release);}
@@ -59,47 +71,67 @@
   finally{navigator.serviceWorker.removeEventListener('controllerchange',listener);}
  }
  async function check({manual=false,force=false,options=config}={}){
-  if(running||!options||!installed||!navigator.onLine||!options.hostOK())return false;
-  if(!force&&Date.now()-lastCheck<60000)return false;
-  running=true;lastCheck=Date.now();
+  const report=(text,result='blocked')=>{if(manual)inform(options,text);return result;};
+  if(running||!options||!installed||!options.hostOK())return report(detail(5));
+  if(!navigator.onLine)return report(detail(1));
+  if(!force&&Date.now()-lastCheck<60000)return 'skipped';
+  running=true;let done;checkDone=new Promise(resolve=>{done=resolve;});lastCheck=Date.now();
   try{
    latest=await metadata();render();
-   if(latest.release===installed)return false;
-   if(!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return false;
+   if(latest.release===installed)return 'current';
+   if(!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return report(detail(2));
    const reg=await navigator.serviceWorker.getRegistration(location.href);
-   if(!reg||reg.scope!==new URL('./',location.href).href)return false;
+   if(!reg||reg.scope!==new URL('./',location.href).href)return report(detail(2));
    let candidate=reg.waiting;
    if(!candidate){setPhase(options,'download');await timeout(reg.update(),20000);candidate=await waiting(reg);setPhase(options,'');}
-   if(!candidate)return false;
-   const info=await message(candidate,{type:'TMT_RELEASE_INFO'});
-   if(info?.release!==latest.release)return false;
-   if(!options.canReload()){if(manual)options.notify(msg(1));return false;}
-   if(manual){if(!window.confirm(msg(0)))return false;}
-   else if(interacted||!options.canAutoReload())return false;
-   if(!navigator.onLine||!options.canReload()||(!manual&&(interacted||!options.canAutoReload())))return false;
+   // A previous tab may already have activated the matching release.
+   const active=!candidate&&reg.active===navigator.serviceWorker.controller?reg.active:null;
+   const target=candidate||active;
+   if(!target)return report(detail(2));
+   const info=await message(target,{type:'TMT_RELEASE_INFO'});
+   if(info?.release!==latest.release)return report(detail(2));
+   if(!options.canReload())return report(msg(1));
+   if(manual){if(!window.confirm(msg(0)))return report(detail(6),'cancelled');}
+   else if(interacted||manualBusy||!options.canAutoReload())return 'deferred';
+   if(!navigator.onLine)return report(detail(1));
+   if(!options.canReload()||(!manual&&(interacted||manualBusy||!options.canAutoReload())))return report(msg(1));
    setPhase(options,'activate');
-   const outcome=await activate(candidate,latest.release);
-   if(outcome==='activated'){location.reload();return true;}
-   setPhase(options,'');
-   if(manual)options.notify(msg(outcome==='other-tabs'?2:3));
+   const outcome=active?'activated':await activate(candidate,latest.release);
+   if(outcome==='activated'){location.reload();return 'updated';}
+   setPhase(options,'');return report(msg(outcome==='other-tabs'?2:3));
+  }catch{setPhase(options,'');return report(msg(3));}
+  finally{running=false;done();if(phase&&phase!=='activate')setPhase(options,'');}
+ }
+ async function runManual(options,refreshData){
+  if(manualBusy){inform(options,detail(0));return false;}
+  manualBusy=true;
+  const refresh=document.getElementById('refresh');
+  if(button)button.setAttribute('aria-busy','true');
+  if(refresh)refresh.setAttribute('aria-busy','true');
+  inform(options,detail(0));
+  try{
+   // A foreground click waits for the background probe instead of silently losing it.
+   if(running)await checkDone;
+   const result=await check({manual:true,force:true,options});
+   if(result==='updated')return true;
+   if(refreshData&&options?.refreshData){
+    const ok=await options.refreshData();
+    if(result==='current')inform(options,ok?detail(4):detail(5));
+   }else if(result==='current')inform(options,detail(3));
    return false;
-  }catch{setPhase(options,'');if(manual)options.notify(msg(3));return false;}
-  finally{running=false;if(phase&&phase!=='activate')setPhase(options,'');}
+  }catch{inform(options,detail(5));return false;}
+  finally{manualBusy=false;if(button)button.removeAttribute('aria-busy');if(refresh)refresh.removeAttribute('aria-busy');}
  }
  function start(options){
   if(config)return;config=options;render();
-  if(button)button.onclick=()=>void check({manual:true,force:true});
-  const probe=()=>{if(document.visibilityState==='visible')void check();};
-  window.addEventListener('online',()=>void check({force:true}));
+  if(button)button.onclick=()=>void runManual(config,false);
+  const probe=()=>{if(!manualBusy&&document.visibilityState==='visible')void check();};
+  window.addEventListener('online',()=>{if(!manualBusy)void check({force:true});});
   document.addEventListener('visibilitychange',probe);
   window.addEventListener('pageshow',probe);
   setInterval(probe,60000);
   probe();
  }
- async function refresh(options){
-  const active=config||options;
-  const updated=await check({manual:true,force:true,options:active});
-  if(!updated)await options.refreshData();
- }
+ async function refresh(options){return runManual(config||options,true);}
  window.TMTAppUpdate=Object.freeze({start,refresh,phaseLabel});
 })();

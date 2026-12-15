@@ -1,0 +1,393 @@
+/* R35: scoped team/round navigation, using the existing R03 visual tokens. */
+.team-workspace #teamPanel,.team-workspace #captainControls{padding:0 0 16px;min-width:0;}
+.team-workspace #teamPanel[hidden],.team-workspace #captainControls[hidden],.team-workspace #workspaceScenarioPair[hidden],.team-workspace #workspaceRoundSlot[hidden],.team-workspace #roundTitle[hidden],.team-workspace #scenarioBadges[hidden]{display:none!important;}
+.r35-team-heading h2{margin-bottom:4px;}
+.r35-team-heading p{margin:0 0 18px;}
+#teamPanel>h3{margin:0 0 8px;}
+.r35-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;}
+.r35-roster-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--raised);}
+.r35-roster-row.r35-own-player{border-color:var(--border);}
+.r35-roster-row .list-identity{min-width:0;grid-column:1;grid-row:1/3;}
+.r35-roster-row .list-identity strong{overflow-wrap:anywhere;}
+.r35-roster-detail{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:flex-end;text-align:right;}
+.r35-roster-detail .r35-assigned{color:#55734a;}
+.r35-army-list{grid-column:2;grid-row:2;min-height:32px;padding:5px 8px;font-size:12px;}
+#r35TeamAccessHost #invites{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);}
+.team-workspace #captainControls .scenario-panel{margin-top:16px;}
+.team-workspace #captainMatchForm label{max-width:100%;min-width:0;}
+.team-workspace #captainControls select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);}
+@media(max-width:700px){
+ body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{display:flex;flex-wrap:nowrap!important;gap:3px!important;justify-content:center!important;overflow-x:auto;min-width:0;}
+ html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){flex:0 0 auto;font-size:clamp(10px,2.85vw,13px)!important;padding-inline:3px!important;min-height:36px!important;height:36px!important;}
+ .r35-roster{grid-template-columns:minmax(0,1fr);}
+ .r35-roster-row{padding:8px 10px;}
+ .team-workspace #captainMatchForm{flex-wrap:wrap;}
+}
+
+/* R36: compact admin profile selector, no changes to the existing tab system. */
+.r36-preview-panel{margin:0 0 18px;padding:12px 0 16px;border-bottom:1px solid var(--line);}
+.r36-preview-panel h3{margin:0 0 4px;}.r36-preview-panel p{margin:0 0 10px;}.r36-preview-fields{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;}.r36-preview-fields select{width:100%;min-width:0;}
+@media(max-width:700px){.r36-preview-fields{grid-template-columns:repeat(2,minmax(0,1fr));}.r36-preview-fields label:first-child{grid-column:1/-1;}.r36-preview-fields #previewLaunch{grid-column:1/-1;}}
+
+/* R37: stable header axis, independent cache overlay and actionable feedback. */
+html body main>header #profileName>.r02-status .r02-glyph,
+html body main>header #profileName>.r02-status[data-local-cache=false] .r02-glyph,
+html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>.r02-status[data-local-cache=false] .r02-glyph{
+ top:3px!important;bottom:auto!important;left:0!important;
+}
+html body main>header #profileName>:is(.r02-pseudo,.tmt-player-name){align-self:center!important;}
+html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>:is(.r02-pseudo,.tmt-player-name){align-self:center!important;}
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account{align-items:center!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity:not([hidden]){align-self:center!important;justify-content:center!important;min-height:0!important;margin-block:0!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity .profile-text{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important;align-self:center!important;height:auto!important;min-height:0!important;gap:2px!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName,
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{align-self:flex-end!important;line-height:1.2!important;margin-block:0!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #accountActions,
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #accountActions>:is(button,#tmtLang),
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #tmtLangToggle{align-self:center!important;align-items:center!important;margin-block:0!important;}
+}
+#loginFeedback:not([hidden]),#tmtReleaseFeedback:not([hidden]){display:block;color:var(--ink,#514735);font-size:13px;line-height:1.35;margin:8px 0 0;overflow-wrap:anywhere;}
+#loginFeedback[hidden],#tmtReleaseFeedback[hidden]{display:none!important;}
+#loginSubmit:not(:disabled),#tmtReleaseUpdate:not(:disabled){cursor:pointer;pointer-events:auto;}
+#loginSubmit[aria-busy=true],#refresh[aria-busy=true],#tmtReleaseUpdate[aria-busy=true]{cursor:progress;}
+
+/* R38: standard single-line form fields share the existing R5.3 action height.
+   Keep the intentionally 44px login row, compact round slot, upload controls,
+   native multi-selects, multiline editors and special game controls intact. */
+html body main :is(select:not([multiple],[size]),input:is(:not([type]),[type=text],[type=email],[type=password],[type=search],[type=number],[type=url],[type=tel],[type=date],[type=time],[type=datetime-local])):not(#loginForm *,#workspaceRoundSlot *,#pairingDialog *,[hidden]){
+ box-sizing:border-box!important;height:var(--tmt-action-max,34px)!important;min-height:var(--tmt-action-max,34px)!important;max-height:var(--tmt-action-max,34px)!important;
+ padding-block:4px!important;line-height:1.2!important;align-self:end;
+}
+html body #dynamicDemoControls :is(select,input:not([type=checkbox],[type=radio],[type=file],[type=hidden])):not([multiple],[size],[hidden]),
+html body #adminProfilePreview :is(select,#previewLaunch):is(#tmt-action-rule,select,button):is(#tmt-action-rule,select,button):is(#tmt-action-rule,select,button){
+ box-sizing:border-box!important;height:var(--tmt-action-max,34px)!important;min-height:var(--tmt-action-max,34px)!important;max-height:var(--tmt-action-max,34px)!important;
+ padding-block:4px!important;margin-block:0!important;align-self:end!important;
+}
+.r36-preview-fields{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;}
+.r36-preview-fields label{min-width:0;}
+@media(max-width:850px){.r36-preview-fields{grid-template-columns:repeat(2,minmax(0,1fr));}.r36-preview-fields label:first-child{grid-column:1/-1;}.r36-preview-fields #previewLaunch{grid-column:1/-1;}}
+
+/* R39: round information is text, not an inactive form, for players. */
+html body #captainControls #playerRoundReadout[hidden],html body #captainControls #captainMatchForm[hidden],html body #captainControls .scenario-panel[hidden],html body #playerRoundPending[hidden]{display:none!important;}
+#playerRoundReadout{min-width:0;margin-top:12px;}
+#playerRoundReadout h3{margin:18px 0 8px;}
+.r39-round-readout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;margin:0;}
+.r39-round-scenarios{grid-template-columns:repeat(2,minmax(0,1fr));}
+.r39-round-readout dt{font-size:13px;color:var(--muted);margin:0 0 5px;}
+.r39-round-readout dd{margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere;}
+#playerRoundPending{margin:16px 0 0;}
+@media(max-width:480px){.r39-round-scenarios{grid-template-columns:minmax(0,1fr);}}
+
+/* R39: legend uses the actual R02 SVGs and the existing tooltip surface. */
+html body>.r02-tooltip .r39-status-legend[hidden]{display:none!important;}
+.r39-status-legend{border-top:1px solid var(--line,#d6c6a9);margin-top:8px;padding-top:8px;text-align:start;white-space:normal;}
+.r39-legend-title{display:block;font-weight:600;margin-bottom:5px;}
+.r39-status-legend ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:4px;}
+.r39-status-legend li{display:flex;align-items:center;gap:7px;min-width:0;}
+.r39-legend-symbol{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;}
+.r39-legend-symbol svg{display:block;width:24px;height:24px;}
+.r39-status-legend small{display:block;color:var(--muted,#756b5a);font-size:11px;line-height:1.35;}
+
+/* R40: measured cache information in the existing symbol legend. */
+.r40-cache-size{border-top:1px solid var(--line,#d6c6a9);margin:7px 0;padding-top:7px;min-width:0;}
+.r40-cache-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:3px 0;}
+.r40-cache-row strong{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.r40-cache-size small{margin-top:5px;}
+
+/* R41: balanced team cards only; preserve left alignment and the matrix. */
+#teamRoster.r35-roster{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;}
+#teamRoster.r35-roster[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr));}
+#teamRoster .r35-roster-row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;padding:12px 10px;min-width:0;}
+#teamRoster .r35-roster-row .list-identity{padding-inline-start:13px;gap:6px;min-width:0;align-items:flex-start;}
+#teamRoster .r35-roster-row .tmt-player-name{position:relative;font-size:15px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
+#teamRoster .r35-roster-row .captain-star{position:absolute;inset-inline-start:-13px;top:.15em;margin:0;font-size:11px;}
+#teamRoster .r35-roster-row .list-faction{font-size:12px;gap:5px;min-width:0;max-width:100%;}
+#teamRoster .r35-roster-row .list-faction .faction-icon{width:24px;height:24px;flex:0 0 24px;}
+#teamRoster .r35-roster-row .list-faction span:last-child{overflow-wrap:anywhere;min-width:0;}
+#teamRoster .r35-roster-detail{font-size:12px;min-width:0;justify-content:flex-start;}
+#teamRoster .r35-roster-detail small{font-size:11px;}
+#teamRoster .r35-army-list{font-size:12px!important;padding-inline:6px!important;white-space:normal!important;max-width:112px;justify-self:end;}
+body.team-workspace #r35TeamAccessHost #invites{box-sizing:border-box;width:100%;max-width:none;margin-inline:0;}
+body.team-workspace #r35TeamAccessHost #invites>:is(h2,p,.grid,#inviteResult,#members){box-sizing:border-box;width:100%;max-width:none;margin-inline:0;}
+body.team-workspace #r35TeamAccessHost #teamInvite{align-items:flex-end;}
+body.team-workspace #r35TeamAccessHost #teamInvite>label{flex:1 1 200px;min-width:0;}
+@media(max-width:1100px){#teamRoster.r35-roster,#teamRoster.r35-roster[data-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:650px){#teamRoster.r35-roster,#teamRoster.r35-roster[data-count="8"]{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;}}
+
+/* R42: emphasize only the total, in the existing R02 surface. */
+.r40-cache-row{font-weight:400;color:var(--muted,#756b5a);}
+.r40-cache-row .r42-cache-value{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end;}
+.r40-cache-row.r42-cache-total{font-weight:700;color:var(--ink,#514735);margin-bottom:6px;}
+.r42-cache-total strong{font-weight:700;}
+/* Import panel: two equal columns, one on narrow screens. */
+html body #importTournamentContent>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;}
+html body #importTournamentContent>.grid>:is(label,.upload-field){display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;}
+html body #importTournamentContent :is(#tname,#nround,#teamSize,.upload-control){box-sizing:border-box;width:100%;height:var(--tmt-action-max,34px)!important;min-height:var(--tmt-action-max,34px)!important;max-height:var(--tmt-action-max,34px)!important;margin:0!important;}
+html body #importTournamentContent .upload-control{padding:2px 4px;gap:5px;align-items:center;}
+html body #importTournamentContent #chooseFiles{height:calc(var(--tmt-action-max,34px) - 6px)!important;min-height:calc(var(--tmt-action-max,34px) - 6px)!important;padding:2px 6px!important;font-size:12px!important;white-space:nowrap!important;max-width:100%;box-sizing:border-box;}
+html body #importTournamentContent #fileNames{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:600px){html body #importTournamentContent>.grid{grid-template-columns:minmax(0,1fr);}}
+
+/* R43: the new team/round panels follow the established workspace reading axis.
+   Do not change the matrix, the estimate column, or pairing/focus layouts. */
+html body.team-workspace:not(.workspace-focused) :is(#teamPanel,#captainControls){
+ box-sizing:border-box;width:100%;max-width:1120px;min-width:0;margin-inline:auto;
+}
+@media(min-width:851px){
+ html body.team-workspace:not(.workspace-focused) :is(#teamPanel,#captainControls){width:calc(100% - 96px);}
+}
+/* R44: three narrower cards on desktop within the common navigation axis;
+   a tablet gets two columns, a phone one. */
+#teamRoster.r35-roster,#teamRoster.r35-roster[data-count="8"]{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(max-width:1100px){#teamRoster.r35-roster,#teamRoster.r35-roster[data-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:650px){#teamRoster.r35-roster,#teamRoster.r35-roster[data-count="8"]{grid-template-columns:minmax(0,1fr);}}
+
+/* R45: contextual round navigation, and a non-modal player notification. */
+html body #nextRound[hidden],html body #newRoundAlert[hidden]{display:none!important;}
+.r45-round-heading{align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.r45-round-heading h2{margin:0;}
+.r45-round-alert{box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto 12px;border:1px solid var(--border,#cbb995);border-radius:7px;background:var(--raised,#f8f5ec);padding:8px 10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.r45-round-alert>span{flex:1 1 175px;font-weight:600;}
+@media(min-width:851px){body.team-workspace .r45-round-alert{width:calc(100% - 96px);}}
+#teamRoster .r35-roster-row .captain-star{top:50%;transform:translateY(-50%);margin:0;}
+
+/* R46: one shared axis and one section divider in the captain's team overview. */
+html body.team-workspace #teamPanel{border-bottom:0;margin-bottom:0;}
+html body.team-workspace #r35TeamAccessHost #invites{
+ border-bottom:0!important;border-top:1px solid var(--line);margin:18px 0 0!important;padding:16px 0 0!important;
+}
+html body.team-workspace #r35TeamAccessHost #invites>h2{margin:0 0 8px!important;}
+html body.team-workspace #r35TeamAccessHost #demoLinksNotice{margin:0 0 12px!important;}
+html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content;gap:8px;align-items:end!important;margin:0 0 12px!important;
+}
+html body.team-workspace #r35TeamAccessHost #teamInvite>label{
+ display:flex!important;flex-direction:column;align-items:stretch;gap:5px;width:100%;min-width:0;margin:0!important;
+}
+html body.team-workspace #r35TeamAccessHost #captainPlayer{
+ width:100%!important;max-width:none!important;align-self:stretch!important;margin:0!important;
+}
+html body.team-workspace #r35TeamAccessHost #teamInvite>button{margin:0!important;align-self:end!important;min-width:0;}
+html body.team-workspace #r35TeamAccessHost #inviteResult:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px 8px;margin:0 0 12px!important;
+}
+html body.team-workspace #r35TeamAccessHost #inviteResult>input{width:100%!important;min-width:0;max-width:none;margin:0!important;align-self:center!important;}
+html body.team-workspace #r35TeamAccessHost #inviteResult>button{margin:0!important;align-self:center!important;}
+html body.team-workspace #r35TeamAccessHost #inviteResult>small{grid-column:1/-1;}
+html body.team-workspace #r35TeamAccessHost #teamAccessSummary{margin:14px 0 6px!important;}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row{
+ grid-template-columns:minmax(0,1fr) minmax(65px,max-content) auto;gap:8px;align-items:center!important;
+}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row:last-child{border-bottom:0!important;}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row .list-identity{padding-inline-start:13px;}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row .tmt-player-name{position:relative;}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row .captain-star{position:absolute;inset-inline-start:-13px;top:50%;transform:translateY(-50%);margin:0;}
+html body.team-workspace #r35TeamAccessHost #members .r46-member-row .member-role{margin:0!important;justify-self:end;}
+#teamRoster .r35-roster-detail{min-height:27px;}
+#teamRoster .r35-roster-detail .r35-assigned{color:#55734a;font-weight:600;white-space:nowrap;}
+@media(max-width:850px){
+ html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));}
+ html body.team-workspace #r35TeamAccessHost #teamInvite>label{grid-column:1/-1;}
+ html body.team-workspace #r35TeamAccessHost #teamInvite>button{width:100%;height:auto!important;min-height:var(--tmt-action-max,32px)!important;}
+}
+@media(max-width:400px){
+ html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:minmax(0,1fr);}
+ html body.team-workspace #r35TeamAccessHost #members .r46-member-row{grid-template-columns:minmax(0,1fr) auto;}
+ html body.team-workspace #r35TeamAccessHost #members .r46-member-row>button{grid-column:2;}
+}
+
+/* R47: a single form and consistent reading axes for round management. */
+html body.team-workspace #captainControls{border-bottom:0!important;margin-bottom:0;}
+html body.team-workspace #captainControls .scenario-panel{border-bottom:0!important;padding-bottom:0;margin:18px 0 0;}
+html body.team-workspace #captainControls #captainMatchForm:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);align-items:end;gap:8px;margin:0;}
+html body.team-workspace #captainControls :is(#captainMatchForm,.scenario-panel .grid)>label{display:flex!important;flex-direction:column;align-items:stretch;gap:5px;margin:0!important;width:100%;min-width:0;}
+html body.team-workspace #captainControls :is(#opponent,#deploy,#primary){width:100%!important;max-width:none!important;margin:0!important;align-self:stretch!important;box-sizing:border-box;}
+html body.team-workspace #captainControls .scenario-panel>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;}
+html body.team-workspace #captainControls :is(#createMatch,#saveRound){display:none!important;}
+html body.team-workspace #captainControls .scenario-panel>.row:last-child:not(:has(#scenarioState:not(:empty),#discardScenario:not([hidden]))){display:none;}
+html body.team-workspace #captainControls .r47-round-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;}
+html body.team-workspace #captainControls .r47-round-actions:not(:has(button:not([hidden]))){display:none;}
+html body #validateRound[hidden]{display:none!important;}
+#roundValidationStatus{margin-inline-end:auto;min-width:0;}
+@media(max-width:600px){html body.team-workspace #captainControls .scenario-panel>.grid{grid-template-columns:minmax(0,1fr);}html body.team-workspace #captainControls .r47-round-actions{flex-wrap:wrap;}#roundValidationStatus{flex:1 1 100%;}#roundValidationStatus:empty{display:none;}}
+
+/* R48 — one roster, with the shared access block above it. */
+html body.team-workspace #r35TeamAccessHost #invites{display:flex;flex-direction:column;border-top:0!important;border-bottom:1px solid var(--line)!important;margin:0 0 16px!important;padding:0 0 16px!important;}
+html body.team-workspace #r35TeamAccessHost #invites[hidden]{display:none!important;}
+.r48-access-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;}
+.r48-access-heading h2{margin:0!important;}
+#r48LinkStatus{font-size:12px;text-align:right;}
+#r48LinkStatus.r48-link-active{color:#55734a;}
+html body.team-workspace #r35TeamAccessHost #invites>.r48-access-heading{order:0;}
+html body.team-workspace #r35TeamAccessHost #demoLinksNotice{order:1;}
+html body.team-workspace #r35TeamAccessHost #inviteResult{order:2;}
+html body.team-workspace #r35TeamAccessHost #teamInvite{order:3;}
+html body.team-workspace #r35TeamAccessHost #teamAccessSummary{order:4;margin:0!important;}
+html body.team-workspace #r35TeamAccessHost #members{display:none!important;}
+html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));align-items:center!important;}
+html body.team-workspace #r35TeamAccessHost #teamInvite>label[hidden]{display:none!important;}
+html body.team-workspace #r35TeamAccessHost #teamInvite>label{grid-column:1/-1;}
+html body.team-workspace #r35TeamAccessHost #teamInvite>button{width:100%;height:auto!important;min-height:var(--tmt-action-max,32px)!important;}
+#teamRoster .r48-roster-access{grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;border-top:1px solid var(--line);padding-top:5px;margin-top:3px;}
+#teamRoster .r48-roster-access .r35-assigned{color:#16703b;font-weight:700;}
+#teamRoster .r48-roster-access small{font-size:11px;min-width:0;}
+#teamRoster .r48-roster-access .r48-revoke-member{font-size:11px!important;min-height:26px!important;height:auto!important;padding:2px 6px!important;margin:0!important;color:#9e4141;white-space:nowrap;box-shadow:none;background:transparent;border:0;}
+#teamRoster .r48-roster-access .r48-revoke-member:disabled{opacity:.55;}
+
+/* R49: uniform roster footers, common round data axes, link status with its own controls. */
+#teamRoster .r48-roster-access{box-sizing:border-box;min-height:32px;align-self:end;}
+#teamRoster .r49-access-status{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.25;}
+html body.team-workspace:not(.captain-workspace) #captainControls .r45-round-heading{margin:0 0 16px!important;padding:0!important;}
+html body.team-workspace #playerRoundReadout{margin:0!important;padding:0!important;}
+html body.team-workspace #playerRoundReadout .r49-round-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0!important;padding:0!important;align-items:start;}
+html body.team-workspace #playerRoundReadout .r49-round-grid>div{min-width:0;margin:0!important;padding:0!important;}
+html body.team-workspace #playerRoundReadout .r49-round-grid dt{margin:0 0 5px!important;line-height:1.35;}
+html body.team-workspace #playerRoundReadout .r49-round-grid dd{margin:0!important;line-height:1.4;}
+html body.team-workspace #playerRoundPending{margin:14px 0 0!important;}
+@media(max-width:600px){html body.team-workspace #playerRoundReadout .r49-round-grid{grid-template-columns:minmax(0,1fr);gap:12px;}}
+html body.team-workspace #r35TeamAccessHost #r48LinkStatus{order:2;align-self:flex-start;text-align:left;display:flex;align-items:center;gap:6px;margin:0 0 5px;font-weight:600;}
+html body.team-workspace #r35TeamAccessHost #r48LinkStatus[hidden]{display:none!important;}
+
+/* R49: matching headings and three equal field columns for both round roles. */
+html body.team-workspace:not(.captain-workspace) #captainControls>.r45-round-heading{display:none!important;}
+html body.team-workspace #playerRoundReadout .r49-round-grid{gap:12px;}
+html body.team-workspace #playerRoundReadout .r49-round-group h2,
+html body.team-workspace #captainControls .r45-round-heading h2,
+html body.team-workspace #captainControls .scenario-heading h2{font-size:clamp(18px,2vw,24px)!important;line-height:1.25!important;margin:0!important;}
+html body.team-workspace #playerRoundReadout .r49-round-group h2{margin-bottom:12px!important;}
+html body.team-workspace #playerRoundReadout .r49-scenarios-group{grid-column:span 2;}
+html body.team-workspace #playerRoundReadout .r39-round-scenarios{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));}
+html body.team-workspace.captain-workspace #captainControls:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;}
+html body.team-workspace.captain-workspace #captainControls>.r45-round-heading{grid-column:1;grid-row:1;margin:0!important;padding:0!important;}
+html body.team-workspace.captain-workspace #captainMatchForm{grid-column:1;grid-row:2;}
+html body.team-workspace.captain-workspace #captainControls>.scenario-panel{grid-column:2/4;grid-row:1/3;min-width:0;margin:0!important;padding:0!important;border:0!important;}
+html body.team-workspace.captain-workspace #captainControls .scenario-heading{margin:0 0 12px!important;padding:0!important;align-items:baseline;}
+html body.team-workspace.captain-workspace #captainControls .r47-round-actions{grid-column:1/-1;margin:0!important;}
+@media(max-width:760px){
+ html body.team-workspace #playerRoundReadout .r49-round-grid{grid-template-columns:minmax(0,1fr);}
+ html body.team-workspace #playerRoundReadout .r49-scenarios-group{grid-column:1;}
+ html body.team-workspace.captain-workspace #captainControls:not([hidden]){grid-template-columns:minmax(0,1fr);}
+ html body.team-workspace.captain-workspace #captainControls>.r45-round-heading,html body.team-workspace.captain-workspace #captainMatchForm,html body.team-workspace.captain-workspace #captainControls>.scenario-panel{grid-column:1;grid-row:auto;}
+}
+@media(max-width:480px){html body.team-workspace #playerRoundReadout .r39-round-scenarios{grid-template-columns:minmax(0,1fr);}}
+
+/* R52: equal content axes in the roster, with plain text access states. */
+html body.team-workspace #teamRoster .r35-roster-row{box-sizing:border-box;padding:12px;gap:4px 10px;grid-template-rows:minmax(22px,auto) minmax(32px,1fr) 32px;align-items:center;}
+html body.team-workspace #teamRoster .r35-roster-row .list-identity{align-self:center;gap:6px;padding-inline-start:13px;}
+html body.team-workspace #teamRoster .r35-roster-detail{align-items:flex-end;justify-content:center;justify-self:stretch;min-height:0;margin:0;padding:0;text-align:right;}
+html body.team-workspace #teamRoster .r35-roster-detail small{font-size:12px!important;line-height:1.3!important;margin:0;padding:0;}
+html body.team-workspace #teamRoster .r35-army-list{justify-self:end;margin:0!important;}
+html body.team-workspace #teamRoster .r48-roster-access{align-self:stretch;align-items:center;min-height:32px;margin:0;padding:4px 0 0;gap:8px;}
+html body.team-workspace #teamRoster .r49-access-status,
+html body.team-workspace #teamRoster .r48-revoke-member{font-size:12px!important;line-height:16px!important;display:flex;align-items:center;min-height:24px!important;height:24px!important;margin:0!important;padding:0!important;box-sizing:border-box;}
+html body.team-workspace #teamRoster .r49-access-status{white-space:normal;}
+html body.team-workspace #teamRoster .r48-revoke-member{justify-content:flex-end;align-self:center;flex:none;}
+html body.team-workspace #r35TeamAccessHost .r48-access-heading{justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;}
+html body.team-workspace #r35TeamAccessHost #r48LinkStatus{font-size:14px!important;font-weight:700;line-height:1.3;align-self:center;display:inline-block;margin:0;order:0;}
+html body.team-workspace #r35TeamAccessHost #r48LinkStatus.r48-link-active{color:#16703b;}
+html body.team-workspace #r35TeamAccessHost #r48LinkStatus[hidden]{display:none!important;}
+html body.team-workspace #r35TeamAccessHost #demoLinksNotice{font-size:11px!important;line-height:1.3;margin:0 0 6px!important;}
+html body.team-workspace #r35TeamAccessHost #inviteResult>small:empty{display:none!important;}
+
+/* R53 — visually separate the encounter from its two related scenario fields. */
+html body.team-workspace.captain-workspace #captainControls:not([hidden]),
+html body.team-workspace #playerRoundReadout .r49-round-grid{column-gap:24px;}
+html body.team-workspace #captainControls .scenario-panel>.grid,
+html body.team-workspace #playerRoundReadout .r39-round-scenarios{column-gap:24px;}
+html body.team-workspace.captain-workspace #captainControls>.scenario-panel,
+html body.team-workspace #playerRoundReadout .r49-scenarios-group{position:relative;}
+html body.team-workspace.captain-workspace #captainControls>.scenario-panel::before,
+html body.team-workspace #playerRoundReadout .r49-scenarios-group::before{content:'';position:absolute;inset-block:0;inset-inline-start:-12px;width:1px;background:var(--line);pointer-events:none;}
+@media(max-width:760px){
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel,
+ html body.team-workspace #playerRoundReadout .r49-scenarios-group{margin-top:8px!important;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel::before,
+ html body.team-workspace #playerRoundReadout .r49-scenarios-group::before{inset-block: -10px auto;inset-inline:0;width:auto;height:1px;}
+}
+
+/* R54 — approved roster design B, with one identity block and one action column. */
+html body.team-workspace #teamRoster .r35-roster-row{
+ padding:14px;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:minmax(58px,1fr) auto;gap:12px 10px;align-items:center;
+}
+html body.team-workspace #teamRoster .r54-roster-identity{
+ display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:15px;align-items:center;align-self:stretch;grid-column:1;grid-row:1;padding:0;min-width:0;
+}
+html body.team-workspace #teamRoster .r54-roster-emblem{display:grid;place-items:center;min-width:0;}
+html body.team-workspace #teamRoster .r54-roster-emblem .faction-icon{width:36px!important;height:36px!important;object-fit:contain;max-width:100%;}
+html body.team-workspace #teamRoster .r54-identity-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;}
+html body.team-workspace #teamRoster .r54-identity-copy .tmt-player-name{font-size:15px;line-height:1.2;overflow-wrap:anywhere;max-width:100%;}
+html body.team-workspace #teamRoster .r54-faction-name{font-size:12px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere;max-width:100%;}
+html body.team-workspace #teamRoster .r54-roster-actions{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;align-self:center;gap:7px;grid-column:2;grid-row:1;min-width:0;}
+html body.team-workspace #teamRoster .r54-roster-actions .r35-roster-detail{align-self:flex-end;}
+html body.team-workspace #teamRoster .r54-roster-actions .r35-army-list{align-self:flex-end;}
+html body.team-workspace #teamRoster .r48-roster-access{grid-row:2;padding:8px 0 0;min-height:32px;align-self:stretch;}
+@media(max-width:400px){
+ html body.team-workspace #teamRoster .r35-roster-row{padding:10px;column-gap:8px;}
+ html body.team-workspace #teamRoster .r54-roster-identity{grid-template-columns:30px minmax(0,1fr);column-gap:13px;}
+ html body.team-workspace #teamRoster .r54-roster-emblem .faction-icon{width:30px!important;height:30px!important;}
+}
+
+/* R55 — calibrated typography, shared-link status on the controls row, and centred connection glyph. */
+html body.team-workspace #teamRoster .r54-identity-copy .tmt-player-name{font-size:16px!important;font-weight:700;line-height:1.2;}
+html body.team-workspace #teamRoster .r54-faction-name{font-size:11.5px!important;line-height:1.3;}
+html body.team-workspace #teamRoster .r54-roster-emblem .faction-icon{opacity:.86;}
+html body.team-workspace #teamRoster .r35-roster-detail small{font-size:11px!important;font-weight:500;line-height:1.3!important;}
+html body.team-workspace #teamRoster .r35-army-list{font-size:12px!important;}
+html body.team-workspace #teamRoster .r49-access-status{display:block;min-width:0;height:auto!important;min-height:24px!important;line-height:16px!important;align-content:center;}
+html body.team-workspace #teamRoster .r55-own-label{color:var(--muted);font-weight:500;font-size:11px;}
+html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.72fr);align-items:stretch!important;gap:8px;}
+html body.team-workspace #r35TeamAccessHost #teamInvite>button{order:0;}
+html body.team-workspace #r35TeamAccessHost #teamInvite>label{order:-1;}
+html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus{
+ order:1;align-self:stretch;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:var(--tmt-action-max,32px);border:1px solid var(--line);border-radius:7px;padding:4px 8px;margin:0;font-size:12px!important;font-weight:700;line-height:1.2;overflow-wrap:anywhere;cursor:default;
+}
+html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus.r48-link-active{color:#16703b;border-color:#76a486;background:rgba(22,112,59,.055);}
+html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus[hidden]{display:none!important;}
+@media(max-width:480px){
+ html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){gap:5px;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.82fr);}
+ html body.team-workspace #r35TeamAccessHost #teamInvite>button,
+ html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus{font-size:11px!important;white-space:normal!important;padding-inline:4px!important;min-width:0;}
+ html body.team-workspace #teamRoster .r54-identity-copy .tmt-player-name{font-size:15px!important;}
+}
+html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock{
+ inset:3px auto auto 3px!important;width:16px!important;height:16px!important;
+}
+html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock svg{width:16px!important;height:16px!important;}
+html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-glyph{left:0!important;top:3px!important;bottom:auto!important;}
+html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-cache-lock{right:0!important;bottom:0!important;left:auto!important;top:auto!important;}
+
+/* R59 — one stable connection-symbol axis, common header control spacing. */
+html body main>header #profileName>.r02-status .r02-glyph,
+html body main>header #profileName>.r02-status[data-local-cache=false] .r02-glyph,
+html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>.r02-status[data-local-cache=false] .r02-glyph,
+html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-glyph{
+ left:3px!important;top:3px!important;bottom:auto!important;
+}
+html body main>header #profileName>.r02-status{align-self:center!important;}
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account,
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #accountActions{gap:8px!important;align-items:center!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileIdentity .profile-text{justify-content:center!important;align-items:flex-end!important;gap:2px!important;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #accountActions>:is(#refresh,#logout,#demoPause){margin:0!important;align-self:center!important;}
+}
+
+/* R60 — shared heading and field rows; status messages never change the field axis. */
+@media(min-width:761px){
+ html body.team-workspace.captain-workspace #captainControls:not([hidden]){grid-template-rows:auto auto auto;align-items:start;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel{display:grid;grid-template-rows:subgrid;grid-row:1/3;row-gap:12px;align-self:stretch;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel:has(#scenarioState:not(:empty),#discardScenario:not([hidden])){grid-row:1/4;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.scenario-heading{grid-row:1;margin:0!important;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.grid{grid-row:2;align-self:start;align-items:start;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.row:last-child{grid-row:3;margin:0!important;align-self:start;flex-wrap:wrap;}
+ html body.team-workspace.captain-workspace #captainControls>#captainMatchForm{align-self:start;align-items:start;}
+ html body.team-workspace.captain-workspace #captainControls>.r47-round-actions{grid-row:4;}
+ html body.team-workspace.captain-workspace #captainControls:not(:has(#scenarioState:not(:empty),#discardScenario:not([hidden])))>.r47-round-actions{grid-row:3;}
+}
+@media(min-width:761px) and (max-width:1000px){
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.scenario-heading{flex-wrap:wrap;}
+}
+@media(max-width:760px){
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.scenario-heading{flex-wrap:wrap;row-gap:4px;}
+ html body.team-workspace.captain-workspace #captainControls>.scenario-panel>.row:last-child{flex-wrap:wrap;}
+}
