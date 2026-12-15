@@ -3473,3 +3473,13 @@ html body.invite-mode main > header:has(#headerTitle) .header-account{display:fl
 html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;align-items:stretch!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;gap:6px!important;}
 html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{position:relative!important;display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:max-content!important;max-height:none!important;overflow:visible!important;justify-content:flex-start!important;margin:0!important;}
 html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-controls{position:static!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;margin:0!important;}
+
+/* R30: compact, centred and readable matchup results (demo and real tournaments). */
+#pairingDialog .p-result{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 58px;gap:8px;align-items:center;width:min(100%,520px);box-sizing:border-box;margin-inline:auto;padding:7px 4px;font-size:14px;line-height:1.2}
+#pairingDialog .p-result-own,#pairingDialog .p-result-away{font-weight:700;min-width:0;overflow-wrap:anywhere}
+#pairingDialog .p-result-own{text-align:right;color:#315971}
+#pairingDialog .p-result-away{text-align:left;color:#823f3b}
+#pairingDialog .p-result-versus{text-align:center;font-size:10px;font-weight:600;color:#81735d}
+#pairingDialog .p-result-score{font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+#pairingDialog .p-results>summary,#pairingDialog .p-results>.p-footnote{text-align:center}
+@media(max-width:700px){#pairingDialog .p-result{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 48px;gap:5px;font-size:12px;padding:4px 2px}#pairingDialog .p-result-score{font-size:11px}}

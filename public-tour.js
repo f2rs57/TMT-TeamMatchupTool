@@ -25,6 +25,14 @@ const steps=[
 [['Consulte le résultat','Review the results','Ergebnis prüfen','Consulta il risultato','Consulta el resultado','Sprawdź wynik'],['Lis les matchs confirmés et le total prévisionnel de l’équipe.','Review the confirmed matchups and estimated team total.','Prüfe bestätigte Paarungen und die geschätzte Teamsumme.','Leggi gli abbinamenti confermati e il totale stimato.','Revisa los cruces confirmados y el total estimado del equipo.','Sprawdź potwierdzone pary i przewidywaną sumę drużyny.']],
 [['Continue avec le livre','Keep track with the book','Mit dem Buch fortfahren','Prosegui con il libro','Continúa con el libro','Kontynuuj z książką'],['Le livre indique ta progression. Clique sur l’étape en cours pour éclairer la zone à renseigner pendant cinq secondes.','The book tracks your progress. Select the current step to highlight the area where you need to act for five seconds.','Das Buch zeigt deinen Fortschritt. Wähle den aktuellen Schritt, um den Bereich fünf Sekunden hervorzuheben.','Il libro mostra i progressi. Seleziona il passo corrente per evidenziare l’area per cinque secondi.','El libro muestra tu progreso. Selecciona el paso actual para iluminar la zona durante cinco segundos.','Książka pokazuje postęp. Wybierz bieżący krok, aby podświetlić obszar na pięć sekund.']]
 ];
+const stepOrder=[0,1,2,3,4,5,6,7,8,9,10,19,14,11,12,13,15,16,17,18];
+const pairingGuideStep=i=>(i>=10&&i<=17)||i===19;
+const boardGuideStep=i=>(i>=10&&i<=16)||i===19;
+const matrixGuideStep=i=>i===16||i===19;
+const stepNumber=i=>stepOrder.indexOf(i)+1;
+steps[10][1]=["Pool rouge en haut : adversaires. Pool bleu en bas : ton équipe.","Red pool above: opponents. Blue pool below: your team.","Roter Pool oben: Gegner. Blauer Pool unten: dein Team.","Pool rosso in alto: avversari. Pool blu in basso: la tua squadra.","Grupo rojo arriba: rivales. Grupo azul abajo: tu equipo.","Czerwona pula u góry: przeciwnicy. Niebieska na dole: twoja drużyna."];
+steps[14][1]=["La carte dorée indique le défenseur conseillé selon ta stratégie. Lis la recommandation et ses alternatives. Tu restes libre de choisir un autre joueur.","The gold card identifies the recommended defender for your strategy. Read the advice and alternatives. You remain free to choose another player.","Die goldene Karte zeigt den empfohlenen Verteidiger für deine Strategie. Lies Empfehlung und Alternativen. Du kannst einen anderen Spieler wählen.","La carta dorata indica il difensore consigliato per la strategia. Leggi il consiglio e le alternative. Puoi scegliere un altro giocatore.","La carta dorada señala el defensor recomendado según tu estrategia. Lee el consejo y las alternativas. Puedes elegir otro jugador.","Złota karta wskazuje zalecanego obrońcę zgodnie ze strategią. Przeczytaj wskazówkę i alternatywy. Możesz wybrać innego gracza."];
+steps.push([["Lis les symboles de la matrice","Read the matrix symbols","Matrixsymbole lesen","Leggi i simboli della matrice","Lee los símbolos de la matriz","Odczytaj symbole macierzy"],["Une fourchette indique une estimation saisie. ★ : saisie par le capitaine. ±5 : matchup incertain. ✓ : appariement validé, pas simplement estimé.","A score range means an estimate is entered. ★: entered by the captain. ±5: uncertain matchup. ✓: confirmed pairing, not just an estimate.","Eine Punktespanne zeigt eine erfasste Einschätzung. ★: vom Kapitän erfasst. ±5: unsicheres Matchup. ✓: bestätigte Paarung, nicht nur Einschätzung.","Un intervallo indica una stima inserita. ★: inserita dal capitano. ±5: incontro incerto. ✓: abbinamento confermato, non solo stimato.","Un intervalo indica una estimación registrada. ★: registrada por el capitán. ±5: cruce incierto. ✓: emparejamiento confirmado, no solo estimado.","Przedział oznacza wpisaną ocenę. ★: wpisana przez kapitana. ±5: niepewne starcie. ✓: zatwierdzona para, nie tylko ocena."]]);
 const lang=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang), tr=a=>a[Math.max(0,lang)]??a[1], t=k=>tr(words[k]);
 const b=(key,fn,cls='')=>{const e=make('button',cls,t(key));e.type='button';e.addEventListener('click',fn);return e;};
 
@@ -144,9 +152,9 @@ function pvStrategy(){
  const shell=pv('div','r29-strategy-shell'),fallback=pv('div','r29-strategy-fallback');
  const choices=[['global','Défensive','Sécurise le score collectif et limite les risques.'],['balanced','Équilibrée','Favorise le score collectif et les gros scores, avec un risque maîtrisé.'],['high','Offensive','Recherche les gros scores et accepte davantage de risques.']];
  for(const [key,name,detail] of choices){
-  const row=pv('div','r29-strategy-row'),img=pv('img','');img.alt='';img.src='./emblems/strategy-'+key+'.webp?v=0.10.38';
-  const text=pv('span','');text.append(pv('strong','',TMTI18n.t(name)),pv('small','',TMTI18n.t(detail)));
-  row.dataset.strategy=key;row.append(img,text);fallback.append(row);
+  const row=pv('div','r29-strategy-row'),art=pv('span','r30-strategy-art');art.setAttribute('aria-hidden','true');window.TMTStrategyArt?.mount(art,key);
+  const text=pv('span','r30-strategy-text');text.append(pv('strong','',TMTI18n.t(name)),pv('small','',TMTI18n.t(detail)));
+  row.dataset.strategy=key;row.append(art,text);fallback.append(row);
  }
  const frame=pv('iframe','a42-real-strategy');
  frame.title=ht('strategyPreview')+' · '+ht('htmlPreview');
@@ -154,7 +162,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r12&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r30&lang='+encodeURIComponent(TMTI18n.lang);
  return shell;
 }
 function pvPairing(){
@@ -162,7 +170,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r12&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r30&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -275,7 +283,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r12'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r30'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -299,7 +307,7 @@ function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!sessio
 window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
 const layer=make('div','a28-layer');layer.hidden=true;const ns='http://www.w3.org/2000/svg',S=tag=>document.createElementNS(ns,tag),svg=S('svg'),defs=S('defs'),mask=S('mask'),maskBase=S('rect'),holes=S('g'),shade=S('rect'),rims=S('g');mask.id='a28-cutout';mask.setAttribute('maskUnits','userSpaceOnUse');mask.setAttribute('maskContentUnits','userSpaceOnUse');maskBase.setAttribute('fill','white');holes.setAttribute('fill','black');mask.append(maskBase,holes);defs.append(mask);shade.setAttribute('fill','rgba(25,21,15,.72)');shade.setAttribute('mask','url(#a28-cutout)');rims.setAttribute('fill','none');rims.setAttribute('stroke','#c8a562');rims.setAttribute('stroke-width','2');svg.setAttribute('preserveAspectRatio','none');svg.append(defs,shade,rims);layer.append(svg);document.body.append(layer);
-const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialog');tip.setAttribute('aria-modal','false');const kicker=make('div','a28-kicker'),cross=b('skip',()=>stop(true),'a28-cross');cross.textContent='×';cross.setAttribute('aria-label',t('skip'));const h=make('h3','');h.id='a28-title';tip.setAttribute('aria-labelledby',h.id);const copy=make('p',''),meter=make('progress','');meter.max=steps.length;meter.setAttribute('aria-label',t('tour'));const foot=make('div','a28-foot');const skip=b('skip',()=>stop(true),'a28-skip'),back=b('back',()=>go(idx-1)),next=b('next',advance,'primary');foot.append(skip,back,next);tip.append(kicker,cross,h,copy,meter,foot);layer.append(tip);
+const tip=make('aside','a28-tip');tip.hidden=true;tip.setAttribute('role','dialog');tip.setAttribute('aria-modal','false');const kicker=make('div','a28-kicker'),cross=b('skip',()=>stop(true),'a28-cross');cross.textContent='×';cross.setAttribute('aria-label',t('skip'));const h=make('h3','');h.id='a28-title';tip.setAttribute('aria-labelledby',h.id);const copy=make('p',''),meter=make('progress','');meter.max=steps.length;meter.setAttribute('aria-label',t('tour'));const foot=make('div','a28-foot');const skip=b('skip',()=>stop(true),'a28-skip'),back=b('back',()=>go(stepOrder[stepOrder.indexOf(idx)-1])),next=b('next',advance,'primary');foot.append(skip,back,next);tip.append(kicker,cross,h,copy,meter,foot);layer.append(tip);
 let idx=-1,flashTimer=0,fadeTimer=0,frame=0,lastPhase='',targetFn=null,flashMode=false,attemptedDemo=false,placementRetry=false,listOpened=false,scoreSaved=false,delegateSaved=false,riskSaved=false,examples=null,lastTargetKey='',lastGeometry='',acceptExplained=false,matrixExplained=false,focusWasActive=false,strategyRoom=0;
 // A32: a guided launch is a one-shot navigation instruction, not a stored preference.
 let guidedLaunch=false;
@@ -380,28 +388,21 @@ function roundMatchRegion(){return region($('captainControls')?.querySelector(':
 function roundMatchTarget(){const form=$('captainMatchForm');return {key:'round-match',primary:form,els:[roundMatchRegion()],fallback:[form]};}
 function focusButton(){return [...$('pairingDialog').querySelectorAll('.p-focus')].find(visible);}
 function focused(){return document.body.classList.contains('workspace-focused');}
-function poolOverview(){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away'),center=d.querySelector('.p-center');return group('pools',center||own||away,[away,own],[center,own,away]);}
+function poolOverview(){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');return group('pools',away||own,[own],[away,own]);}
 function eligibleCards(side){return [...$('pairingDialog').querySelectorAll('button.p-card[data-pairing-side="'+side+'"]')].filter(e=>visible(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true');}
-function acceptOverview(){const cards=[...eligibleCards('away'),...eligibleCards('own')],center=$('pairingDialog').querySelector('.p-center');return group('accept-locations',center||cards[0],cards,[...cards,center]);}
-function recommendationTarget(){const cards=[...eligibleCards('away'),...eligibleCards('own')].filter(e=>e.classList.contains('recommended'));if(!cards.length)return group('recommendation-pending',$('pairingDialog').querySelector('.p-decision-hints')||$('pairingDialog').querySelector('.p-decision'));return group('recommended',cards[0],cards.slice(1),cards);}
+function roleRegions(phase){return [...$('pairingDialog').querySelectorAll('.p-lane')].map(l=>phase==='def'?region(l.querySelector('.p-role.defence'),l.querySelector('.p-defender')):region(l.querySelector('.p-role.attack'),l.querySelector('.p-first-attacker'),l.querySelector('.p-second-attacker')));}
+function acceptOverview(){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');return group('accept-locations',away||own,[own,...roleRegions('offer')],[away,own]);}
+function recommendationTarget(){const d=$('pairingDialog'),cards=[...eligibleCards('away'),...eligibleCards('own')].filter(e=>e.classList.contains('recommended')),hints=d.querySelector('.p-decision-hints')||d.querySelector('.p-decision');if(!cards.length)return group('recommendation-pending',hints);return group('recommended',cards[0],[...cards.slice(1),hints],cards);}
 function pairingTargets(){
- const d=$('pairingDialog'),phase=d.dataset.phase,confirm=d.querySelector('.pv-action'),decision=d.querySelector('.p-decision');
- if(phonePortrait())return mobilePairingTarget(phase==='accept'?15:phase==='offer'?12:11);
+ const d=$('pairingDialog'),phase=d.dataset.phase,confirm=d.querySelector('.pv-action'),decision=d.querySelector('.p-decision'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');
  if(phase==='done')return group('pair-done',d.querySelector('.p-results'));
- if(confirm&&!confirm.disabled)return group('pair-confirm',decision||confirm,[],[confirm]);
- const own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away');
- if(phase==='accept'){
-  const a=eligibleCards('away'),o=eligibleCards('own'),chosen=cs=>cs.some(e=>e.getAttribute('aria-pressed')==='true');
-  const cards=chosen(a)?o:a,all=[...a,...o],primary=cards.find(e=>e.classList.contains('p-central-action'))||cards[0]||decision;
-  return group('accept-choice-'+(chosen(a)?'own':'away'),primary,[...all,decision],cards);
- }
  const count=pool=>[...pool?.querySelectorAll('button.p-card[aria-pressed=true]')||[]].filter(b=>b.getAttribute('aria-disabled')!=='true').length;
  const side=(phase==='def'&&count(own)>0||phase==='offer'&&count(own)>=2)?'away':'own',pool=side==='own'?own:away,other=side==='own'?away:own;
- return group('pair-'+phase+'-'+side,pool||decision,[other,decision],[pool?.querySelector('.p-cards'),pool?.querySelector('button.p-card:not([aria-disabled=true])')]);
+ const primary=confirm&&!confirm.disabled?decision||confirm:pool||decision;
+ return group('pair-'+phase+'-'+side,primary,[pool,other,...roleRegions(phase==='def'?'def':'offer'),decision].filter(e=>e!==primary),[pool,other,confirm]);
 }
 const phonePortrait=()=>matchMedia('(max-width:700px) and (orientation:portrait)').matches;
-function mobilePairingTarget(i){const d=$('pairingDialog'),own=d.querySelector('.p-pool.own'),away=d.querySelector('.p-pool.away'),lanes=[d.querySelector('.p-lane.away'),d.querySelector('.p-lane.own')],decision=d.querySelector('.p-decision'),confirm=d.querySelector('.pv-action');if(d.dataset.phase==='done')return group('pair-done',d.querySelector('.p-results'));if(i===15)return group('mobile-accept',lanes[0]||decision,[lanes[1],decision,away,own]);if(i===14){const rec=eligibleCards('away').concat(eligibleCards('own')).filter(e=>e.classList.contains('recommended'));return group(rec.length?'mobile-recommended':'recommendation-pending',lanes[0]||decision,[lanes[1],away,own,decision]);}return group('mobile-pair-'+i,lanes[0]||own||away,[lanes[1],away,own,decision],[confirm]);}
-function getTarget(i){if(phonePortrait()&&i>=10&&i<=15)return mobilePairingTarget(i);switch(i){
+function getTarget(i){switch(i){
  case 0:return group('tournament',grid,[launch],[grid.querySelector('.a27-card')]);
  case 1:return group('launch',launch);
  case 2:return group('round',$('deploy')?.closest('.scenario-panel'),[roundMatchRegion()],[$('deploy')?.closest('label'),$('opponent')?.closest('label')]);
@@ -416,7 +417,7 @@ function getTarget(i){if(phonePortrait()&&i>=10&&i<=15)return mobilePairingTarge
  case 11:case 12:case 15:return pairingTargets();
  case 13:return acceptOverview();
  case 14:return recommendationTarget();
- case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
+ case 19:case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
  case 17:return group('results',q('.p-results'),[],[q('.p-results summary')]);
  case 18:return group('book',$('a16Guide')?.open?$('a16Guide'):$('a16GuideButton'),[],[$('a16GuideButton')]);
  }}
@@ -426,7 +427,7 @@ function syncNext(){
  next.disabled=(idx===0||idx===1)&&(!selected||cacheState!=='ready'||launching)||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
 }
 function exerciseText(v){
- if(idx===16){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
+ if(matrixGuideStep(idx)){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=idx===19?(mobile?tr(['Maintiens Matrice. ','Hold MATRIX. ','Halte MATRIX. ','Tieni premuto MATRICE. ','Mantén MATRIZ. ','Przytrzymaj MACIERZ. ']):'')+tr(steps[19][1]):tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
  if(idx===14){
  const fallback=["Si aucun joueur n’est encore mis en évidence, consulte les conseils du moteur. Tu peux poursuivre et choisir librement.","If no player is highlighted yet, read the engine’s advice. You can continue and choose freely.","Wenn noch kein Spieler markiert ist, lies die Hinweise des Algorithmus. Du kannst frei wählen.","Se nessun giocatore è ancora evidenziato, leggi i consigli del motore. Puoi scegliere liberamente.","Si todavía no hay jugadores destacados, consulta los consejos del motor. Puedes elegir libremente.","Jeśli żaden gracz nie jest jeszcze wyróżniony, przeczytaj wskazówki silnika. Możesz wybierać dowolnie."];
  const s=tr(v.key==='recommendation-pending'?fallback:steps[idx][1]);if(copy.textContent!==s)copy.textContent=s;return;
@@ -452,13 +453,13 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  showLayer(modal||document.body);syncSpotlightViewport();
  const view=svg.getBoundingClientRect(),W=view.width,H=view.height;
  if(W<=1||H<=1){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
- const docked=!flashMode&&phonePortrait()&&(idx===7||idx===18||idx>=10&&idx<=16&&focused());const boardDock=docked&&idx>=10&&idx<=16;const band=docked?Math.min(idx===18?210:180,Math.floor(H*(idx===18?.38:.30))):0;
+ const docked=!flashMode&&phonePortrait()&&(idx===7||idx===18||boardGuideStep(idx)&&focused());const boardDock=docked&&boardGuideStep(idx);const band=docked?Math.min(idx===18?210:180,Math.floor(H*(idx===18?.38:.30))):0;
  window.PairingUI?.setGuideReserve(boardDock?band:0);
  const board=boardDock?q('#pairingDialog .p-active-board'):null;
  if(boardDock&&(!board||board.getBoundingClientRect().top<view.top+band-2)){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  const rects=els=>[...new Set(els.filter(visible))].map(e=>rect(e,view)).filter(r=>r&&r.w>1&&r.h>1);
  let rs=rects(v.els);if(docked&&idx===7)rs=rs.map(r=>({...r,top:Math.max(r.top,band),h:r.bottom-Math.max(r.top,band)})).filter(r=>r.h>1);if(!rs.length&&!docked)rs=rects(v.fallback);if(!rs.length){if(flashMode){stop(false);return;}if(!docked&&!placementRetry&&!focused()&&visible(v.primary)){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}}
- const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)||idx===16&&v.key==='matrix-held'){tip.hidden=true;renderShade(idx===8?[...rs,...rects([popup])]:rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
+ const popup=$('a14-strategy-popup');if(idx===8&&visible(popup)||matrixGuideStep(idx)&&v.key==='matrix-held'){tip.hidden=true;renderShade(idx===8?[...rs,...rects([popup])]:rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
  if(!flashMode){tip.hidden=false;tip.classList.toggle('a28-mobile-dock',docked);tip.style.maxWidth=Math.max(1,Math.floor(W-20))+'px';tip.style.maxHeight=Math.max(1,Math.floor(docked?band-16:H-20))+'px';tip.style.height=docked?Math.max(1,band-16)+'px':'';tip.classList.remove('a28-compact');
  if(docked){tip.style.left='10px';tip.style.top='8px';tip.dataset.side='none';tip.style.setProperty('--arrow','0px');renderShade(rs,W,H);layer.style.visibility='visible';frame=requestAnimationFrame(draw);return;}
  let preferred=idx===8?'bottom':null;
@@ -467,7 +468,7 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
- if(!place&&!(phonePortrait()&&idx>=10&&idx<=15)){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&idx!==10&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
  if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
  if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){layer.style.visibility='hidden';tip.hidden=true;frame=requestAnimationFrame(draw);return;} }
  if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
@@ -479,21 +480,21 @@ function go(i){
  if(i<0||i>=steps.length)return;
  if(i===2){listOpened=false;scoreSaved=false;delegateSaved=false;riskSaved=false;examples=null;acceptExplained=false;matrixExplained=false;}
  if(i!==18&&$('a16Guide')?.open)$('a16Guide').close();
- stop(false,i>=10&&i<=16&&focused());idx=i;flashMode=false;targetFn=()=>getTarget(idx);
- if(i>=2&&i<=17&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
+ stop(false,boardGuideStep(i)&&focused());idx=i;flashMode=false;targetFn=()=>getTarget(idx);
+ if((i>=2&&i<=17||i===19)&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
   const tab=i>=3&&i<=6?'estimates':i>=8?'pairing':'summary';
   if(document.body.dataset.workspaceView!==tab)selectWorkspaceTab(tab);
  }
  if(i===8)document.body.classList.add('a28-strategy-step');
  if(i===9)focusWasActive=focused();
  if(i===18){selectWorkspaceTab('summary');requestAnimationFrame(()=>{if(idx===18&&!$('a16Guide')?.open)window.TMTGuide?.openForTour();});}
- if(i>=10&&i<=17){
+ if(pairingGuideStep(i)){
   const ph=$('pairingDialog').dataset.phase,actual=phaseStep(ph);
-  if(i>=11&&i!==16&&actual!=null&&!(ph==='accept'&&i>=13&&i<=15))idx=actual;
+  if(i!==10&&i!==16&&actual!=null&&!(ph==='def'&&(i===14||i===19))&&!(ph==='accept'&&(i===13||i===15)))idx=actual;
   lastPhase=ph;if(idx===15)acceptExplained=true;if(idx===16)matrixExplained=true;
  }
- kicker.textContent=t('tour').toUpperCase()+' · '+(idx+1)+' / '+steps.length;
- h.textContent=tr(steps[idx][0]);copy.textContent=tr(steps[idx][1]);meter.value=idx+1;
+ kicker.textContent=t('tour').toUpperCase()+' · '+stepNumber(idx)+' / '+steps.length;
+ h.textContent=tr(steps[idx][0]);copy.textContent=tr(steps[idx][1]);meter.value=stepNumber(idx);
  back.disabled=idx===0||idx===2;next.textContent=t(idx===18?'finish':idx===1?'launch':'next');syncNext();
  tip.hidden=false;layer.style.visibility='hidden';layer.classList.remove('a28-fade');
  scrollTarget();
@@ -507,7 +508,7 @@ function advance(){
  else if(idx===8&&!visible(q('.p-center'))&&$('pairingDialog').dataset.phase!=='done'){copy.textContent=t('unavailable');}
  else if(idx===8&&$('pairingDialog').dataset.phase==='done'){go(17);}
  else if(idx===16){go(phaseStep($('pairingDialog').dataset.phase)??11);}
- else go(idx+1);
+ else go(stepOrder[stepOrder.indexOf(idx)+1]);
 }
 function start(i){if(i===0&&!grid.children.length)return;go(i);}
 function flash(get){stop(false);flashMode=true;targetFn=typeof get==='function'?get:()=>get;tip.hidden=true;layer.style.visibility='hidden';layer.classList.remove('a28-fade');scrollTarget();fadeTimer=setTimeout(()=>layer.classList.add('a28-fade'),3500);flashTimer=setTimeout(()=>stop(false),5000);}
@@ -521,6 +522,6 @@ document.addEventListener('tmt:estimate-saved',e=>{
  if(to!==null){syncNext();requestAnimationFrame(()=>{if(idx===from)go(to);});}
 });
 // Re-resolve targets after the real pairing UI re-renders; never synthesize choices or mutate the pairing state.
-let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(idx>=10&&idx<=17){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if((dynamicDemo||localDemo)&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');(localDemo?$('demoBanner'):$('workspaceRoundControls')).append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
+let scheduled=false;function reconcile(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pairingGuideStep(idx)){const phase=$('pairingDialog').dataset.phase,actual=phaseStep(phase);if(!matrixExplained&&lastPhase==='accept'&&(phase==='def'||phase==='done')&&hasConfirmedMatch()){go(16);return;}if(idx!==16&&phase!==lastPhase&&actual!=null&&actual!==idx){go(actual);return;}}if((dynamicDemo||localDemo)&&!attemptedDemo&&session&&data&&!$('app').hidden&&visible($('a16GuideButton'))){attemptedDemo=true;const again=b('tour',()=>start(2),'a28-restart');(localDemo?$('demoBanner'):$('workspaceRoundControls')).append(again);if(guidedLaunch){guidedLaunch=false;start(2);}}if(idx>=2&&$('app').hidden)stop(false);syncNext();});}
 new MutationObserver(records=>{if(records.some(r=>!layer.contains(r.target)))reconcile();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-phase']});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(idx>=0||flashMode)){e.stopPropagation();stop(true);}},true);window.addEventListener('pagehide',()=>stop(false));sync();reconcile();
 })();
