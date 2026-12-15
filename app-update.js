@@ -76,7 +76,7 @@
    if(!options.canReload()){if(manual)options.notify(msg(1));return false;}
    if(manual){if(!window.confirm(msg(0)))return false;}
    else if(interacted||!options.canAutoReload())return false;
-   if(!options.canReload()||(!manual&&(interacted||!options.canAutoReload())))return false;
+   if(!navigator.onLine||!options.canReload()||(!manual&&(interacted||!options.canAutoReload())))return false;
    setPhase(options,'activate');
    const outcome=await activate(candidate,latest.release);
    if(outcome==='activated'){location.reload();return true;}

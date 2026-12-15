@@ -144,7 +144,7 @@ function pvStrategy(){
  const frame=pv('iframe','a42-real-strategy');
  frame.title=ht('strategyPreview')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r6&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r7&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 function pvPairing(){
@@ -152,7 +152,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r6&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r7&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -218,7 +218,7 @@ function buildPresentation(){
  gallery.append(htmlPreviewCard('profile','profileDesc',pvProfile),htmlPreviewCard('estimates','estimatesDesc',pvEstimates),htmlPreviewCard('matrix','matrixDesc',pvMatrix),htmlPreviewCard('strategyPreview','strategyPreviewDesc',pvStrategy),htmlPreviewCard('pairing','pairingDesc',pvPairing));
  wrap.append(hero,how,flow,notice,heading,gallery);return wrap;
 }
-const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',()=>{if(!selected)return;const u=new URL(homeURL(false));u.hash=new URLSearchParams(idx===1?{sandbox:selected,tour:'1'}:{sandbox:selected}).toString();location.hash=u.hash;location.reload();},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(status,restart,launch);
+const catalog=q('#publicDemo');const title=make('h2','',t('choose'));title.id='publicDemoTitle';const intro=make('p','muted',t('intro'));const grid=make('div','a27-cards');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-labelledby',title.id);const status=make('p','muted a27-status',t('choose'));status.setAttribute('role','status');const actions=make('div','a27-actions');const restart=b('tour',()=>start(0));const launch=b('launch',()=>{if(!selected)return;const u=new URL(homeURL(false));u.hash=new URLSearchParams(idx===1?{sandbox:selected,tour:'1'}:{sandbox:selected}).toString();history.pushState(null,'',u.href);window.scrollTo({top:0,left:0,behavior:'instant'});location.reload();},'primary');launch.textContent=ht('test');launch.disabled=true;restart.disabled=true;actions.append(status,restart,launch);
 const demoBox=make('div','a30-demo-box');demoBox.append(title,intro,grid,actions);
 const adminLink=homeLink(ht('adminAccess'),homeURL(true),'a30-admin-link');
 adminLink.id='tmtPublicAdminAccess';adminLink.hidden=true;
@@ -230,7 +230,46 @@ languageHost.before(adminLink);
 catalog.append(buildPresentation(),demoBox);
 const adminBack=homeLink(ht('returnHome'),homeURL(false),'a30-admin-back');adminBack.hidden=!adminMode;$('login').prepend(adminBack);
 let selected='',loading=false,loaded=false,lastHome=false;
-async function load(){if(loading)return;loading=true;try{const rows=await request('/rest/v1/rpc/tmt_demo_catalog_v171',{method:'POST',body:{}});if(!Array.isArray(rows))throw Error('catalogue');grid.replaceChildren();selected='';for(const r of rows.filter(r=>r&&typeof r.name==='string'&&/^[0-9a-f]{64}$/.test(r.token)&&[3,4,5,6,8].includes(r.team_size))){const label=make('label','a27-card'),radio=make('input');radio.type='radio';radio.name='public-demo';radio.value=r.token;const copy=make('span','');copy.append(make('strong','',r.name.replace(/\s*[—–-]\s*Luxembourg$/i,'')),make('small','',r.team_size+' '+t('players')));label.append(radio,copy);grid.append(label);radio.addEventListener('change',()=>{selected=radio.value;launch.disabled=false;syncNext();});}loaded=true;launch.disabled=true;restart.disabled=!grid.children.length;status.replaceChildren(document.createTextNode(grid.children.length?'':t('empty')));/* Landing previews remain visible until the visitor starts the tour. */}catch{status.replaceChildren(document.createTextNode(t('fail')+' '),b('retry',load));launch.disabled=true;restart.disabled=true;}finally{loading=false;}}
+const publicCacheKey=prefix+'public-demo-catalogue:v1';
+const cacheWords={
+ cached:['Catalogue enregistré hors ligne. Seules les sessions déjà préparées peuvent reprendre.','Saved catalogue (offline). Only previously prepared sessions can resume.','Gespeicherter Katalog (offline). Nur vorbereitete Sitzungen können fortgesetzt werden.','Catalogo salvato (offline). Solo le sessioni già preparate possono riprendere.','Catálogo guardado (sin conexión). Solo se pueden reanudar las sesiones ya preparadas.','Zapisany katalog (offline). Można wznowić tylko przygotowane sesje.'],
+ first:['Connexion requise pour découvrir et préparer les démonstrations.','Connect once to discover and prepare demos.','Einmal verbinden, um Demos zu entdecken und vorzubereiten.','Connettiti una volta per scoprire e preparare le demo.','Conéctate una vez para descubrir y preparar las demos.','Połącz się raz, aby odkryć i przygotować demonstracje.'],
+ ready:['Disponible hors ligne','Available offline','Offline verfügbar','Disponibile offline','Disponible sin conexión','Dostępna offline'],
+ needed:['Connexion nécessaire','Connection required','Verbindung erforderlich','Connessione necessaria','Conexión necesaria','Wymagane połączenie']
+};
+const cw=k=>tr(cacheWords[k]);
+function catalogueRows(rows){if(!Array.isArray(rows))throw Error('catalogue');return rows.filter(r=>r&&typeof r.name==='string'&&r.name.length<=300&&/^[0-9a-f]{64}$/.test(r.token)&&[3,4,5,6,8].includes(r.team_size)).map(({name,team_size,token})=>({name,team_size,token}));}
+async function renderCatalogue(rows,cached){
+ const previous=selected,entries=await Promise.all(rows.map(async r=>({r,ready:await cachedPublicDemoReady(r.token)})));
+ grid.replaceChildren();selected='';
+ for(const {r,ready} of entries){
+  const label=make('label','a27-card'),radio=make('input');radio.type='radio';radio.name='public-demo';radio.value=r.token;radio.disabled=cached&&!ready;
+  const copy=make('span','');copy.append(make('strong','',r.name.replace(/\s*[—–-]\s*Luxembourg$/i,'')),make('small','',r.team_size+' '+t('players')));
+  if(cached||ready)copy.append(make('small','',cw(ready?'ready':'needed')));
+  label.append(radio,copy);grid.append(label);
+  if(previous===r.token&&!radio.disabled){radio.checked=true;selected=r.token;}
+  radio.addEventListener('change',()=>{if(radio.disabled)return;selected=radio.value;launch.disabled=false;syncNext();});
+ }
+ loaded=true;launch.disabled=!selected;restart.disabled=!entries.some(({ready})=>!cached||ready);syncNext();
+ status.replaceChildren(document.createTextNode(cached?cw(rows.length?'cached':'first')+' ':rows.length?'':t('empty')));
+ if(cached)status.append(b('retry',load));
+}
+async function load(){
+ if(loading)return;loading=true;
+ try{
+  if(!navigator.onLine)throw Error('offline');
+  const rows=catalogueRows(await request('/rest/v1/rpc/tmt_demo_catalog_v171',{method:'POST',body:{}}));
+  try{localStorage.setItem(publicCacheKey,JSON.stringify(rows));}catch{}
+  await renderCatalogue(rows,false);
+ }catch(e){
+  let rows=[];try{rows=catalogueRows(JSON.parse(localStorage.getItem(publicCacheKey)||'[]'));}catch{}
+  // Never reuse a catalogue after an explicit server refusal.
+  if(e?.status&&!transientNetwork(e)){rows=[];try{localStorage.removeItem(publicCacheKey);}catch{}}
+  await renderCatalogue(rows,true);
+ }finally{loading=false;}
+}
+window.addEventListener('online',()=>{if(lastHome)void load();});
+window.addEventListener('offline',()=>{if(lastHome)void load();});
 function sync(){const home=!!(prodHost()&&!adminMode&&!recoveryStarting&&!session&&!dynamicDemo&&!inviteToken&&!teamToken&&!$('login').hidden&&!demoUnavailable);catalog.hidden=!home;adminLink.hidden=!home;document.body.classList.toggle('a30-public-home',home);if(home&&!lastHome)void load();if(!home&&idx>=0&&idx<2)stop(false);lastHome=home;}
 window.TMTPublicDemo={sync,visibility(r,save){const wrap=make('span','a27-vis');const toggle=b(r.is_public?'pub':'priv',async()=>{if(confirm(t(r.is_public?'hide':'confirm')))await save(!r.is_public);});toggle.setAttribute('aria-pressed',String(!!r.is_public));wrap.append(toggle);if(r.inactive_sessions>0)wrap.append(make('small','muted',r.inactive_sessions+' '+t('idle')));return wrap;}};
 // The overlay is an SVG cut-out, not a clone: the real highlighted controls remain usable.
