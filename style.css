@@ -768,8 +768,8 @@ html body #tmtLangToggle,html body #tmtLangMenu .tmt-language-choice{opacity:.9!
 html body #tmtLangToggle>svg,html body #tmtLangMenu .tmt-language-choice>svg{opacity:1!important}
 
 .r02-status .r02-cache-lock{display:none;}
-/* R28 — two independent states in one fixed-width R02 footprint. */
-html body main>header #profileName>.r02-status{flex:0 0 22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;}
+/* R32 — independent 16px chain and 13px lock, centres (8,8) and (15,15). */
+html body main>header #profileName>.r02-status{flex:0 0 22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;}
 html body main>header #profileName>.r02-status .r02-glyph{position:absolute;left:0;top:0;width:16px;height:16px;}
 html body main>header #profileName>.r02-status .r02-cache-lock{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:0;background:transparent;visibility:hidden;display:grid;place-items:center;pointer-events:none;}
 html body main>header #profileName>.r02-status .r02-cache-lock svg{width:13px;height:13px;filter:none;}

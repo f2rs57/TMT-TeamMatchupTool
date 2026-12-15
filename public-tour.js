@@ -36,12 +36,11 @@ steps.push([["Lis les symboles de la matrice","Read the matrix symbols","Matrixs
 const lang=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang), tr=a=>a[Math.max(0,lang)]??a[1], t=k=>tr(words[k]);
 const b=(key,fn,cls='')=>{const e=make('button',cls,t(key));e.type='button';e.addEventListener('click',fn);
  if(key==='tour'){
-  e.classList.add('r31-tour-button');
-  const label=make('span','r31-tour-label',t(key));
+  e.classList.add('r32-tour-button');
+  const label=make('span','r32-tour-label',t(key));
   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  icon.setAttribute('class','r31-tour-icon');icon.setAttribute('viewBox','0 0 64 64');icon.setAttribute('width','28');icon.setAttribute('height','28');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
-  const maskId=cls==='a28-restart'?'r31-tour-door-demo':'r31-tour-door-home';
-  icon.innerHTML='<defs><mask id="'+maskId+'" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="white"/><path d="M31 33v-8a4 4 0 0 1 8 0v8" fill="none" stroke="black" stroke-width="3" stroke-linecap="round"/></mask></defs><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 31V13h-4V5h7v5h5V5h5v5h5V5h7v8h-4v18q-10.5 5-21 0Z" fill="currentColor" stroke="none" mask="url(#'+maskId+')"/><path d="M35 5V1l10 2-10 3"/><path class="r31-tour-route" d="M14 54C43 63 59 44 42 39S26 43 34 36" stroke-width="3.5" stroke-dasharray="1 5"/><path d="m5 49 9 9m0-9-9 9M42 47l8 8m0-8-8 8"/></g>';
+  icon.setAttribute('class','r32-tour-icon');icon.setAttribute('viewBox','0 0 104 48');icon.setAttribute('width','52');icon.setAttribute('height','24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+  icon.innerHTML='<g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path class="r32-tour-route" d="M13 34C31 49 43 23 62 22S80 32 86 23" stroke-dasharray="2 5"/><path d="m3 29 10 10m0-10-10 10M57 17l10 10m0-10-10 10"/><path d="M88 23V3M88 4Q95 1 101 5L95 9 101 13Q95 10 88 12Z" fill="#c6a56a"/><circle cx="88" cy="23" r="2" fill="currentColor"/></g>';
   e.replaceChildren(icon,label);
  }
  return e;};
@@ -172,7 +171,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r31&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./strategy-preview.html?v=0.17.2-prod-20261215-r32&lang='+encodeURIComponent(TMTI18n.lang);
  return shell;
 }
 function pvPairing(){
@@ -180,7 +179,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r31&lang='+encodeURIComponent(TMTI18n.lang);
+ frame.src='./pairing-preview.html?v=0.17.2-prod-20261215-r32&lang='+encodeURIComponent(TMTI18n.lang);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -293,7 +292,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r31'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.17.2-prod-20261215-r32'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }

@@ -161,7 +161,7 @@ function off01State({demo,network,backend,flushing,pending,conflict,failed,check
  if(!backend)return 'offline';
  return pending?'sync':'ready';
 }
-const off01Labels={local:'Démo locale — aucune synchronisation serveur',offline:'Hors connexion au serveur',error:'Échec ou conflit de synchronisation',sync:'Synchronisation en cours ou en attente',ready:'Connecté et synchronisé'};
+const off01Labels={local:'Démo locale — aucune synchronisation serveur',offline:'Connexion au serveur indisponible',error:'Échec de synchronisation ou conflit détecté',sync:'Synchronisation en cours ou en attente',ready:'Connecté — entièrement synchronisé'};
 const r02Reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let r02Node=null,r02Mount=null,r02Lock=null,r02Tip=null,r02Text=null,r02Indicator=null,r02Raf=0,r02Pinned=false,r02CloseTimer=0;
 let releasePhase='',releasePhaseText='';
@@ -255,7 +255,7 @@ function r02LocalSnapshot(){
  }catch{return false;}
 }
 const r02CacheLabels=[
- 'Données locales du cache utilisées.','Using locally cached data.','Lokal zwischengespeicherte Daten werden verwendet.','Dati locali in cache in uso.','Usando datos de la caché local.','Używane są dane z pamięci lokalnej.'
+ 'Données locales du cache utilisées','Using locally cached data','Lokal zwischengespeicherte Daten werden verwendet','Dati locali in cache in uso','Usando datos de la caché local','Używane są dane z pamięci lokalnej'
 ];
 function refreshOff01(){
  window.TMTGuide?.refresh();
