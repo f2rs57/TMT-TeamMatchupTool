@@ -51,7 +51,9 @@ const ROOT=path.resolve(__dirname,'..'),origin='https://t9a.tmt-pairing.com';
   return {signedInRejected,aBefore:aBefore.length,aAfter:aAfter.length,bBefore:bBefore.length,otherPreserved:JSON.stringify(bBefore)===JSON.stringify(bAfter),daBefore:daBefore.length,daAfter:daAfter.length,dbBefore:dbBefore.length,otherSnapshotPreserved:JSON.stringify(dbBefore)===JSON.stringify(dbAfter),unrelated:localStorage.getItem('other-app:session')};
  },{prefix,id,ns});
  assert.deepEqual(purge,{signedInRejected:true,aBefore:1,aAfter:0,bBefore:1,otherPreserved:true,daBefore:1,daAfter:0,dbBefore:1,otherSnapshotPreserved:true,unrelated:'untouched'});
- assert.deepEqual(await ctx.storageState(),before,'checkpoint test altered persistent localStorage');
+ // Storage key enumeration order is implementation-defined; compare all names and values in canonical order.
+ const canonical=state=>({...state,origins:state.origins.map(o=>({...o,localStorage:[...o.localStorage].sort((a,b)=>a.name.localeCompare(b.name))})).sort((a,b)=>a.origin.localeCompare(b.origin))});
+ assert.deepEqual(canonical(await ctx.storageState()),canonical(before),'checkpoint test altered persistent localStorage');
  console.log('PASS LOT2 SCOPED CHECKPOINT CLEANUP',engine);
  const titles={fr:'Confidentialité et données personnelles',en:'Privacy and personal data'};
  for(const lang of ['fr','en','de','it','es','pl']){
