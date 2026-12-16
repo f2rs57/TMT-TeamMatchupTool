@@ -329,6 +329,9 @@ function r02LocalSnapshot(){
 const r02CacheLabels=[
  'Données locales du cache utilisées','Using locally cached data','Lokal zwischengespeicherte Daten werden verwendet','Dati locali in cache in uso','Usando datos de la caché local','Używane są dane z pamięci lokalnej'
 ];
+const r02CacheAvailableLabels=[
+ 'Données locales en cache disponibles','Locally cached data available','Lokal zwischengespeicherte Daten verfügbar','Dati locali in cache disponibili','Datos locales en caché disponibles','Dostępne dane w pamięci lokalnej'
+];
 function refreshOff01(){
  window.TMTGuide?.refresh();
  const refresh=$('refresh');if(refresh){refresh.querySelector('.off01-network')?.remove();refresh.removeAttribute('title');refresh.setAttribute('aria-label',TMTI18n.t('Actualiser'));}
@@ -339,14 +342,17 @@ function refreshOff01(){
  if(!r02Node?.isConnected)return;
  const dataState=off01State({demo:!!localDemo,network:navigator.onLine,backend:online,flushing,pending:Object.keys(queue).length+pendingContext()>0,conflict:conflicts.size+ctxConflicts.size>0,failed:off01Failed||off01QueueReadFailed||recoveryBlocked||ctxBlocked||ctxFailed,checking:off01Checking||recoveryStarting||ctxFlushing});
  const state=releasePhase?'sync':dataState;
- const glyph=releasePhase?'sync':localDemo?(navigator.onLine?'local':'offline'):state;
- const localBacked=hasProfile&&(!!localDemo||!navigator.onLine||!online)&&r02LocalSnapshot();
- const cacheLabel=localBacked?r02CacheLabels[Math.max(0,['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang))]:'';
+ // An authenticated, validated local snapshot can coexist with a live server connection.
+ // No connection plus a valid snapshot is the lock-only state; no cache is never a lock.
+ const cacheAvailable=hasProfile&&r02LocalSnapshot();
+ const localOnly=cacheAvailable&&(!!localDemo||!navigator.onLine||!online);
+ const glyph=localOnly?'local':releasePhase?'sync':localDemo?'offline':state;
+ const cacheLabel=cacheAvailable?(localOnly?r02CacheLabels:r02CacheAvailableLabels)[Math.max(0,['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang))]:'';
  const dataLabel=hasProfile?(localDemo&&!navigator.onLine?TMTI18n.t(off01Labels.offline)+' · '+TMTI18n.t(off01Labels.local):TMTI18n.t(off01Labels[dataState])):'';
  const label=releasePhase?releasePhaseText:dataLabel;
  const count=Object.keys(queue).length+pendingContext();
  const pendingLabel=count>0&&['offline','sync','error'].includes(dataState)?TMTI18n.t(count===1?'1 saisie en attente de synchronisation.':'{n} saisies en attente de synchronisation.').replace('{n}',new Intl.NumberFormat(TMTI18n.locale).format(count)):'';
- r02Node.dataset.state=state;r02Node.dataset.localCache=String(localBacked);r02Node.dataset.chainVisible=String(glyph!=='local');
+ r02Node.dataset.state=state;r02Node.dataset.localCache=String(cacheAvailable);r02Node.dataset.chainVisible=String(!localOnly);
  r02Node.setAttribute('aria-label',[label,cacheLabel].filter(Boolean).join(' '));
  if(releasePhase)r02Node.setAttribute('aria-busy','true');
  r02Text.textContent=[label,releasePhase?dataLabel:'',cacheLabel,pendingLabel,recoveryBlocked?recoveryMessage():''].filter(Boolean).join('\n');updateR02Export(hasProfile?dataState:null);positionR02Tip();
