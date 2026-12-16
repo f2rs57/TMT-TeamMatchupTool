@@ -100,7 +100,7 @@ html body>.r02-tooltip .r39-status-legend[hidden]{display:none!important;}
 #teamRoster .r35-roster-row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;padding:12px 10px;min-width:0;}
 #teamRoster .r35-roster-row .list-identity{padding-inline-start:13px;gap:6px;min-width:0;align-items:flex-start;}
 #teamRoster .r35-roster-row .tmt-player-name{position:relative;font-size:15px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
-#teamRoster .r35-roster-row .captain-star{position:absolute;inset-inline-start:-13px;top:.15em;font-size:11px;}
+#teamRoster .r35-roster-row .captain-star{position:absolute;inset-inline-start:-13px;font-size:11px;}
 #teamRoster .r35-roster-row .list-faction{font-size:12px;gap:5px;min-width:0;max-width:100%;}
 #teamRoster .r35-roster-row .list-faction .faction-icon{width:24px;height:24px;flex:0 0 24px;}
 #teamRoster .r35-roster-row .list-faction span:last-child{overflow-wrap:anywhere;min-width:0;}
@@ -228,7 +228,7 @@ html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-templ
 html body.team-workspace #r35TeamAccessHost #teamInvite>label[hidden]{display:none!important;}
 html body.team-workspace #r35TeamAccessHost #teamInvite>label{grid-column:1/-1;}
 html body.team-workspace #r35TeamAccessHost #teamInvite>button{width:100%;height:auto!important;min-height:var(--tmt-action-max,32px)!important;}
-#teamRoster .r48-roster-access{grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;border-top:1px solid var(--line);padding-top:5px;margin-top:3px;}
+#teamRoster .r48-roster-access{grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:5px;margin-top:3px;}
 #teamRoster .r48-roster-access .r35-assigned{color:#16703b;font-weight:700;}
 #teamRoster .r48-roster-access small{font-size:11px;min-width:0;}
 #teamRoster .r48-roster-access .r48-revoke-member{font-size:11px!important;min-height:26px!important;height:auto!important;padding:2px 6px!important;margin:0!important;color:#9e4141;white-space:nowrap;box-shadow:none;background:transparent;border:0;}
@@ -274,7 +274,7 @@ html body.team-workspace.captain-workspace #captainControls .r47-round-actions{g
 html body.team-workspace #teamRoster .r35-roster-row{box-sizing:border-box;padding:12px;gap:4px 10px;grid-template-rows:minmax(22px,auto) minmax(32px,1fr) 32px;}
 html body.team-workspace #teamRoster .r35-roster-row .list-identity{align-self:center;gap:6px;padding-inline-start:13px;}
 html body.team-workspace #teamRoster .r35-roster-detail{align-items:flex-end;justify-content:center;justify-self:stretch;min-height:0;margin:0;padding:0;text-align:right;}
-html body.team-workspace #teamRoster .r35-roster-detail small{font-size:12px!important;margin:0;padding:0;}
+html body.team-workspace #teamRoster .r35-roster-detail small{margin:0;padding:0;}
 html body.team-workspace #teamRoster .r35-army-list{justify-self:end;margin:0!important;}
 html body.team-workspace #teamRoster .r48-roster-access{align-items:center;margin:0;padding:4px 0 0;gap:8px;}
 html body.team-workspace #teamRoster .r49-access-status,
@@ -351,7 +351,7 @@ html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus[hidden]{d
 html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock{
  
 }
-html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-glyph{top:3px!important;}
+html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-glyph{}
 html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-cache-lock{right:0!important;bottom:0!important;left:auto!important;top:auto!important;}
 
 /* R59 — one stable connection-symbol axis, common header control spacing. */
