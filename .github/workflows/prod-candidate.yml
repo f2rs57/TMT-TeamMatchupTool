@@ -1,7 +1,7 @@
 name: R71 candidate and maintenance regression
 on:
   push:
-    branches: ['release/0.18.1-r71', 'maintenance/lot4-r71']
+    branches: ['release/0.18.1-r71', 'maintenance/lot4-r71', 'privacy/lot2-r71']
 permissions:
   contents: read
 env:
@@ -21,6 +21,8 @@ jobs:
       - run: node tests/prod-isolation-check.cjs && node tests/cache-closure-check.cjs && node tests/app-update-check.cjs
       - run: node tests/lot4-maintenance-check.cjs
         if: github.ref == 'refs/heads/maintenance/lot4-r71'
+      - run: node tests/lot2-local-privacy-check.cjs
+        if: github.ref == 'refs/heads/privacy/lot2-r71'
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
       - run: npx playwright install chromium
       - run: node tests/hosted-demo-check.cjs
