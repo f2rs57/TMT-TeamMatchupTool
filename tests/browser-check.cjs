@@ -6,6 +6,7 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+const compareLot4Styles=require('./lot4-style-equivalence.cjs');
 async function checkAccessibleRelationships(page){
  const result=await page.evaluate(()=>{
   const refs=[...document.querySelectorAll('#tmtLangToggle[aria-controls],#a16GuideButton[aria-controls]')].map(e=>{const id=e.getAttribute('aria-controls');const target=document.getElementById(id);return {id,unique:document.querySelectorAll('[id="'+id+'"]').length===1,expectedRole:id==='tmtLangMenu'?'menu':'dialog',role:target?.getAttribute('role')||(target?.tagName==='DIALOG'?'dialog':null),expanded:e.getAttribute('aria-expanded'),shown:target?!(target.hidden||(target.tagName==='DIALOG'&&!target.open)):false};});
@@ -78,6 +79,7 @@ async function check(browser,width,height){
   await page.waitForFunction(()=>{const e=document.getElementById('publicDemoLaunch'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top<innerHeight&&r.bottom>0;});
   assert.equal(await page.locator('#publicDemo .a27-card input:checked').count(),0,'shortcut must not select or launch a demo');
   assert.equal(await page.locator('#publicDemo .a30-preview').count(),5);
+  await compareLot4Styles(page,'home-'+width,['#publicDemo .a30-number','#publicDemo .a30-flow-step','#tmtLangToggle','footer.site-brand']);
   await auditAccessibility(page,'home-'+width);
   assert(await page.locator('#tmtPublicAdminAccess').isVisible());
   const layout=await page.locator('#publicDemo .a30-preview').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));

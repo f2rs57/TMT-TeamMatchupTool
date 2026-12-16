@@ -6,6 +6,7 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+const compareLot4Styles=require('./lot4-style-equivalence.cjs');
 async function settleNetwork(page){if(uiEngine!=='webkit'||page.isClosed())return;await page.waitForLoadState('networkidle',{timeout:15000});}
 async function settleContext(ctx){if(uiEngine!=='webkit')return;for(const p of ctx.pages())await settleNetwork(p);}
 async function checkAccessibleRelationships(page){
@@ -184,6 +185,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   const poolBefore=await board.locator('.p-pool.own').boundingBox();
   const adviceFonts=()=>board.locator('.p-decision-hints .p-pool-advice strong').first().evaluate(n=>[getComputedStyle(n).fontSize,getComputedStyle(n).lineHeight,getComputedStyle(n.parentElement.querySelector('span')).fontSize]);
   const beforeFonts=await adviceFonts();
+  await compareLot4Styles(page,'pairing-offer', ['#pairingDialog .p-decision-hints','#pairingDialog .p-controls','#pairingDialog .p-pool-advice strong','#pairingDialog .p-pool-advice span','#pairingDialog .p-pool.own .p-card']);
   await auditAccessibility(page,'pairing');
   await pick('own',1);await pick('own',2);await pick('away',1);await pick('away',2);await confirm();
   await phase('accept');await step(16);
@@ -334,6 +336,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
      await p.locator('#revokeTeam').click();await p.locator('#inviteResult').waitFor({state:'hidden'});
     }
     else assert(!(await p.locator('#invites').isVisible()));
+    await compareLot4Styles(p,'team-'+role,['#workspaceTabs .workspace-tab','#profileName .r02-status','#teamRoster .r35-roster-row']);
     await auditAccessibility(p,'team-'+role);
     const nav=await p.locator('#workspaceTabs').evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth}));
     assert(nav.scroll<=nav.client+2,'tabs overflow at '+viewport.width+': '+JSON.stringify(nav));
@@ -366,6 +369,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
       assert(geometry.rows.every(r=>r.every(w=>w>0)&&Math.max(...r)-Math.min(...r)<=1.5),'matrix cell geometry '+JSON.stringify({n,width,geometry}));
       await fp.locator('#tabPairing').click();await fp.locator('#pairingDialog .p-pool.own .p-card').first().waitFor({state:'visible',timeout:15000});
       assert.equal(await fp.locator('#pairingDialog .p-pool.own .p-card').count(),n);assert.equal(await fp.locator('#pairingDialog .p-pool.away .p-card').count(),n);
+      await compareLot4Styles(fp,'pairing-'+n+'-'+width,['#pairingDialog .p-decision-hints','#pairingDialog .p-controls','#pairingDialog .p-pool.own .p-card','#pairingDialog .p-matrix td']);
       await fp.screenshot({path:'qualification-'+uiEngine+'-'+n+'-'+width+'.png',fullPage:true,animations:'disabled'});
       console.log('PASS FORMAT GEOMETRY',uiEngine,n,width,height);
      }

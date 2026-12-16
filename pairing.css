@@ -3495,10 +3495,10 @@ html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-ris
 /* R69: invariant desktop decision rows; advice is fitted, never internally scrolled. */
 @media(min-width:1024px){
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{
-  height:clamp(72px,9dvh,130px)!important;min-height:clamp(72px,9dvh,130px)!important;max-height:clamp(72px,9dvh,130px)!important;flex:0 0 clamp(72px,9dvh,130px)!important;overflow:hidden!important;margin:0!important;
+  --lot4-desktop-advice-height:clamp(72px,9dvh,130px);height:var(--lot4-desktop-advice-height)!important;min-height:var(--lot4-desktop-advice-height)!important;max-height:var(--lot4-desktop-advice-height)!important;flex:0 0 var(--lot4-desktop-advice-height)!important;overflow:hidden!important;margin:0!important;
  }
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-controls{
-  height:clamp(40px,4.6dvh,64px)!important;min-height:clamp(40px,4.6dvh,64px)!important;max-height:clamp(40px,4.6dvh,64px)!important;flex:0 0 clamp(40px,4.6dvh,64px)!important;
+  --lot4-desktop-controls-height:clamp(40px,4.6dvh,64px);height:var(--lot4-desktop-controls-height)!important;min-height:var(--lot4-desktop-controls-height)!important;max-height:var(--lot4-desktop-controls-height)!important;flex:0 0 var(--lot4-desktop-controls-height)!important;
  }
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated{gap:6px!important;}
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-controls button{min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important;}

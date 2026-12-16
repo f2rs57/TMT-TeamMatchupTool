@@ -4,6 +4,8 @@ on:
     branches: ['release/0.18.1-r71', 'maintenance/lot4-r71']
 permissions:
   contents: read
+env:
+  TMT_LOT4_COMPARE: '1'
 jobs:
   targeted:
     runs-on: ubuntu-24.04
@@ -31,6 +33,7 @@ jobs:
             browser-failure-*.png
             qualification-*.png
             accessibility-*.json
+            lot4-style-*.json
           if-no-files-found: ignore
   cross-browser:
     runs-on: ubuntu-24.04
@@ -45,6 +48,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -61,4 +65,5 @@ jobs:
             browser-failure-*.png
             qualification-*.png
             accessibility-*.json
+            lot4-style-*.json
           if-no-files-found: ignore

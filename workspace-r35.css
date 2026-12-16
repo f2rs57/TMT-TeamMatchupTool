@@ -477,8 +477,8 @@ html body main>header #profileName>.r02-status[data-chain-visible=true][data-loc
    28px slot: main centre (14,14), overlay centre (21,21).
    Solo artwork 16px; combined lock retains the approved 13px SVG. */
 html body main>header #profileName>.r02-status{
- flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;
- height:28px!important;min-height:28px!important;max-height:28px!important;align-self:center!important;
+ --lot4-status-size:28px;flex:0 0 var(--lot4-status-size)!important;width:var(--lot4-status-size)!important;min-width:var(--lot4-status-size)!important;max-width:var(--lot4-status-size)!important;
+ height:var(--lot4-status-size)!important;min-height:var(--lot4-status-size)!important;max-height:var(--lot4-status-size)!important;align-self:center!important;
 }
 html body main>header #profileName>.r02-status .r02-glyph,
 html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>.r02-status[data-local-cache=false] .r02-glyph,
@@ -514,7 +514,7 @@ html body main>header #profileName>.r02-status[data-chain-visible=true][data-loc
  html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]),
  html[lang] body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]),
  html[lang] body.admin-workspace:not(.workspace-focused) #admin #adminTabs .workspace-tab:not([hidden]){
-  flex:0 0 auto!important;min-width:max-content!important;font-size:15px!important;padding-inline:8px!important;height:32px!important;min-height:32px!important;justify-items:start!important;text-align:left!important;
+  --lot4-tab-height:32px;flex:0 0 auto!important;min-width:max-content!important;font-size:15px!important;padding-inline:8px!important;height:var(--lot4-tab-height)!important;min-height:var(--lot4-tab-height)!important;justify-items:start!important;text-align:left!important;
  }
 }
 /* R70: apply the same R68 centre and diagonal lock geometry to the mobile popup. */

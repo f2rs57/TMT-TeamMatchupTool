@@ -36,3 +36,7 @@ Ces chiffres mesurent des occurrences, pas des erreurs ni des règles inutilemen
 
 ## Procédure
 Exécuter les contrôles d'isolation, de fermeture du cache, de mise à jour et de delta lot 4, puis les suites navigateur. Inspecter les rapports et captures sur les cinq formats d'équipe, les quatre résolutions et les trois moteurs. Toute régression ou modification non autorisée bloque la promotion. Conserver les données locales et les contrats backend.
+
+## Deuxième passe — dimensions et preuve de cascade
+
+Quatre nouvelles propriétés locales remplacent uniquement des répétitions de valeurs identiques : hauteur des conseils desktop, hauteur des contrôles desktop, empreinte du statut de connexion (28 px) et hauteur des onglets mobiles (32 px). Les valeurs, sélecteurs, unités et priorités de cascade sont conservés. Une comparaison automatisée recharge alternativement les deux feuilles CSS de la référence R71 et celles de maintenance dans le même document, sans changer le backend ni l'état du moteur, et vérifie les propriétés calculées des éléments ciblés. Les rapports sont conservés par navigateur ; la couverture ne constitue pas une preuve exhaustive de tous les états visuels. Aucune suppression indiscriminée des surcharges ni promotion PROD.
