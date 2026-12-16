@@ -24,6 +24,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
       - run: npx playwright install chromium
       - run: node tests/hosted-demo-check.cjs
+        timeout-minutes: 8
       - run: node tests/browser-check.cjs --ui-only
       - uses: actions/upload-artifact@v4
         if: always()
@@ -55,6 +56,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/hosted-demo-check.cjs
+        timeout-minutes: 8
       - run: node tests/browser-check.cjs --ui-only
         if: success() || failure()
       - uses: actions/upload-artifact@v4
