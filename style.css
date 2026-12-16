@@ -89,7 +89,7 @@ main button:not(.foe):not(.person):not(.emblem):not(.p-card):not(.workspace-tab)
 @media(min-width:850px){#admin>.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,.65fr) minmax(0,.85fr) minmax(0,1.35fr)}}
 
 /* Capitaine : marqueur de rôle, non décoratif. */
-.captain-star{display:inline-block;color:#99702b;font-size:.88em;line-height:1;white-space:nowrap;vertical-align:baseline;margin-inline-end:.4em;}
+.captain-star{display:inline-block;color:#805b20;font-size:.88em;line-height:1;white-space:nowrap;vertical-align:baseline;margin-inline-end:.4em;}
 /* v0.9.24 — emblème filigrané sous le pseudo, sur le parchemin. */
 #headerTitle{min-width:0}
 .header-account .header-profile.profile-with-emblem{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;align-items:center;text-align:right;gap:2px;max-width:100%}

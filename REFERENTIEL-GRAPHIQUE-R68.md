@@ -42,3 +42,7 @@ Harmonisation du ±5 dans la démo et les matrices, 22 étapes de visite (lectur
 ### R71 — accessibilité ciblée (candidate)
 
 Corrections limitées aux couleurs de texte dont le contraste axe-core est inférieur à 4,5:1 : estimation neutre, légendes d'accueil, libellés de slots et de cycle, compteur du guide. Fonds, dimensions, géométrie, icônes et moteur préservés. L'étoile d'estimation déléguée reçoit un rôle d'image accessible sans modification visuelle. La recette échoue désormais si une violation WCAG automatisée est détectée dans les états audités ; les résultats incomplets restent à examiner manuellement.
+
+### R71 — complément de revue manuelle UI-07 (candidate)
+
+Les résultats axe-core non conclusifs ne sont pas assimilés à des succès : vérification des relations des menus et du guide, sémantique des groupes et de la progression, contraste des chiffres de présentation et de l'étoile de capitaine. Les couleurs de texte seules sont ajustées ; les fonds et géométries demeurent identiques. Les cartes avec gradients et les contrôles d'assistance nécessitent toujours une revue manuelle sur appareil. Les erreurs WebKit sont conservées comme bloquantes, sans filtrage des erreurs ; le banc attend la stabilisation réseau avant ses navigations. La reconnexion native Firefox n'est pas certifiée par l'événement synthétique de la recette.

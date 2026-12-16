@@ -6,7 +6,22 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+async function settleNetwork(page){if(uiEngine!=='webkit'||page.isClosed())return;await page.waitForLoadState('networkidle',{timeout:15000});}
+async function settleContext(ctx){if(uiEngine!=='webkit')return;for(const p of ctx.pages())await settleNetwork(p);}
+async function checkAccessibleRelationships(page){
+ const result=await page.evaluate(()=>{
+  const refs=[...document.querySelectorAll('#tmtLangToggle[aria-controls],#a16GuideButton[aria-controls]')].map(e=>{const id=e.getAttribute('aria-controls');const target=document.getElementById(id);return {id,unique:document.querySelectorAll('[id="'+id+'"]').length===1,expectedRole:id==='tmtLangMenu'?'menu':'dialog',role:target?.getAttribute('role')||(target?.tagName==='DIALOG'?'dialog':null),expanded:e.getAttribute('aria-expanded'),shown:target?!(target.hidden||(target.tagName==='DIALOG'&&!target.open)):false};});
+  const lum=v=>{const c=v.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  const flow=[...document.querySelectorAll('#publicDemo .a30-number')].filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e);return ratio(c.color,c.backgroundColor);});
+  return {refs,flow};
+ });
+ assert(result.refs.every(r=>r.unique&&r.role===r.expectedRole&&((r.expanded==='true')===r.shown)),'ARIA control relationship '+JSON.stringify(result.refs));
+ assert(result.flow.every(r=>r>=4.5),'number contrast '+JSON.stringify(result.flow));
+ console.log('PASS MANUAL-TARGET CHECKS',uiEngine,JSON.stringify(result));
+}
 async function auditAccessibility(page,label){
+ await checkAccessibleRelationships(page);
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const result=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length};});
  fs.writeFileSync('accessibility-'+uiEngine+'-'+label+'.json',JSON.stringify(result,null,2));
@@ -88,7 +103,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     const k=prefix+'demo:'+token+':'+prefix+'session';
     sessionStorage.setItem(k,JSON.stringify({access_token:jwt,refresh_token:'synthetic-refresh',expires_at:expires,user:{id:account,is_anonymous:true}}));
   },{token,jwt,account,expires});
-  await page.reload({waitUntil:'domcontentloaded'});
+  await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#app').waitFor({state:'visible',timeout:20000});
   await page.locator('#demoUnavailable').waitFor({state:'hidden',timeout:20000});
   // Reopening an existing session must not implicitly start the one-shot guide.
@@ -196,7 +211,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   // Verify the actual individual estimate badge on mobile.
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>selectWorkspaceTab('estimates'));await page.locator('#captainSupplement .supplement-toggle').waitFor({state:'visible'});if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();if(await head.getAttribute('aria-expanded')!=='true')await head.click();const badge=cell(ours[1],theirs[1]).locator('.mark.a14-risk-cell');await badge.waitFor({state:'visible'});assert(await badge.evaluate(e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.a14-risk-score').getBoundingClientRect(),r=e.querySelector('.a14-risk-label').getBoundingClientRect();return s.top>=b.top-1&&r.bottom<=b.bottom+1&&r.top>=s.bottom-1&&parseFloat(getComputedStyle(e.querySelector('.a14-risk-label')).fontSize)>=10;}),'individual explosive badge must fit');await page.setViewportSize({width:1440,height:900});
   // Actual reload must keep the same session and complete pairing locally.
-  await page.reload({waitUntil:'domcontentloaded'});
+  await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#app').waitFor({state:'visible',timeout:20000});
   assert.equal(signups,0,'legacy recovery must not create a new session');
   await page.evaluate(()=>selectWorkspaceTab('pairing'));await phase('done');
@@ -324,9 +339,9 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     assert(nav.scroll<=nav.client+2,'tabs overflow at '+viewport.width+': '+JSON.stringify(nav));
     const rows=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),rs=[...n.querySelectorAll('.workspace-tab:not([hidden])')].map(e=>e.getBoundingClientRect());return {wrap:getComputedStyle(n).flexWrap,justify:getComputedStyle(n).justifyContent,lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),heights:rs.map(r=>r.height)};});assert.equal(rows.wrap,'wrap');assert.equal(rows.justify,'flex-start');assert(rows.lefts.every(x=>Math.abs(x)<=2),'tabs must wrap from left '+JSON.stringify(rows));assert(Math.max(...rows.heights)-Math.min(...rows.heights)<=1);
     const localeRules=await p.locator('#workspaceTabs').evaluate(n=>{const root=document.documentElement,old=root.lang,out=[];try{for(const lang of ['fr','en','de','it','es','pl']){root.lang=lang;const cs=getComputedStyle(n),tabs=[...n.querySelectorAll('.workspace-tab:not([hidden])')];out.push({lang,wrap:cs.flexWrap,justify:cs.justifyContent,fonts:tabs.map(e=>getComputedStyle(e).fontSize),overflow:n.scrollWidth-n.clientWidth});}}finally{root.lang=old;}return out;});assert(localeRules.every(r=>r.wrap==='wrap'&&r.justify==='flex-start'&&r.fonts.every(f=>f==='15px')&&r.overflow<=2),'localized tab cascade '+JSON.stringify(localeRules));
-    for(const lang of ['fr','de','it','es','pl','en']){await p.evaluate(lang=>localStorage.setItem('tmt-prod:yvgkebxvexsudifoaeqq:v1:ui-language',lang),lang);await p.reload({waitUntil:'domcontentloaded'});await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible'});const g=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),tabs=[...n.querySelectorAll('.workspace-tab:not([hidden])')],rs=tabs.map(e=>e.getBoundingClientRect());return {lang:TMTI18n.lang,overflow:n.scrollWidth-n.clientWidth,labels:tabs.map(e=>e.textContent),lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),font:tabs.map(e=>getComputedStyle(e).fontSize)};});assert.equal(g.lang,lang);assert(g.overflow<=2&&g.lefts.every(v=>Math.abs(v)<=2)&&g.font.every(v=>v==='15px'),'real locale geometry '+JSON.stringify(g));}
+    for(const lang of ['fr','de','it','es','pl','en']){await p.evaluate(lang=>localStorage.setItem('tmt-prod:yvgkebxvexsudifoaeqq:v1:ui-language',lang),lang);await settleNetwork(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible'});const g=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),tabs=[...n.querySelectorAll('.workspace-tab:not([hidden])')],rs=tabs.map(e=>e.getBoundingClientRect());return {lang:TMTI18n.lang,overflow:n.scrollWidth-n.clientWidth,labels:tabs.map(e=>e.textContent),lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),font:tabs.map(e=>getComputedStyle(e).fontSize)};});assert.equal(g.lang,lang);assert(g.overflow<=2&&g.lefts.every(v=>Math.abs(v)<=2)&&g.font.every(v=>v==='15px'),'real locale geometry '+JSON.stringify(g));}
     console.log('PASS R35',role,viewport.width,'team roster, army lists, permissions, round, estimates, matrix, navigation');
-   }finally{await normal.close();}
+   }finally{try{await settleContext(normal);}finally{await normal.close();}}
   }
   await normalWorkspace('captain',{width:390,height:844});await normalWorkspace('player',{width:320,height:640});
   // All supported sizes, actual application UI with isolated synthetic team data.
@@ -354,7 +369,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
       await fp.screenshot({path:'qualification-'+uiEngine+'-'+n+'-'+width+'.png',fullPage:true,animations:'disabled'});
       console.log('PASS FORMAT GEOMETRY',uiEngine,n,width,height);
      }
-    }finally{await fc.close();}
+    }finally{try{await settleContext(fc);}finally{await fc.close();}}
    }
   }finally{tables.t9a_players=savedFormat.players;tables.t9a_estimates=savedFormat.estimates;tables.t9a_members=savedFormat.members;}
   // R36: the actual admin selector must open a local profile, without server access.
@@ -526,10 +541,10 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     const cell=p.locator('.foe[data-tmt-estimate-player="'+player.id+'"][data-tmt-estimate-opponent="'+theirs[0].id+'"]');
     await cell.click();await p.locator('#estimateDialog[open]').waitFor();await p.locator('#scores button').filter({hasText:/^0-3$/}).click();
     await p.waitForFunction(({mid,pid,qid})=>value(mid,pid,qid)==='0-3',{mid:m,pid:player.id,qid:theirs[0].id});
-    await p.reload({waitUntil:'domcontentloaded'});await p.locator('#teamPanel').waitFor({state:'visible',timeout:20000});
+    await settleNetwork(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('#teamPanel').waitFor({state:'visible',timeout:20000});
     assert.equal(await p.evaluate(({mid,pid,qid})=>value(mid,pid,qid),{mid:m,pid:player.id,qid:theirs[0].id}),'0-3');
     assert.equal(await p.evaluate(()=>round().deployment),role==='captain'?'Bottleneck':'Frontline Clash');
-    await p.close();
+    await settleNetwork(p);await p.close();
    }
    assert.deepEqual(previewRequests,[],'admin previews must never call Supabase');
    assert.equal(JSON.stringify(estimates),originalEstimates,'preview modified source estimates');
@@ -537,12 +552,13 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    assert.equal(await adminPage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.includes('admin-preview')).length),0,'preview seed leaked into parent tab');
    // A copied/expired preview URL has no transferable credentials or source data.
    const missing=await adminCtx.newPage();await missing.goto(HOME+'#admin-preview=12345678-1234-1234-1234-123456789abc');
-   await missing.locator('#demoUnavailable').waitFor({state:'visible'});assert.match(await missing.locator('#demoUnavailableText').textContent(),/Preview unavailable/);await missing.close();
+   await missing.locator('#demoUnavailable').waitFor({state:'visible'});assert.match(await missing.locator('#demoUnavailableText').textContent(),/Preview unavailable/);await settleNetwork(missing);await missing.close();
    assert.deepEqual(previewRequests,[]);
    console.log('PASS R40 source-only selector, role overrides and cache scope/size; matched form geometry; PASS R36 admin profile selector: captain/player, separate tabs, local edits/reload, no server requests, unchanged admin session, absent seed rejected');
-  }finally{await adminCtx.close();}
+  }finally{try{await settleContext(adminCtx);}finally{await adminCtx.close();}}
   assert.deepEqual(linkOps,['create','revoke'],'only the captain may manage the synthetic link');
   assert.equal(writes.length,3,'navigation must not create estimate writes');
+  await settleContext(ctx);
   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(unexpected,[],'unexpected requests');
   console.log('PASS hosted demo steps 3–8: personal offline estimate, acknowledged replay, delegated estimate, explosive flag and matrix (synthetic REST)');
  }catch(e){console.error({error:String(e),errors,unexpected,writes,signups,url:page.url(),notice:await page.locator('#notice').textContent().catch(()=>null),demoUnavailable:await page.locator('#demoUnavailableText').textContent().catch(()=>null),step:await page.locator('.a28-kicker').textContent().catch(()=>null),guideState:await page.evaluate(()=>({view:document.body.dataset.workspaceView,triggerHidden:document.getElementById('a16GuideButton')?.hidden,triggerRects:document.getElementById('a16GuideButton')?.getClientRects().length,dialogs:[...document.querySelectorAll('dialog[open]')].map(e=>e.id)})).catch(()=>null)});await page.screenshot({path:'browser-failure-demo.png',fullPage:true}).catch(()=>{});throw e;}finally{await ctx.close();await browser.close();}

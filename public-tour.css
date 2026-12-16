@@ -32,7 +32,7 @@ html body.a30-public-home #login{display:none!important;}
 #publicDemo .a30-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
 #publicDemo .a30-flow-step{position:relative;text-align:center;padding:12px 10px 10px;border:1px solid #d6c8ab;border-radius:8px;background:#f6f0e2;min-width:0;}
 #publicDemo .a30-flow-step:not(:last-child)::after{content:'›';position:absolute;right:-11px;top:44%;font-size:22px;line-height:1;color:#987b43;z-index:1;}
-#publicDemo .a30-number{position:absolute;left:8px;top:8px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#a88b53;color:white;font-size:11px;}
+#publicDemo .a30-number{position:absolute;left:8px;top:8px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#a88b53;color:#24190d;font-size:11px;}
 #publicDemo .a30-symbol{display:block;color:#967842;font-size:24px;line-height:1.1;margin-bottom:4px;}
 #publicDemo .a30-flow-step strong{font-family:Georgia,serif;font-size:15px;display:block;}
 #publicDemo .a30-flow-step p{margin:4px 0 0;font-size:12px;line-height:1.35;}

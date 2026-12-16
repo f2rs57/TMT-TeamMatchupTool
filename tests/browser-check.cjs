@@ -6,7 +6,20 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+async function checkAccessibleRelationships(page){
+ const result=await page.evaluate(()=>{
+  const refs=[...document.querySelectorAll('#tmtLangToggle[aria-controls],#a16GuideButton[aria-controls]')].map(e=>{const id=e.getAttribute('aria-controls');const target=document.getElementById(id);return {id,unique:document.querySelectorAll('[id="'+id+'"]').length===1,expectedRole:id==='tmtLangMenu'?'menu':'dialog',role:target?.getAttribute('role')||(target?.tagName==='DIALOG'?'dialog':null),expanded:e.getAttribute('aria-expanded'),shown:target?!(target.hidden||(target.tagName==='DIALOG'&&!target.open)):false};});
+  const lum=v=>{const c=v.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  const flow=[...document.querySelectorAll('#publicDemo .a30-number')].filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e);return ratio(c.color,c.backgroundColor);});
+  return {refs,flow};
+ });
+ assert(result.refs.every(r=>r.unique&&r.role===r.expectedRole&&((r.expanded==='true')===r.shown)),'ARIA control relationship '+JSON.stringify(result.refs));
+ assert(result.flow.every(r=>r>=4.5),'number contrast '+JSON.stringify(result.flow));
+ console.log('PASS MANUAL-TARGET CHECKS',uiEngine,JSON.stringify(result));
+}
 async function auditAccessibility(page,label){
+ await checkAccessibleRelationships(page);
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const result=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length};});
  fs.writeFileSync('accessibility-'+uiEngine+'-'+label+'.json',JSON.stringify(result,null,2));

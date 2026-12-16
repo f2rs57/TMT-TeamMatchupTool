@@ -123,7 +123,7 @@ function pvProfile(){
  box.append(grid);return box;
 }
 function pvEstimates(){
- const box=pv('div','a34-estimates');const progress=pv('div','a36-estimate-progress','5/6');progress.setAttribute('aria-label',ht('myEstimates')+' · 5/6');box.append(progress);
+ const box=pv('div','a34-estimates');const progress=pv('div','a36-estimate-progress','5/6');progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','6');progress.setAttribute('aria-valuenow','5');progress.setAttribute('aria-label',ht('myEstimates')+' · 5/6');box.append(progress);
  for(let j=0;j<previewAway.length;j++){const p=previewAway[j],v=j===1?'':previewScores[0][j],row=pv('div','foe '+(v?'done':'todo')),identity=pv('span','');identity.append(playerNameNode(p,'strong','',false),pv('small','',factionLabel(p.faction)));row.append(emblem(p),identity,pv('span','mark '+(color(v)||''),v||'…'));box.append(row);}
  return box;
 }

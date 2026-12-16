@@ -386,7 +386,7 @@ function fitRoundSelect(){const s=$('round');if(!s||!s.getClientRects().length)r
 window.addEventListener('resize',fitRoundSelect);document.fonts?.ready.then(fitRoundSelect);$('round').addEventListener('change',()=>requestAnimationFrame(fitRoundSelect));
 const who=()=>data?.members.find(m=>m.team_id===context.team&&m.user_id===session?.user?.id);
 const isCaptain=p=>!!p&&[...(data?.captains||[]),...(data?.members||[]).filter(m=>m.role==='captain')].some(m=>m.player_id===(p.id||p.player_id)&&(!p.team_id||m.team_id===p.team_id));
-function playerNameNode(p,tag='span',cls='',captain=isCaptain(p),fallback='—'){const n=el(tag,null,cls);n.classList.add('tmt-player-name');n.title=p?.nickname||p?.name||fallback;if(captain){const star=el('span','★','captain-star');star.title=TMTI18n.t("Capitaine");star.setAttribute('aria-label',TMTI18n.t("Capitaine"));n.append(star);}n.append(document.createTextNode(p?.nickname||p?.name||fallback));return n;}
+function playerNameNode(p,tag='span',cls='',captain=isCaptain(p),fallback='—'){const n=el(tag,null,cls);n.classList.add('tmt-player-name');n.title=p?.nickname||p?.name||fallback;if(captain){const star=el('span','★','captain-star');star.title=TMTI18n.t("Capitaine");star.setAttribute('role','img');star.setAttribute('aria-label',TMTI18n.t("Capitaine"));n.append(star);}n.append(document.createTextNode(p?.nickname||p?.name||fallback));return n;}
 const tour=()=>data?.tournaments.find(t=>t.id===context.t);
 const teams=()=>data?.teams.filter(t=>t.tournament_id===context.t)||[];
 const roster=t=>(data?.players.filter(p=>p.team_id===t)||[]).sort((a,b)=>a.display_order-b.display_order||a.name.localeCompare(b.name));
@@ -838,7 +838,7 @@ function renderTeamOverview(w){
   // R54: roster-specific identity, preserving the original faction emblem and captain marker.
   const row=el('div',null,'r35-roster-row'),identity=el('div',null,'list-identity r54-roster-identity'),copy=el('div',null,'r54-identity-copy'),emblemSlot=el('div',null,'r54-roster-emblem');
   emblemSlot.append(iconFor(p));copy.append(playerNameNode(p,'strong'),el('span',factionLabel(p.faction),'r54-faction-name'));
-  identity.append(emblemSlot,copy);identity.setAttribute('aria-label',(p.nickname||p.name)+' · '+TMTI18n.t(isCaptain(p)?'Capitaine':'Joueur'));
+  identity.append(emblemSlot,copy);identity.setAttribute('role','group');identity.setAttribute('aria-label',(p.nickname||p.name)+' · '+TMTI18n.t(isCaptain(p)?'Capitaine':'Joueur'));
   if(p.id===w?.player_id)row.classList.add('r35-own-player');
   const detail=el('div',null,'r35-roster-detail');detail.append(el('small',(p.army_points??'—')+' pts'));
   // R48: assignment and individual revocation belong to the same roster card.
