@@ -34,3 +34,7 @@ Pas de scrollbar interne dans les conseils du plateau desktop. À viewport et mo
 ## R70 — règles complémentaires mobile (candidate)
 
 Étape 4 : le spotlight cible toute la liste d’armée adverse visible, jamais une seule ligne. Pastilles d'estimations explosives : score et ±5 centrés ensemble, marqueur rouge lisible, taille de pastille inchangée. Le centre du symbole de connexion coïncide avec celui du pseudo dans le menu mobile ; les géométries R68 et R57 demeurent inchangées. Onglets équipe : retour à la ligne naturel depuis la gauche, police et hauteurs constantes ; pas d’étirement ni de centrage de la dernière ligne. Contrôle avant sanctuarisation.
+
+## R71 — audit graphique, candidat
+
+Harmonisation du ±5 dans la démo et les matrices, 22 étapes de visite (lecture complète, étoile, risque), texte des conseils à taille fixe sur mobile/tablette/desktop avec reformulation, alignement des onglets depuis la gauche et focus clavier visible. Recette des traductions réellement chargées ; les dimensions R68/R57 et le moteur ne changent pas. La qualification WebKit/Firefox et les captures physiques restent des conditions de sanctuarisation.

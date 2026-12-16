@@ -3528,3 +3528,14 @@ html body .mark.a14-risk-cell > .a14-risk-stack{
 html body .mark.a14-risk-cell .a14-risk-score{display:block;font-size:inherit;line-height:1;}
 html body .mark.a14-risk-cell .a14-risk-stack .a14-risk-label{position:static;inset:auto;display:block;font:700 11px/1 Arial,sans-serif;color:#982d21;}
 @media(max-width:700px){html body .mark.a14-risk-cell .a14-risk-stack .a14-risk-label{font-size:10px;}}
+
+/* R71 — fixed advice typography and height at every phase, including mobile/tablets. */
+@media(max-width:1023px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{
+  box-sizing:border-box!important;height:clamp(80px,11dvh,108px)!important;min-height:clamp(80px,11dvh,108px)!important;max-height:clamp(80px,11dvh,108px)!important;flex:0 0 clamp(80px,11dvh,108px)!important;overflow:hidden!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help,.a11-loading-label){font-size:11px!important;line-height:1.15!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints .p-pool-advice strong{font-size:12px!important;line-height:1.15!important;}
+}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-risk-stack .a14-risk-label{color:#982d21;}
+html body :is(.workspace-tab,.p-card,.p-matrix-hold,.p-focus,.p-focus-exit,.foe,#accountToggle,#tmtLangToggle):focus-visible{outline:2px solid #67501e!important;outline-offset:2px!important;}

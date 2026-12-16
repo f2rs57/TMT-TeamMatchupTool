@@ -25,14 +25,16 @@ const steps=[
 [['Consulte le résultat','Review the results','Ergebnis prüfen','Consulta il risultato','Consulta el resultado','Sprawdź wynik'],['Lis les matchs confirmés et le total prévisionnel de l’équipe.','Review the confirmed matchups and estimated team total.','Prüfe bestätigte Paarungen und die geschätzte Teamsumme.','Leggi gli abbinamenti confermati e il totale stimato.','Revisa los cruces confirmados y el total estimado del equipo.','Sprawdź potwierdzone pary i przewidywaną sumę drużyny.']],
 [['Continue avec le livre','Keep track with the book','Mit dem Buch fortfahren','Prosegui con il libro','Continúa con el libro','Kontynuuj z książką'],['Le livre indique ta progression. Clique sur l’étape en cours pour éclairer la zone à renseigner pendant cinq secondes.','The book tracks your progress. Select the current step to highlight the area where you need to act for five seconds.','Das Buch zeigt deinen Fortschritt. Wähle den aktuellen Schritt, um den Bereich fünf Sekunden hervorzuheben.','Il libro mostra i progressi. Seleziona il passo corrente per evidenziare l’area per cinque secondi.','El libro muestra tu progreso. Selecciona el paso actual para iluminar la zona durante cinco segundos.','Książka pokazuje postęp. Wybierz bieżący krok, aby podświetlić obszar na pięć sekund.']]
 ];
-const stepOrder=[0,1,2,3,4,5,6,7,8,9,10,19,14,11,12,13,15,16,17,18];
-const pairingGuideStep=i=>(i>=10&&i<=17)||i===19;
-const boardGuideStep=i=>(i>=10&&i<=16)||i===19;
-const matrixGuideStep=i=>i===16||i===19;
+const stepOrder=[0,1,2,3,4,5,6,7,8,9,10,19,20,21,14,11,12,13,15,16,17,18];
+const pairingGuideStep=i=>(i>=10&&i<=17)||(i>=19&&i<=21);
+const boardGuideStep=i=>(i>=10&&i<=16)||(i>=19&&i<=21);
+const matrixGuideStep=i=>i===16||(i>=19&&i<=21);
 const stepNumber=i=>stepOrder.indexOf(i)+1;
 steps[10][1]=["Pool rouge en haut : adversaires. Pool bleu en bas : ton équipe.","Red pool above: opponents. Blue pool below: your team.","Roter Pool oben: Gegner. Blauer Pool unten: dein Team.","Pool rosso in alto: avversari. Pool blu in basso: la tua squadra.","Grupo rojo arriba: rivales. Grupo azul abajo: tu equipo.","Czerwona pula u góry: przeciwnicy. Niebieska na dole: twoja drużyna."];
 steps[14][1]=["La carte dorée indique le défenseur conseillé selon ta stratégie. Lis la recommandation et ses alternatives. Tu restes libre de choisir un autre joueur.","The gold card identifies the recommended defender for your strategy. Read the advice and alternatives. You remain free to choose another player.","Die goldene Karte zeigt den empfohlenen Verteidiger für deine Strategie. Lies Empfehlung und Alternativen. Du kannst einen anderen Spieler wählen.","La carta dorata indica il difensore consigliato per la strategia. Leggi il consiglio e le alternative. Puoi scegliere un altro giocatore.","La carta dorada señala el defensor recomendado según tu estrategia. Lee el consejo y las alternativas. Puedes elegir otro jugador.","Złota karta wskazuje zalecanego obrońcę zgodnie ze strategią. Przeczytaj wskazówkę i alternatywy. Możesz wybrać innego gracza."];
 steps.push([["Lis la matrice d’appariement","Read the pairing matrix","Paarungsmatrix lesen","Leggi la matrice degli abbinamenti","Lee la matriz de emparejamientos","Odczytaj macierz parowania"],["Lignes : ton équipe. Colonnes : les adversaires. Chaque case indique une estimation. ★ dorée : estimation renseignée par le capitaine pour un coéquipier. ±5 rouge : matchup explosif (risque de variation de 5 points), pris en compte dans les recommandations. ✓ : appariement validé.","Rows: your team. Columns: opponents. Each cell shows an estimate. Gold ★: estimate entered by the captain for a teammate. Red ±5: explosive matchup (risk of a five-point swing), factored into recommendations. ✓: confirmed pairing.","Zeilen: dein Team. Spalten: Gegner. Jede Zelle enthält eine Einschätzung. Goldener ★: vom Kapitän für einen Mitspieler erfasst. Rotes ±5: explosives Matchup (Risiko einer Abweichung um fünf Punkte), bei Empfehlungen berücksichtigt. ✓: bestätigte Paarung.","Righe: la tua squadra. Colonne: avversari. Ogni casella mostra una stima. ★ dorata: stima inserita dal capitano per un compagno. ±5 rosso: incontro esplosivo (rischio di variazione di cinque punti), considerato nei consigli. ✓: abbinamento confermato.","Filas: tu equipo. Columnas: rivales. Cada casilla muestra una estimación. ★ dorada: estimación introducida por el capitán para un compañero. ±5 rojo: cruce explosivo (riesgo de variación de cinco puntos), tenido en cuenta en las recomendaciones. ✓: emparejamiento confirmado.","Wiersze: twoja drużyna. Kolumny: przeciwnicy. Każda komórka pokazuje ocenę. Złota ★: ocena wpisana przez kapitana za kolegę z drużyny. Czerwone ±5: ryzykowne starcie (możliwe odchylenie o pięć punktów), uwzględniane w zaleceniach. ✓: zatwierdzona para."]]);
+steps[19][1]=["Lignes : ton équipe. Colonnes : les adversaires. Chaque case indique une estimation. ✓ : appariement validé.","Rows: your team. Columns: opponents. Each cell shows an estimate. ✓: confirmed pairing.","Zeilen: dein Team. Spalten: Gegner. Jede Zelle enthält eine Einschätzung. ✓: bestätigte Paarung.","Righe: la tua squadra. Colonne: avversari. Ogni casella mostra una stima. ✓: abbinamento confermato.","Filas: tu equipo. Columnas: rivales. Cada casilla muestra una estimación. ✓: emparejamiento confirmado.","Wiersze: twoja drużyna. Kolumny: przeciwnicy. Każda komórka pokazuje ocenę. ✓: zatwierdzona para."];
+steps.push([["L’étoile du capitaine","The captain’s star","Der Kapitänsstern","La stella del capitano","La estrella del capitán","Gwiazdka kapitana"],["L’étoile dorée indique une estimation renseignée par le capitaine à la place d’un coéquipier.","The gold star marks an estimate entered by the captain on behalf of a teammate.","Der goldene Stern kennzeichnet eine vom Kapitän für einen Mitspieler eingetragene Einschätzung.","La stella dorata indica una stima inserita dal capitano per un compagno.","La estrella dorada indica una estimación introducida por el capitán en nombre de un compañero.","Złota gwiazdka oznacza ocenę wpisaną przez kapitana za członka drużyny."]],[["Le matchup explosif ±5","The explosive matchup ±5","Das explosive Matchup ±5","L’incontro esplosivo ±5","El cruce explosivo ±5","Ryzykowne starcie ±5"],["Le ±5 rouge signale une variation possible de cinq points. Le moteur tient compte de ce risque dans ses recommandations.","Red ±5 indicates a possible five-point swing. The engine considers this risk in its recommendations.","Das rote ±5 zeigt eine mögliche Abweichung um fünf Punkte. Die Empfehlungen berücksichtigen dieses Risiko.","Il ±5 rosso indica una possibile variazione di cinque punti. Il motore considera questo rischio nei consigli.","El ±5 rojo indica una posible variación de cinco puntos. El motor considera este riesgo en sus recomendaciones.","Czerwone ±5 oznacza możliwe odchylenie o pięć punktów. Silnik uwzględnia to ryzyko w zaleceniach."]]);
 const lang=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang), tr=a=>a[Math.max(0,lang)]??a[1], t=k=>tr(words[k]);
 const b=(key,fn,cls='')=>{const e=make('button',cls,t(key));e.type='button';e.addEventListener('click',fn);
  if(key==='tour'){
@@ -195,7 +197,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261216-r70&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261216-r71&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +205,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261216-r70&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261216-r71&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -326,7 +328,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261216-r70'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261216-r71'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -474,6 +476,7 @@ function getTarget(i){switch(i){
  case 11:case 12:case 15:return pairingTargets();
  case 13:return acceptOverview();
  case 14:return recommendationTarget();
+ case 20:case 21:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel'),matrix=q('.p-matrix');if(visible(hold)&&hold.getAttribute('aria-pressed')!=='true')return group('matrix-hold',hold);const cell=q(i===20?'.p-matrix .captain-estimate-mark':'.p-matrix .a14-risk-label')?.closest('td');return visible(hold)?group('matrix-held',cell||panel,[hold]):group('matrix-symbol',cell||matrix||panel);}
  case 19:case 16:{const hold=q('.p-matrix-hold'),panel=q('.p-matrix-panel');if(visible(hold)){if(hold.getAttribute('aria-pressed')==='true'&&visible(panel))return group('matrix-held',panel,[hold],[hold]);return group('matrix-hold',hold);}return i===19?group('pairing-matrix-whole',q('.p-matrix')||panel):group('updated-matrix',panel,[],[q('.p-matrix'),q('.p-matrix .p-confirmed'),hold]);}
  case 17:return group('results',q('.p-results'),[],[q('.p-results summary')]);
  case 18:return group('book',$('a16Guide')?.open?$('a16Guide'):$('a16GuideButton'),[],[$('a16GuideButton')]);
@@ -484,7 +487,7 @@ function syncNext(){
  next.disabled=(idx===0||idx===1)&&(!selected||cacheState!=='ready'||launching)||idx===3&&!listOpened||idx===4&&!scoreSaved||idx===5&&!delegateSaved&&!!getExamples()?.delegated||idx===6&&!riskSaved&&!!getExamples()?.risk||idx===9&&!focused()||idx===11||idx===12||idx===15;
 }
 function exerciseText(v){
- if(matrixGuideStep(idx)){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=idx===19?(mobile?tr(['Maintiens Matrice. ','Hold MATRIX. ','Halte MATRIX. ','Tieni premuto MATRICE. ','Mantén MATRIZ. ','Przytrzymaj MACIERZ. ']):'')+tr(steps[19][1]):tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
+ if(matrixGuideStep(idx)){const mobile=['matrix-hold','matrix-held'].includes(v.key),msg=mobile?['Maintiens le bouton Matrice pour consulter les appariements validés. Relâche-le, puis poursuis.','Hold MATRIX to view the confirmed matchups. Release it, then continue.','Halte MATRIX gedrückt, um die bestätigten Paarungen zu sehen. Lass los und fahre fort.','Tieni premuto MATRICE per vedere gli abbinamenti confermati. Rilascia e prosegui.','Mantén pulsado MATRIZ para ver los emparejamientos confirmados. Suelta y continúa.','Przytrzymaj MACIERZ, aby zobaczyć potwierdzone pary. Puść i kontynuuj.']:steps[idx][1];const text=idx>=19?(mobile?tr(['Maintiens Matrice. ','Hold MATRIX. ','Halte MATRIX. ','Tieni premuto MATRICE. ','Mantén MATRIZ. ','Przytrzymaj MACIERZ. ']):'')+tr(steps[idx][1]):tr(msg);if(copy.textContent!==text)copy.textContent=text;return;}
  if(idx===14){
  const fallback=["Si aucun joueur n’est encore mis en évidence, consulte les conseils du moteur. Tu peux poursuivre et choisir librement.","If no player is highlighted yet, read the engine’s advice. You can continue and choose freely.","Wenn noch kein Spieler markiert ist, lies die Hinweise des Algorithmus. Du kannst frei wählen.","Se nessun giocatore è ancora evidenziato, leggi i consigli del motore. Puoi scegliere liberamente.","Si todavía no hay jugadores destacados, consulta los consejos del motor. Puedes elegir libremente.","Jeśli żaden gracz nie jest jeszcze wyróżniony, przeczytaj wskazówki silnika. Możesz wybierać dowolnie."];
  const s=tr(v.key==='recommendation-pending'?fallback:steps[idx][1]);if(copy.textContent!==s)copy.textContent=s;return;
@@ -537,7 +540,7 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
- if(!place&&![7,10,19,11,12,15].includes(idx)&&!(idx===3&&v.key==='army')&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&![7,10,19,20,21,11,12,15].includes(idx)&&!(idx===3&&v.key==='army')&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
  if(!place&&rs.length&&performance.now()<scrollGraceUntil){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
  if(!place&&idx===3&&v.key==='army'){tip.classList.add('a28-compact');preferred='bottom';place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
@@ -552,7 +555,7 @@ function go(i){
  if(i===2){listOpened=false;scoreSaved=false;delegateSaved=false;riskSaved=false;examples=null;acceptExplained=false;matrixExplained=false;}
  if(i!==18&&$('a16Guide')?.open)$('a16Guide').close();
  stop(false,boardGuideStep(i)&&focused());idx=i;flashMode=false;targetFn=()=>getTarget(idx);
- if((i>=2&&i<=17||i===19)&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
+ if((i>=2&&i<=17||(i>=19&&i<=21))&&!(i>=3&&i<=6&&$('estimateDialog')?.open)){
   const tab=i===2?'round':i>=3&&i<=6?'estimates':i>=8?'pairing':'summary';
   if(document.body.dataset.workspaceView!==tab)selectWorkspaceTab(tab);
  }
@@ -561,7 +564,7 @@ function go(i){
  if(i===18){selectWorkspaceTab('summary');requestAnimationFrame(()=>{if(idx===18&&!$('a16Guide')?.open)window.TMTGuide?.openForTour();});}
  if(pairingGuideStep(i)){
   const ph=$('pairingDialog').dataset.phase,actual=phaseStep(ph);
-  if(i!==10&&i!==16&&actual!=null&&!(ph==='def'&&(i===14||i===19))&&!(ph==='accept'&&(i===13||i===15)))idx=actual;
+  if(i!==10&&i!==16&&actual!=null&&!(ph==='def'&&(i===14||(i>=19&&i<=21)))&&!(ph==='accept'&&(i===13||i===15)))idx=actual;
   lastPhase=ph;if(idx===15)acceptExplained=true;if(idx===16)matrixExplained=true;
  }
  kicker.textContent=t('tour').toUpperCase()+' · '+stepNumber(idx)+' / '+steps.length;

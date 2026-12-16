@@ -1,13 +1,13 @@
-name: PROD R70 targeted visual regression
+name: PROD R71 targeted visual regression
 on:
   push:
-    branches: ['release/0.18.1-r70']
+    branches: ['release/0.18.1-r71']
 permissions:
   contents: read
 jobs:
   targeted:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,9 +20,10 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install chromium
       - run: node tests/hosted-demo-check.cjs
+      - run: node tests/browser-check.cjs --ui-only
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: r70-failures
+          name: r71-failures
           path: browser-failure-*.png
           if-no-files-found: ignore

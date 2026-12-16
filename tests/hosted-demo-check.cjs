@@ -60,7 +60,8 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   unexpected.push(u.origin+u.pathname);return route.abort();
  };await ctx.route('**/*',routeHandler);
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
- const step=async n=>{await page.waitForFunction(n=>{const e=document.querySelector('.a28-kicker');const m=e?.textContent.match(/(\d+)\s*\/\s*20/);return !!e?.getClientRects().length&&!e.closest('.a28-tip')?.hidden&&Number(m?.[1])===n;},n,{timeout:15000});};
+ const stepRaw=async n=>{await page.waitForFunction(n=>{const e=document.querySelector('.a28-kicker');const m=e?.textContent.match(/(\d+)\s*\/\s*22/);return !!e?.getClientRects().length&&!e.closest('.a28-tip')?.hidden&&Number(m?.[1])===n;},n,{timeout:15000});};
+ const step=n=>stepRaw(n>=13?n+2:n);
  const next=()=>page.locator('.a28-foot button.primary').click();
  const cell=(p,q)=>page.locator('.foe[data-tmt-estimate-player="'+p.id+'"][data-tmt-estimate-opponent="'+q.id+'"]');
  const score=v=>page.locator('#scores button').filter({hasText:new RegExp('^'+v+'$')}).click();
@@ -132,6 +133,8 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await next();await step(10);
   await board.locator('.p-heading-row .p-focus').click();await step(11);
   await next();await step(12);assert.equal(await page.locator('#a28-title').textContent(),'Read the pairing matrix');
+  await next();await stepRaw(13);assert.equal(await page.locator('#a28-title').textContent(),'The captain’s star');
+  await next();await stepRaw(14);assert.equal(await page.locator('#a28-title').textContent(),'The explosive matchup ±5');
   await next();await step(13);assert.equal(await page.locator('#a28-title').textContent(),'Identify recommended players');
   await next();await step(14);
   const action=board.locator('.pv-action');
@@ -171,6 +174,8 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await page.locator('#a16Guide[open]').waitFor();await next();
   await page.waitForFunction(()=>document.querySelector('.a28-tip')?.hidden===true);
   console.log('PASS guide steps 9–20: six unique matchups and final preparation book');
+  // Verify the actual individual estimate badge on mobile.
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>selectWorkspaceTab('estimates'));await page.locator('#captainSupplement .supplement-toggle').waitFor({state:'visible'});if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();if(await head.getAttribute('aria-expanded')!=='true')await head.click();const badge=cell(ours[1],theirs[1]).locator('.mark.a14-risk-cell');await badge.waitFor({state:'visible'});assert(await badge.evaluate(e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.a14-risk-score').getBoundingClientRect(),r=e.querySelector('.a14-risk-label').getBoundingClientRect();return s.top>=b.top-1&&r.bottom<=b.bottom+1&&r.top>=s.bottom-1&&parseFloat(getComputedStyle(e.querySelector('.a14-risk-label')).fontSize)>=10;}),'individual explosive badge must fit');await page.setViewportSize({width:1440,height:900});
   // Actual reload must keep the same session and complete pairing locally.
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#app').waitFor({state:'visible',timeout:20000});
@@ -299,6 +304,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     assert(nav.scroll<=nav.client+2,'tabs overflow at '+viewport.width+': '+JSON.stringify(nav));
     const rows=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),rs=[...n.querySelectorAll('.workspace-tab:not([hidden])')].map(e=>e.getBoundingClientRect());return {wrap:getComputedStyle(n).flexWrap,justify:getComputedStyle(n).justifyContent,lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),heights:rs.map(r=>r.height)};});assert.equal(rows.wrap,'wrap');assert.equal(rows.justify,'flex-start');assert(rows.lefts.every(x=>Math.abs(x)<=2),'tabs must wrap from left '+JSON.stringify(rows));assert(Math.max(...rows.heights)-Math.min(...rows.heights)<=1);
     const localeRules=await p.locator('#workspaceTabs').evaluate(n=>{const root=document.documentElement,old=root.lang,out=[];try{for(const lang of ['fr','en','de','it','es','pl']){root.lang=lang;const cs=getComputedStyle(n),tabs=[...n.querySelectorAll('.workspace-tab:not([hidden])')];out.push({lang,wrap:cs.flexWrap,justify:cs.justifyContent,fonts:tabs.map(e=>getComputedStyle(e).fontSize),overflow:n.scrollWidth-n.clientWidth});}}finally{root.lang=old;}return out;});assert(localeRules.every(r=>r.wrap==='wrap'&&r.justify==='flex-start'&&r.fonts.every(f=>f==='15px')&&r.overflow<=2),'localized tab cascade '+JSON.stringify(localeRules));
+    for(const lang of ['fr','de','it','es','pl','en']){await p.evaluate(lang=>localStorage.setItem('tmt-prod:yvgkebxvexsudifoaeqq:v1:ui-language',lang),lang);await p.reload({waitUntil:'domcontentloaded'});await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible'});const g=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),tabs=[...n.querySelectorAll('.workspace-tab:not([hidden])')],rs=tabs.map(e=>e.getBoundingClientRect());return {lang:TMTI18n.lang,overflow:n.scrollWidth-n.clientWidth,labels:tabs.map(e=>e.textContent),lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),font:tabs.map(e=>getComputedStyle(e).fontSize)};});assert.equal(g.lang,lang);assert(g.overflow<=2&&g.lefts.every(v=>Math.abs(v)<=2)&&g.font.every(v=>v==='15px'),'real locale geometry '+JSON.stringify(g));}
     console.log('PASS R35',role,viewport.width,'team roster, army lists, permissions, round, estimates, matrix, navigation');
    }finally{await normal.close();}
   }

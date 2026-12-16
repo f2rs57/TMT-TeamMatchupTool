@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.cre
 const session=null,data=null,localDemo=true,offlineDemoSize=0,adminPreviewRequested=false,online=false,matrixMode=false,context={r:1};
 const inWorkspace=()=>true,isCaptain=p=>p?.id==='A1',factionLabel=f=>f;
 const write=()=>{throw Error('Read-only preview');};const read=()=>null;
-const markCaptainEstimate=(td,_m,p,q)=>{if(p==='A1'&&q==='B4'){td.classList.add('a14-risk-cell');const flag=el('span','±5','a14-risk-label');flag.title=TMTI18n.t('Matchup explosif (±5 points)');td.append(flag);}},wireMissingEstimate=()=>{};
+const markCaptainEstimate=(td,_m,p,q)=>{if(p==='A1'&&q==='B4'){td.classList.add('a14-risk-cell');const flag=el('span','±5','a14-risk-label');flag.title=TMTI18n.t('Matchup explosif (±5 points)');const stack=el('span',null,'a14-risk-stack'),score=el('span',null,'a14-risk-score');for(const node of [...td.childNodes])if(node.nodeType===Node.TEXT_NODE)score.append(node);stack.append(score,flag);td.prepend(stack);}},wireMissingEstimate=()=>{};
 const factions=['Beast Herds','Daemon Legions','Dread Elves','Dwarven Holds','Empire of Sonnstahl','Highborn Elves','Infernal Dwarves','Kingdom of Equitaine','Ogre Khans','Orcs and Goblins','Saurian Ancients','Sylvan Elves','Undying Dynasties','Vampire Covenant','Vermin Swarm','Warriors of the Dark Gods'];
 const labels=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
 const estimateBounds=[[0,3],[4,6],[7,9],[10,10],[11,13],[14,16],[17,20]];

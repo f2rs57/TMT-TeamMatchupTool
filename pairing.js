@@ -167,12 +167,13 @@ function setCardReveal(b,suggested){
 // R69: fit recommendation text, not the board. No internal scrollbar.
 function fitDecisionAdvice(board){
  const hints=board?.querySelector('.p-decision-hints');
- if(!hints||!matchMedia('(min-width:1024px)').matches||phoneLayout()||!hints.clientHeight)return;
+ if(!hints||!hints.clientHeight)return;
  const note=hints.querySelector('.p-pool-advice'),detail=note?.querySelector(':scope > span'),title=note?.querySelector(':scope > strong'),help=hints.querySelector('.p-help');
  // Fonts are determined exclusively by the responsive CSS, never by phase or text.
  if(detail?.dataset.r69Full)detail.textContent=detail.dataset.r69Full;
  if(title?.dataset.r69Full)title.textContent=title.dataset.r69Full;
  if(help)help.style.removeProperty('display');
+ hints.removeAttribute('aria-label');
  const fit=()=>hints.scrollHeight<=hints.clientHeight+1&&hints.scrollWidth<=hints.clientWidth+1;
  if(fit())return;
  if(detail?.dataset.r69Compact)detail.textContent=detail.dataset.r69Compact;
@@ -183,6 +184,7 @@ function fitDecisionAdvice(board){
  if(fit())return;
  if(detail?.dataset.r69Essential)detail.textContent=detail.dataset.r69Essential;
  if(title?.dataset.r69Essential)title.textContent=title.dataset.r69Essential;
+ if(!fit()&&detail?.dataset.r71Brief)detail.textContent=detail.dataset.r71Brief;
 }
 function refreshAdviceInPlace(){
  if(matrixHolding){renderPending=true;return true;}
@@ -300,7 +302,7 @@ function recommendationNote(pool,side){
  const shortContext=s.phase==='def'?'':TMTI18n.t("Contre ")+shortName(offer?active.away[s.e]:active.own[s.d])+' : '+(offer?own.map(i=>score(i,s.e)).join(' / '):score(s.d,away[0]))+'. ';
  const shortDetail=detail.replace(TMTI18n.t(" pour la meilleure alternative."),'.').replace(TMTI18n.t(' pts pour la meilleure alternative.'),' pts.');
  const shortAlt=tieNames?' '+TMTI18n.t("Choix équivalents : ")+ties.slice(0,2).map(i=>shortName(active[source][i])).join(' / ')+(ties.length>2?' +'+(ties.length-2):'')+'.':altNames?' '+TMTI18n.t(" Alternative : ")+(Array.isArray(alternative)?alternative:[alternative]).map(i=>shortName(active[source][i])).join(' + ')+'.':'';
- const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;titleEl.dataset.r69Essential='✧ '+chosen.map(i=>shortName(active[source][i])).join(' + ');detailEl.dataset.r69Essential=shortContext+shortDetail;detailEl.title=full;detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
+ const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;titleEl.dataset.r69Essential='✧ '+chosen.map(i=>shortName(active[source][i])).join(' + ');detailEl.dataset.r69Essential=shortContext+shortDetail;detailEl.dataset.r71Brief=shortDetail||shortContext;detailEl.title=full;detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
  pool.append(box);
 }
 function selectionProgress(s){
