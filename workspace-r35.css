@@ -506,3 +506,24 @@ html body main>header #profileName>.r02-status[data-chain-visible=true][data-loc
   align-self:center!important;margin-block:0!important;
  }
 }
+
+/* R70: responsive team tabs wrap naturally from the left; never compress or redistribute. */
+@media(max-width:700px){
+ html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{
+  display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-content:flex-start!important;gap:0 6px!important;overflow:visible!important;
+ }
+ html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){
+  flex:0 0 auto!important;min-width:max-content!important;font-size:15px!important;padding-inline:8px!important;height:32px!important;min-height:32px!important;justify-items:start!important;text-align:left!important;
+ }
+}
+/* R70: apply the same R68 centre and diagonal lock geometry to the mobile popup. */
+@media(max-width:850px){
+ html body:is(.team-workspace,.admin-workspace) main>header .header-account{align-items:center!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .header-account > :is(#accountToggle,#tmtLang){align-self:center!important;margin-block:0!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName{display:inline-flex!important;align-items:center!important;line-height:1.2!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>:is(.r02-pseudo,.tmt-player-name){align-self:center!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status{align-self:center!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status .r02-glyph{inset:6px auto auto 6px!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock{inset:6px auto auto 6px!important;}
+ html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-cache-lock{inset:14px auto auto 14px!important;}
+}

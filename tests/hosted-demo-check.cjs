@@ -99,7 +99,9 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await page.setViewportSize({width:320,height:640});rt=await roundTarget();assert(rt.valid);assert.match(rt.key,/compact/);
   await page.setViewportSize({width:1440,height:900});rt=await roundTarget();assert(rt.valid);assert.match(rt.key,/wide/);
   await next();await step(4);
-  await cell(ours[0],theirs[0]).click();await page.locator('#estimateDialog[open]').waitFor();await next();await step(5);
+  await page.setViewportSize({width:390,height:844});await cell(ours[0],theirs[0]).click();await page.locator('#estimateDialog[open]').waitFor();
+  await page.waitForFunction(()=>{const a=$('army'),l=document.querySelector('.a28-layer'),svg=l.querySelector(':scope>svg');if(!a||getComputedStyle(l).visibility!=='visible')return false;const b=a.getBoundingClientRect(),v=svg.getBoundingClientRect();return [...svg.querySelectorAll('mask g rect')].some(r=>{const y=+r.getAttribute('y')+v.top,h=+r.getAttribute('height');return y<=b.top+8&&y+h>=Math.min(b.bottom,v.bottom)-8&&h>=Math.min(80,b.height);});});
+  await next();await step(5);await page.setViewportSize({width:1440,height:900});
   offline=true;await ctx.setOffline(true);
   await score('14-16');await step(6);assert.equal(writes.length,0,'offline estimate reached backend');
   // The pending value must survive navigation/reconnect through the actual queue.
@@ -295,6 +297,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     else assert(!(await p.locator('#invites').isVisible()));
     const nav=await p.locator('#workspaceTabs').evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth}));
     assert(nav.scroll<=nav.client+2,'tabs overflow at '+viewport.width+': '+JSON.stringify(nav));
+    const rows=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),rs=[...n.querySelectorAll('.workspace-tab:not([hidden])')].map(e=>e.getBoundingClientRect());return {wrap:getComputedStyle(n).flexWrap,justify:getComputedStyle(n).justifyContent,lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),heights:rs.map(r=>r.height)};});assert.equal(rows.wrap,'wrap');assert.equal(rows.justify,'flex-start');assert(rows.lefts.every(x=>Math.abs(x)<=2),'tabs must wrap from left '+JSON.stringify(rows));assert(Math.max(...rows.heights)-Math.min(...rows.heights)<=1);
     console.log('PASS R35',role,viewport.width,'team roster, army lists, permissions, round, estimates, matrix, navigation');
    }finally{await normal.close();}
   }
@@ -336,6 +339,8 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    assert(near(headerGeometry.overlay,headerGeometry.solo.map(v=>v+7)),'45 degree overlay '+JSON.stringify(headerGeometry));
    assert(headerGeometry.pseudoAxis<=1,'nickname and glyph center '+JSON.stringify(headerGeometry));
    assert(Math.abs(headerGeometry.actionGap-headerGeometry.languageGap)<=2,'equal horizontal control gaps '+JSON.stringify(headerGeometry));
+   await adminPage.setViewportSize({width:390,height:844});await adminPage.locator('#accountToggle').click();
+   const mobileAxis=await adminPage.evaluate(()=>{const cy=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.top+r.height/2;};return {glyph:Math.abs(cy('#r02Status .r02-glyph')-cy('#profileName .r02-pseudo')),controls:Math.abs(cy('#accountToggle')-cy('#tmtLangToggle'))};});assert(mobileAxis.glyph<=1.5&&mobileAxis.controls<=2,'mobile header '+JSON.stringify(mobileAxis));await adminPage.locator('#accountToggle').click();await adminPage.setViewportSize({width:1440,height:900});
    // Clicking the connection status exposes the five existing symbols without changing state.
    // Seed only synthetic Cache Storage entries. No network or real user data.
    const expectedCache=await adminPage.evaluate(async()=>{

@@ -195,7 +195,7 @@ function pvStrategy(){
  shell.append(fallback,frame);
  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='TMT_STRATEGY_PREVIEW_READY')return;shell.dataset.ready='true';window.removeEventListener('message',ready);};
  window.addEventListener('message',ready);setTimeout(()=>window.removeEventListener('message',ready),30000);
- stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261215-r69&lang='+encodeURIComponent(TMTI18n.lang));
+ stagePreviewFrame(frame,'./strategy-preview.html?v=0.18.1-prod-20261216-r70&lang='+encodeURIComponent(TMTI18n.lang));
  return shell;
 }
 function pvPairing(){
@@ -203,7 +203,7 @@ function pvPairing(){
  const frame=pv('iframe','a35-real-pairing');
  frame.title=ht('pairing')+' · '+ht('htmlPreview');
  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.setAttribute('tabindex','-1');frame.setAttribute('aria-hidden','true');
- stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261215-r69&lang='+encodeURIComponent(TMTI18n.lang),true);
+ stagePreviewFrame(frame,'./pairing-preview.html?v=0.18.1-prod-20261216-r70&lang='+encodeURIComponent(TMTI18n.lang),true);
  return frame;
 }
 let previewDialog=null,previewZoomStage=null,previewHeading=null,previewFocus=null;
@@ -326,7 +326,7 @@ async function offlineShellReady(){
  return new Promise(resolve=>{
   const c=new MessageChannel(),finish=state=>{clearTimeout(timer);c.port1.close();resolve(state);};
   const timer=setTimeout(()=>finish('unavailable'),2500);
-  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261215-r69'?'ready':'unavailable');
+  c.port1.onmessage=e=>finish(e.data?.ready===true&&e.data.release==='0.18.1-prod-20261216-r70'?'ready':'unavailable');
   try{sw.postMessage({type:'TMT_OFFLINE_READY'},[c.port2]);}catch{finish('unavailable');}
  });
 }
@@ -463,7 +463,7 @@ function getTarget(i){switch(i){
  case 0:return group('tournament',grid,[launch],[grid.querySelector('.a27-card')]);
  case 1:return group('launch',launch);
  case 2:return roundTargets();
- case 3:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('army',$('estimateDialog').querySelector('.estimate-away'),[],[$('army')?.querySelector(':first-child'),$('estimateDialog').querySelector('.list-title')]):group('wrong-estimate',$('estimateBack'))):group('missing-army',missing());
+ case 3:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?group('army',$('army'),[...[$('estimateDialog').querySelector('.detailhead > .list-title'),$('estimateAwayName')].filter(visible)]):group('wrong-estimate',$('estimateBack'))):group('missing-army',missing());
  case 4:return $('estimateDialog')?.open?(sameCell(dialogCell(),getExamples()?.personal)?{key:'score',primary:$('scores'),els:[region($('a14Risk')?.closest('label'),$('scores'))],fallback:[$('scores')?.querySelector('button')]}:group('wrong-estimate',$('estimateBack'))):group('missing-score',missing());
  case 5:return supplementTarget('delegated');
  case 6:return supplementTarget('risk');
@@ -537,9 +537,10 @@ function draw(){frame=0;if(!targetFn)return;if(idx===9&&!focusWasActive&&focused
  if(!place){tip.classList.add('a28-compact');place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  // On a small viewport, focus the actual next actionable control instead of
  // cutting an unrelated slice from the highlighted rectangle to fit the tip.
- if(!place&&![7,10,19,11,12,15].includes(idx)&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
+ if(!place&&![7,10,19,11,12,15].includes(idx)&&!(idx===3&&v.key==='army')&&!(phonePortrait()&&boardGuideStep(idx))){for(const e of [v.primary,...v.fallback]){const one=rects([e]);if(!one.length)continue;const p=TMTSpotlight.place(one,W,H,tip.offsetWidth,tip.offsetHeight,preferred);if(p){rs=one;place=p;break;}}}
  if(!place&&rs.length&&performance.now()<scrollGraceUntil){layer.style.visibility='hidden';frame=requestAnimationFrame(draw);return;}
  if(!place&&rs.length&&!placementRetry&&!focused()){placementRetry=true;layer.style.visibility='hidden';scrollSpotlightTarget(v.primary,'start');frame=requestAnimationFrame(draw);return;}
+ if(!place&&idx===3&&v.key==='army'){tip.classList.add('a28-compact');preferred='bottom';place=TMTSpotlight.place(rs,W,H,tip.offsetWidth,tip.offsetHeight,preferred);}
  if(!place){place=TMTSpotlight.dock(rs,W,H,tip.offsetWidth,tip.offsetHeight);if(!place){layer.style.visibility='hidden';tip.hidden=true;frame=requestAnimationFrame(draw);return;} }
  if(place){tip.style.left=place.x+'px';tip.style.top=place.y+'px';tip.dataset.side=place.gap>28?'none':place.side;tip.style.setProperty('--arrow',(place.arrow||0)+'px');}
  }

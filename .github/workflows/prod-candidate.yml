@@ -1,7 +1,7 @@
-name: PROD R69 targeted visual regression
+name: PROD R70 targeted visual regression
 on:
   push:
-    branches: ['release/0.18.1-r69']
+    branches: ['release/0.18.1-r70']
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: r69-failures
+          name: r70-failures
           path: browser-failure-*.png
           if-no-files-found: ignore

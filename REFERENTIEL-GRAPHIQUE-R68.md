@@ -30,3 +30,7 @@ Limite : aucune nouvelle capture navigateur finale du candidat PROD ; la recette
 ## R69 — correction du plateau, règle graphique complémentaire
 
 Pas de scrollbar interne dans les conseils du plateau desktop. À viewport et mode constants, la taille des cartes et les commandes ne changent pas lors de la validation des défenseurs ou des attaquants. À viewport et mode constants, la taille et l'interligne du texte des conseils sont invariants eux aussi. Seule la longueur des formulations peut être adaptée au contenu, sans réduction dynamique de la police, avec le texte intégral disponible en infobulle et pour les technologies d'assistance. Toute exception doit être vérifiée visuellement avant sanctuarisation définitive. Les étapes 8 et 12 présentent la matrice entière ; le ±5 doit rester dans sa cellule ; les spotlights ne doivent pas montrer de bordures internes superposées.
+
+## R70 — règles complémentaires mobile (candidate)
+
+Étape 4 : le spotlight cible toute la liste d’armée adverse visible, jamais une seule ligne. Pastilles d'estimations explosives : score et ±5 centrés ensemble, marqueur rouge lisible, taille de pastille inchangée. Le centre du symbole de connexion coïncide avec celui du pseudo dans le menu mobile ; les géométries R68 et R57 demeurent inchangées. Onglets équipe : retour à la ligne naturel depuis la gauche, police et hauteurs constantes ; pas d’étirement ni de centrage de la dernière ligne. Contrôle avant sanctuarisation.

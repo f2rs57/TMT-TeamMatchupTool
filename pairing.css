@@ -3520,3 +3520,11 @@ html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .a14-ris
   font-size:clamp(11px,1.2dvh,16px)!important;line-height:1.15!important;
  }
 }
+
+/* R70: keep the complete estimate and explosive marker centred in the existing badge. */
+html body .mark.a14-risk-cell > .a14-risk-stack{
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;line-height:1;pointer-events:none;
+}
+html body .mark.a14-risk-cell .a14-risk-score{display:block;font-size:inherit;line-height:1;}
+html body .mark.a14-risk-cell .a14-risk-stack .a14-risk-label{position:static;inset:auto;display:block;font:700 11px/1 Arial,sans-serif;color:#982d21;}
+@media(max-width:700px){html body .mark.a14-risk-cell .a14-risk-stack .a14-risk-label{font-size:10px;}}
