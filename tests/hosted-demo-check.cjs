@@ -109,20 +109,22 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await page.locator('#demoUnavailable').waitFor({state:'hidden',timeout:20000});
   if(process.env.TMT_LOT2_TRANSITION_ONLY==='1'){
    // An existing authorised demo must keep its exact data identity on resumption.
+   await page.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
    const before=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.includes(':demo:')&&(k.endsWith('demo-authorized')||k.includes(':cache:')||k.includes(':queue:')||k.includes(':pairing09:'))).map(k=>[k,localStorage.getItem(k)])));
    assert(Object.keys(before).some(k=>k.endsWith('demo-authorized')),'missing saved authorization');assert(Object.keys(before).some(k=>k.includes(':cache:')),'missing saved cache');
    await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});assert.equal(await page.locator('#teamRoster .r35-roster-row').count(),6);
    // A retired model responds PT409 to a session that was not previously opened.
-   const deniedCtx=await browser.newContext({locale:'en-GB',serviceWorkers:'block'});try{
+   const deniedCtx=await browser.newContext({locale:'en-GB',serviceWorkers:'allow'});try{
+    await deniedCtx.addInitScript(()=>{if(window===window.top){const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'serviceWorker');if(d?.configurable)delete Navigator.prototype.serviceWorker;}});
     await deniedCtx.route('**/*',routeHandler);
     const denied=await deniedCtx.newPage();denied.on('pageerror',e=>errors.push(String(e)));
     await denied.goto(HOME+'#sandbox='+token,{waitUntil:'domcontentloaded'});await denied.locator('#demoUnavailable').waitFor({state:'visible'});
     await denied.evaluate(({token,jwt,account,expires})=>{const p='tmt-prod:yvgkebxvexsudifoaeqq:v1:';sessionStorage.setItem(p+'demo:'+token+':'+p+'session',JSON.stringify({access_token:jwt,refresh_token:'synthetic-refresh',expires_at:expires,user:{id:account,is_anonymous:true}}));},{token,jwt,account,expires});
-    transition='retired';await denied.reload({waitUntil:'domcontentloaded'});await denied.locator('#demoUnavailable').waitFor({state:'visible',timeout:20000});assert(!(await denied.locator('#app').isVisible()));assert.match(await denied.locator('#demoUnavailableText').textContent(),/New sessions are no longer available/);
+    transition='retired';await denied.reload({waitUntil:'domcontentloaded'});await denied.locator('#demoUnavailable').waitFor({state:'visible',timeout:20000});assert(!(await denied.locator('#app').isVisible()));await denied.locator('#demoUnavailableText').filter({hasText:'This older demo no longer accepts new sessions.'}).waitFor({timeout:20000});
     assert.equal(await denied.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('demo-authorized')).length),0);
    }finally{transition='normal';await deniedCtx.close();}
    // Expiration/recreation must never bind old work to a different tournament.
-   transition='expired';await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#demoUnavailable').waitFor({state:'visible',timeout:20000});assert(!(await page.locator('#app').isVisible()));
+   transition='expired';await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#demoUnavailableText').filter({hasText:'Access denied.'}).waitFor({timeout:20000});assert(!(await page.locator('#app').isVisible()));
    const after=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(before));
    assert.deepEqual(after,before,'existing authorization/cache/queue changed after different identity');
    assert.equal(signups,0);assert.equal(writes.length,0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
