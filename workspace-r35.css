@@ -404,7 +404,7 @@ html body.team-workspace #teamRoster .r35-roster-row>.r48-roster-access{grid-row
  }
 }
 
-/* One fixed hit area. Centre solo icons at (14,14), overlay at (18,18). */
+/* One fixed hit area. Centre solo icons at (14,14), overlay at (16,16). */
 html body main>header #profileName{display:flex!important;align-items:center!important;gap:4px!important;font-size:13px!important;line-height:1.2!important;}
 html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName :is(.r02-pseudo,.tmt-player-name){align-self:center!important;font-size:inherit!important;line-height:inherit!important;}
 html body main>header #profileName>#r02Status{
@@ -418,7 +418,7 @@ html body main>header #profileName>#r02Status .r02-glyph,html body main>header #
 html body main>header #profileName>#r02Status .r02-cache-lock{z-index:2;}
 html body main>header #profileName>#r02Status .r02-cache-lock svg{width:100%;height:100%;}
 html body main>header #profileName>#r02Status[data-chain-visible=true] .r02-cache-lock{
- inset:11.5px auto auto 11.5px!important;width:13px!important;height:13px!important;
+ inset:9.5px auto auto 9.5px!important;width:13px!important;height:13px!important;
 }
 @media(min-width:851px){
  html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account,html body:not(.invite-mode) main>header:not([data-lang-compact]) #accountActions{gap:8px!important;align-items:center!important;}
@@ -427,18 +427,18 @@ html body main>header #profileName>#r02Status[data-chain-visible=true] .r02-cach
   align-self:center!important;margin-block:0!important;
  }
  html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity .profile-text{
-  display:grid!important;grid-template:20px 20px / minmax(0,1fr)!important;
+  display:grid!important;grid-template:16px 16px / minmax(0,1fr)!important;
   align-content:center!important;place-items:center end!important;align-self:center!important;
   height:auto!important;min-height:var(--header-axis-height,56px)!important;
   gap:0!important;padding:0!important;box-sizing:border-box;
  }
  html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity :is(#profileName,#profileRole){
-  place-self:center end!important;height:var(--identity-line,20px)!important;min-height:0!important;
-  margin:0 var(--identity-inset,0) 0 0!important;line-height:var(--identity-line,20px)!important;grid-column:1!important;
+  place-self:center end!important;height:var(--identity-line,14px)!important;min-height:0!important;
+  margin:0 var(--identity-inset,0) 0 0!important;line-height:var(--identity-line,14px)!important;grid-column:1!important;
  }
  html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName{grid-row:1!important;}
- html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{grid-row:2!important;--identity-line:16px;--identity-inset:6px;box-sizing:border-box;}
- html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileIdentity:has(#r02Status[data-chain-visible=true][data-local-cache=true]) #profileRole{--identity-inset:3.5px;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{grid-row:2!important;--identity-line:14px;--identity-inset:6px;box-sizing:border-box;}
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileIdentity:has(#r02Status[data-chain-visible=true][data-local-cache=true]) #profileRole{--identity-inset:7.5px;}
 }
 @media(max-width:850px){
  html body:is(.team-workspace,.admin-workspace) main>header .header-account{align-items:center!important;}

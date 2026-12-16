@@ -318,6 +318,36 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    await adminPage.locator('#adminTabDemos').waitFor({state:'visible',timeout:20000});
    // Header geometry: all desktop controls share one axis; the lock never displaces the chain.
    await adminPage.waitForFunction(()=>document.querySelector('#r02Status .r02-glyph svg')&&document.querySelector('#tmtLangToggle')?.getClientRects().length);
+   // Measure rendered ink, including the transparent margins inside the lock SVG.
+   const roleNode=adminPage.locator('#profileRole');
+   const originalRole=await roleNode.innerText();
+   try{
+    await roleNode.evaluate(el=>{el.textContent='Administrateur · Gestion du tournoi';});
+    const clip=await adminPage.evaluate(()=>{
+     const b=document.querySelector('#refresh').getBoundingClientRect();
+     return {x:b.left-210,y:b.top-12,width:210,height:b.height+24};
+    });
+    const data=await adminPage.screenshot({clip,animations:'disabled'});
+    const ink=await adminPage.evaluate(async png=>{
+     const img=new Image();img.src='data:image/png;base64,'+png;await img.decode();
+     const canvas=document.createElement('canvas'),w=canvas.width=img.width,h=canvas.height=img.height;
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+     const pixels=ctx.getImageData(0,0,w,h).data;
+     function bounds(x0,x1,y0,y1){
+      let right=-1,top=h,bottom=-1;
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(pixels[(y*w+x)*4]<205){
+       right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom);
+      }
+      return {right,top,bottom};
+     }
+     const mid=Math.floor(h/2);
+     return {lock:bounds(w-30,w-5,mid-6,mid),role:bounds(0,w-5,mid+1,h),name:bounds(0,w-34,0,mid)};
+    },data.toString('base64'));
+    console.log('Header ink',ink);
+    assert(ink.lock.right>0&&ink.role.right>0&&ink.name.right>0);
+    assert(Math.abs(ink.lock.right-ink.role.right)<=1,'visible lock and role edges');
+    assert(ink.role.top>ink.lock.bottom&&ink.role.top-ink.name.bottom<=12,'visible text spacing');
+   }finally{await roleNode.evaluate((el,text)=>{el.textContent=text;},originalRole);}
    const headerGeometry=await adminPage.evaluate(()=>{
     const rect=s=>document.querySelector(s).getBoundingClientRect(),center=r=>r.y+r.height/2;
     const icon=document.querySelector('#r02Status'),old=icon.dataset.localCache,oldChain=icon.dataset.chainVisible;
@@ -331,15 +361,15 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     icon.dataset.localCache=old;icon.dataset.chainVisible=oldChain;
     const glyph=rect('#r02Status .r02-glyph'),pseudo=rect('#profileName .r02-pseudo'),refresh=rect('#refresh'),logout=rect('#logout'),lang=rect('#tmtLangToggle');
     const role=rect('#profileRole');
-    return {upperDistance:center(refresh)-center(pseudo),lowerDistance:center(role)-center(refresh),rightDelta:role.right-lockRight,roleGap:role.top-pseudo.bottom,centers:['#profileIdentity .profile-text','#refresh','#logout','#tmtLangToggle'].map(s=>center(rect(s))),y0,y1,solo,combined,overlay,lock,pseudo0,pseudo1,pseudo2,pseudoAxis:Math.abs(center(glyph)-center(pseudo)),actionGap:logout.left-refresh.right,languageGap:lang.left-logout.right};
+    return {upperDistance:center(refresh)-center(pseudo),lowerDistance:center(role)-center(refresh),rightDelta:role.right-(lockRight-2),roleGap:role.top-pseudo.bottom,centers:['#profileIdentity .profile-text','#refresh','#logout','#tmtLangToggle'].map(s=>center(rect(s))),y0,y1,solo,combined,overlay,lock,pseudo0,pseudo1,pseudo2,pseudoAxis:Math.abs(center(glyph)-center(pseudo)),actionGap:logout.left-refresh.right,languageGap:lang.left-logout.right};
    });
-   assert(Math.abs(headerGeometry.upperDistance-10)<=1&&Math.abs(headerGeometry.lowerDistance-10)<=1&&Math.abs(headerGeometry.rightDelta)<=1&&headerGeometry.roleGap>=1,'Header identity geometry '+JSON.stringify(headerGeometry));
+   assert(Math.abs(headerGeometry.upperDistance-8)<=1&&Math.abs(headerGeometry.lowerDistance-8)<=1&&Math.abs(headerGeometry.rightDelta)<=1&&headerGeometry.roleGap>=1,'Header identity geometry '+JSON.stringify(headerGeometry));
    assert(Math.max(...headerGeometry.centers)-Math.min(...headerGeometry.centers)<=2,'header axis '+JSON.stringify(headerGeometry));
    assert(Math.abs(headerGeometry.y0-headerGeometry.y1)<=.1,'status glyph moved '+JSON.stringify(headerGeometry));
    const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=.1);
    assert(near(headerGeometry.solo,headerGeometry.combined)&&near(headerGeometry.solo,headerGeometry.lock),'status centres '+JSON.stringify(headerGeometry));
    assert(near(headerGeometry.pseudo0,headerGeometry.pseudo1)&&near(headerGeometry.pseudo0,headerGeometry.pseudo2),'nickname moved '+JSON.stringify(headerGeometry));
-   assert(near(headerGeometry.overlay,headerGeometry.solo.map(v=>v+4)),'45 degree overlay '+JSON.stringify(headerGeometry));
+   assert(near(headerGeometry.overlay,headerGeometry.solo.map(v=>v+2)),'45 degree overlay '+JSON.stringify(headerGeometry));
    assert(headerGeometry.pseudoAxis<=1,'nickname and glyph center '+JSON.stringify(headerGeometry));
    assert(Math.abs(headerGeometry.actionGap-headerGeometry.languageGap)<=2,'equal horizontal control gaps '+JSON.stringify(headerGeometry));
    await adminPage.setViewportSize({width:390,height:844});await adminPage.locator('#accountToggle').click();
