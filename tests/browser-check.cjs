@@ -6,6 +6,13 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+async function auditAccessibility(page,label){
+ await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ const result=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length};});
+ fs.writeFileSync('accessibility-'+uiEngine+'-'+label+'.json',JSON.stringify(result,null,2));
+ console.log('ACCESSIBILITY',uiEngine,label,JSON.stringify({violations:result.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})),incomplete:result.incomplete.length,passes:result.passes}));
+ return result;
+}
 const near=(a,b,tol=1.5)=>assert(Math.abs(a-b)<=tol,JSON.stringify({a,b,tol}));
 async function check(browser,width,height){
  const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'allow',locale:'en-GB',reducedMotion:'reduce'});
@@ -57,6 +64,7 @@ async function check(browser,width,height){
   await page.waitForFunction(()=>{const e=document.getElementById('publicDemoLaunch'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top<innerHeight&&r.bottom>0;});
   assert.equal(await page.locator('#publicDemo .a27-card input:checked').count(),0,'shortcut must not select or launch a demo');
   assert.equal(await page.locator('#publicDemo .a30-preview').count(),5);
+  await auditAccessibility(page,'home-'+width);
   assert(await page.locator('#tmtPublicAdminAccess').isVisible());
   const layout=await page.locator('#publicDemo .a30-preview').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
   const columns=width>850?4:2;

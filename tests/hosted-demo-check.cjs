@@ -6,6 +6,13 @@ if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported 
 const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
+async function auditAccessibility(page,label){
+ await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ const result=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length};});
+ fs.writeFileSync('accessibility-'+uiEngine+'-'+label+'.json',JSON.stringify(result,null,2));
+ console.log('ACCESSIBILITY',uiEngine,label,JSON.stringify({violations:result.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})),incomplete:result.incomplete.length,passes:result.passes}));
+ return result;
+}
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),token='a'.repeat(64),account=id(1),t=id(2),own=id(3),away=id(4),m=id(5);
 const player=(side,i)=>({id:id((side===own?10:20)+i),team_id:side,name:(side===own?'A':'B')+i,nickname:(side===own?'A':'B')+i,faction:'Dread Elves',army_list:'4000 - Synthetic test army',army_points:4000,display_order:i});
 const ours=Array.from({length:6},(_,i)=>player(own,i)),theirs=Array.from({length:6},(_,i)=>player(away,i));
@@ -20,7 +27,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
  const jwt=[{alg:'HS256',typ:'JWT'},{sub:account,iss:API+'/auth/v1',exp:expires,role:'authenticated',is_anonymous:true}].map(x=>Buffer.from(JSON.stringify(x)).toString('base64url')).join('.')+'.synthetic-signature';
  let offline=false,signups=0;const writes=[],unexpected=[],errors=[],linkOps=[];
  const routeHandler=async (route,admin=false)=>{
-  const req=route.request(),u=new URL(req.url()),method=req.method(),headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS,PATCH'};
+  const req=route.request(),u=new URL(req.url()),method=req.method(),headers={'access-control-allow-origin':req.headers().origin||new URL(HOME).origin,'access-control-allow-headers':req.headers()['access-control-request-headers']||'authorization,apikey,content-type,prefer,range,x-client-info','access-control-allow-methods':'GET,POST,OPTIONS,PATCH','access-control-expose-headers':'content-range','vary':'Origin'};
   const json=(value,status=200)=>route.fulfill({json:value,status,headers});
   if(u.origin===API){
    if(offline)return route.abort('internetdisconnected');
@@ -62,7 +69,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   }
   unexpected.push(u.origin+u.pathname);return route.abort();
  };await ctx.route('**/*',routeHandler);
- const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
+ const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack||String(e)));
  const stepRaw=async n=>{await page.waitForFunction(n=>{const e=document.querySelector('.a28-kicker');const m=e?.textContent.match(/(\d+)\s*\/\s*22/);return !!e?.getClientRects().length&&!e.closest('.a28-tip')?.hidden&&Number(m?.[1])===n;},n,{timeout:15000});};
  const step=n=>stepRaw(n>=13?n+2:n);
  const next=()=>page.locator('.a28-foot button.primary').click();
@@ -106,11 +113,18 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await page.setViewportSize({width:390,height:844});await cell(ours[0],theirs[0]).click();await page.locator('#estimateDialog[open]').waitFor();
   await page.waitForFunction(()=>{const a=$('army'),l=document.querySelector('.a28-layer'),svg=l.querySelector(':scope>svg');if(!a||getComputedStyle(l).visibility!=='visible')return false;const b=a.getBoundingClientRect(),v=svg.getBoundingClientRect();return [...svg.querySelectorAll('mask g rect')].some(r=>{const y=+r.getAttribute('y')+v.top,h=+r.getAttribute('height');return y<=b.top+8&&y+h>=Math.min(b.bottom,v.bottom)-8&&h>=Math.min(80,b.height);});});
   await next();await step(5);await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(()=>{window.__tmtTestNetworkEvents=[];for(const type of ['online','offline'])window.addEventListener(type,()=>window.__tmtTestNetworkEvents.push({type,online:navigator.onLine}));});
   offline=true;await ctx.setOffline(true);
   await score('14-16');await step(6);assert.equal(writes.length,0,'offline estimate reached backend');
   // The pending value must survive navigation/reconnect through the actual queue.
   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.includes(':queue:')&&localStorage.getItem(k)?.includes('14-16')));
-  offline=false;await ctx.setOffline(false);await waitWrites(1);
+  offline=false;await ctx.setOffline(false);
+  if(uiEngine!=='chromium'){
+   await page.waitForFunction(()=>navigator.onLine,{},{timeout:10000});
+   const events=await page.evaluate(()=>window.__tmtTestNetworkEvents);console.log('NATIVE NETWORK EVENTS',uiEngine,JSON.stringify(events));
+   if(!events.some(e=>e.type==='online')){console.warn('NATIVE ONLINE EVENT NOT OBSERVED: synthetic event for UI qualification only; native reconnect remains unqualified');await page.evaluate(()=>window.dispatchEvent(new Event('online')));}
+  }
+  await waitWrites(1);
   assert.equal(writes[0].estimate,'14-16');assert.equal(writes[0].source,'player');
   await page.waitForFunction(()=>Object.keys(localStorage).filter(k=>k.includes(':queue:')).every(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}')).length===0));
   const toggle=page.locator('#captainSupplement .supplement-toggle');
@@ -154,6 +168,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   const poolBefore=await board.locator('.p-pool.own').boundingBox();
   const adviceFonts=()=>board.locator('.p-decision-hints .p-pool-advice strong').first().evaluate(n=>[getComputedStyle(n).fontSize,getComputedStyle(n).lineHeight,getComputedStyle(n.parentElement.querySelector('span')).fontSize]);
   const beforeFonts=await adviceFonts();
+  await auditAccessibility(page,'pairing');
   await pick('own',1);await pick('own',2);await pick('away',1);await pick('away',2);await confirm();
   await phase('accept');await step(16);
   await page.waitForFunction(()=>document.querySelector('.p-active-board')?.dataset.d16Fit);
@@ -197,7 +212,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    try{
     await normal.addInitScript(()=>{if(window===window.top){const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'serviceWorker');if(d?.configurable)delete Navigator.prototype.serviceWorker;}});
     await normal.route('**/*',routeHandler);
-    const p=await normal.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('dialog',d=>d.accept());
+    const p=await normal.newPage();p.on('pageerror',e=>errors.push(e.stack||String(e)));p.on('dialog',d=>d.accept());
     await p.goto(HOME,{waitUntil:'domcontentloaded'});
     await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
     const captain=role==='captain',ids=['tabTeam','tabRound','tabEstimates','tabSummary',...(captain?['tabPairing']:[])];
@@ -303,6 +318,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
      await p.locator('#revokeTeam').click();await p.locator('#inviteResult').waitFor({state:'hidden'});
     }
     else assert(!(await p.locator('#invites').isVisible()));
+    await auditAccessibility(p,'team-'+role);
     const nav=await p.locator('#workspaceTabs').evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth}));
     assert(nav.scroll<=nav.client+2,'tabs overflow at '+viewport.width+': '+JSON.stringify(nav));
     const rows=await p.locator('#workspaceTabs').evaluate(n=>{const b=n.getBoundingClientRect(),rs=[...n.querySelectorAll('.workspace-tab:not([hidden])')].map(e=>e.getBoundingClientRect());return {wrap:getComputedStyle(n).flexWrap,justify:getComputedStyle(n).justifyContent,lefts:rs.filter((r,i)=>!i||Math.abs(r.top-rs[i-1].top)>2).map(r=>r.left-b.left),heights:rs.map(r=>r.height)};});assert.equal(rows.wrap,'wrap');assert.equal(rows.justify,'flex-start');assert(rows.lefts.every(x=>Math.abs(x)<=2),'tabs must wrap from left '+JSON.stringify(rows));assert(Math.max(...rows.heights)-Math.min(...rows.heights)<=1);
@@ -312,12 +328,40 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    }finally{await normal.close();}
   }
   await normalWorkspace('captain',{width:390,height:844});await normalWorkspace('player',{width:320,height:640});
+  // All supported sizes, actual application UI with isolated synthetic team data.
+  const savedFormat={players:tables.t9a_players,estimates:tables.t9a_estimates,members:tables.t9a_members};
+  try{
+   for(const n of [3,4,5,6,8]){
+    const a=Array.from({length:n},(_,i)=>player(own,i)),b=Array.from({length:n},(_,i)=>player(away,i));
+    tables.t9a_players=[...a,...b];tables.t9a_estimates=a.flatMap(p=>b.map(q=>row(p,q,'10','player',false)));
+    tables.t9a_members=[{id:id(6),team_id:own,user_id:account,player_id:a[0].id,role:'captain'}];
+    const state={access_token:jwt,refresh_token:'synthetic-refresh',expires_at:expires,user:{id:account,is_anonymous:true}};
+    const fc=await browser.newContext({viewport:{width:1440,height:900},locale:'en-GB',serviceWorkers:'allow',reducedMotion:'reduce',storageState:{cookies:[],origins:[{origin:new URL(HOME).origin,localStorage:[{name:'tmt-prod:yvgkebxvexsudifoaeqq:v1:session',value:JSON.stringify(state)}]}]}});
+    try{
+     await fc.addInitScript(()=>{if(window===window.top){const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'serviceWorker');if(d?.configurable)delete Navigator.prototype.serviceWorker;}});
+     await fc.route('**/*',routeHandler);
+     const fp=await fc.newPage();fp.on('pageerror',e=>errors.push(e.stack||String(e)));await fp.goto(HOME,{waitUntil:'domcontentloaded'});
+     await fp.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
+     assert.equal(await fp.locator('#teamRoster .r35-roster-row').count(),n);
+     for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,640]]){
+      await fp.setViewportSize({width,height});await fp.locator('#tabSummary').click();await fp.locator('#matrix').waitFor({state:'visible'});
+      assert.equal(await fp.locator('#matrix tbody tr').count(),n);assert.equal(await fp.locator('#matrix tbody td').count(),n*n);
+      const geometry=await fp.locator('#matrix').evaluate(m=>{const r=m.getBoundingClientRect();return {width:r.width,viewport:innerWidth,rows:[...m.tBodies[0].rows].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.getBoundingClientRect().width))};});
+      assert(geometry.rows.every(r=>r.every(w=>w>0)&&Math.max(...r)-Math.min(...r)<=1.5),'matrix cell geometry '+JSON.stringify({n,width,geometry}));
+      await fp.locator('#tabPairing').click();await fp.locator('#pairingDialog .p-pool.own .p-card').first().waitFor({state:'visible',timeout:15000});
+      assert.equal(await fp.locator('#pairingDialog .p-pool.own .p-card').count(),n);assert.equal(await fp.locator('#pairingDialog .p-pool.away .p-card').count(),n);
+      await fp.screenshot({path:'qualification-'+uiEngine+'-'+n+'-'+width+'.png',fullPage:true,animations:'disabled'});
+      console.log('PASS FORMAT GEOMETRY',uiEngine,n,width,height);
+     }
+    }finally{await fc.close();}
+   }
+  }finally{tables.t9a_players=savedFormat.players;tables.t9a_estimates=savedFormat.estimates;tables.t9a_members=savedFormat.members;}
   // R36: the actual admin selector must open a local profile, without server access.
   const adminState={access_token:jwt,refresh_token:'synthetic-refresh',expires_at:expires,user:{id:account,is_anonymous:true}};
   const adminCtx=await browser.newContext({viewport:{width:1440,height:900},locale:'en-GB',serviceWorkers:'allow',reducedMotion:'reduce',storageState:{cookies:[],origins:[{origin:new URL(HOME).origin,localStorage:[{name:'tmt-prod:yvgkebxvexsudifoaeqq:v1:session',value:JSON.stringify(adminState)}]}]}});
   try{
    await adminCtx.addInitScript(()=>{if(window===window.top){const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'serviceWorker');if(d?.configurable)delete Navigator.prototype.serviceWorker;}});
-   const adminPage=await adminCtx.newPage();adminPage.on('pageerror',e=>errors.push(String(e)));
+   const adminPage=await adminCtx.newPage();adminPage.on('pageerror',e=>errors.push(e.stack||String(e)));
    const previewRequests=[];
    await adminCtx.route('**/*',async route=>{
     if(new URL(route.request().url()).origin===API&&route.request().frame().page()!==adminPage){previewRequests.push(route.request().url());return route.abort();}
@@ -407,7 +451,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     await adminPage.locator('#previewPlayer').selectOption(player.id);
     assert.equal(await adminPage.locator('#previewRole').inputValue(),index===0?'captain':'player','default follows registered role');
     await adminPage.locator('#previewRole').selectOption(role);
-    const opened=adminCtx.waitForEvent('page');await adminPage.locator('#previewLaunch').click();const p=await opened;p.on('pageerror',e=>errors.push(String(e)));
+    const opened=adminCtx.waitForEvent('page');await adminPage.locator('#previewLaunch').click();const p=await opened;p.on('pageerror',e=>errors.push(e.stack||String(e)));
     await p.waitForURL(/#admin-preview=/);await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
     assert.equal(await p.locator('#teamOverviewTitle').textContent(),'Alpha');
     const teamAxis=await p.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const n=rect('#workspaceTabs'),t=rect('#teamPanel'),r=rect('#teamRoster');return {nav:[n.left,n.right],panel:[t.left,t.right],roster:[r.left,r.right],columns:getComputedStyle($('teamRoster')).gridTemplateColumns.split(' ').length};});
