@@ -5,7 +5,7 @@ assert.equal(read('app.js'),app,'unexpected app change');
 assert.equal(cp.execFileSync('git',['hash-object','secours.js'],{encoding:'utf8'}).trim(),'73e940e1a71995652cf7451f43e2a2f8a50d8dca');
 assert.equal(cp.execFileSync('git',['hash-object','secours.html'],{encoding:'utf8'}).trim(),'5a46fa283013ec47055fed9b12880919de869615');
 const changed=cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
-assert(changed.every(p=>['app.js','secours.js','secours.html','privacy.html','tests/prod-isolation-check.cjs','tests/lot2-local-privacy-check.cjs','tests/lot2-local-privacy-browser.cjs','.github/workflows/prod-candidate.yml'].includes(p)),'unexpected privacy delta');
+assert(changed.every(p=>['app.js','secours.js','secours.html','privacy.html','tests/prod-isolation-check.cjs','tests/lot2-local-privacy-check.cjs','tests/lot2-local-privacy-browser.cjs','tests/lot4-style-equivalence.cjs','.github/workflows/prod-candidate.yml'].includes(p)),'unexpected privacy delta');
 const ctx={window:{}};vm.runInNewContext(read('secours.js'),ctx);
 const p='tmt-prod:yvgkebxvexsudifoaeqq:v1:',id='12345678-1234-1234-1234-123456789abc',ns=p+'demo:'+'a'.repeat(64)+':';
 const keys=[p+'session',p+'cache:'+id,ns+p+'session',ns+p+'cache:'+id,ns+'demo-authorized',ns+'recovery-document',p+'admin-preview:'+id+':seed',p+'offline-demo:v1:6:sample','t9a-cloud-04:session','tmt-demo:'+'b'.repeat(64)+':t9a-cloud-04:queue:'+id,p+'queue:'+id,p+'language','other-app:session'];

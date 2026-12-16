@@ -7,25 +7,26 @@ let original;
 async function snapshot(page,selectors){
  return page.evaluate(({selectors,props})=>selectors.map(s=>({selector:s,items:[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e);return Object.fromEntries(props.map(p=>[p,c.getPropertyValue(p)]));})})),{selectors,props});
 }
+// Suppress the loaded link via media rather than disabled: toggling disabled can trigger asynchronous stylesheet loading on restore.
 async function compareInline(page,label,selectors){
  if(process.env.TMT_LOT4_COMPARE!=='1')return;
  original ||= Object.fromEntries(paths.map(p=>[p,cp.execFileSync('git',['show',baseline+':'+p],{encoding:'utf8',maxBuffer:10*1024*1024})]));
  const engine=process.env.TMT_UI_BROWSER||'chromium';
  console.log('START LOT4 STYLE EQUIVALENCE',engine,label);
  const bounded=async (promise,phase)=>{let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Lot4 style comparison timeout '+label+' '+phase)),20000);})]);}finally{clearTimeout(timer);}};
- const links=await bounded(page.evaluate(paths=>[...document.querySelectorAll('link[rel=stylesheet]')].filter(e=>paths.includes(new URL(e.href).pathname.split('/').pop())).map(e=>({path:new URL(e.href).pathname.split('/').pop(),href:e.href,media:e.media,disabled:e.disabled})),paths),'links');
+ const links=await bounded(page.evaluate(paths=>[...document.querySelectorAll('link[rel=stylesheet]')].filter(e=>paths.includes(new URL(e.href).pathname.split('/').pop())).map(e=>({path:new URL(e.href).pathname.split('/').pop(),href:e.href,media:e.media,mediaAttribute:e.getAttribute('media'),disabled:e.disabled})),paths),'links');
  assert(links.length>0&&links.every(e=>!e.disabled),'missing or disabled stylesheet '+label);
  assert.equal(new Set(links.map(e=>e.path)).size,links.length,'duplicate stylesheet '+label);
  for(const {path} of links)assert(!/@import\b/i.test(original[path]),'inline baseline cannot preserve @import '+path);
  const freeze=await bounded(page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'}),'freeze');
- const settle=()=>page.evaluate(async()=>{document.documentElement.getBoundingClientRect();await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]);document.documentElement.getBoundingClientRect();});
+ const settle=()=>page.evaluate(async()=>{document.documentElement.getBoundingClientRect();await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.documentElement.getBoundingClientRect();});
  let a,b,c;
  try{
   await bounded(settle(),'candidate settle');a=await bounded(snapshot(page,selectors),'candidate snapshot');
-  await bounded(page.evaluate(({links,original})=>{for(const {path,href,media} of links){const link=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>e.href===href);if(!link||!link.sheet)throw Error('Missing loaded link '+href);const style=document.createElement('style');style.dataset.lot4Baseline=path;style.media=media;style.textContent=original[path];link.after(style);if(!style.sheet)throw Error('Baseline inline stylesheet blocked '+path);link.disabled=true;}},{links,original}),'baseline swap');
+  await bounded(page.evaluate(({links,original})=>{for(const {path,href,media} of links){const link=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>e.href===href);if(!link||!link.sheet)throw Error('Missing loaded link '+href);const style=document.createElement('style');style.dataset.lot4Baseline=path;style.media=media;style.textContent=original[path];link.after(style);if(!style.sheet)throw Error('Baseline inline stylesheet blocked '+path);link.media='not all';}},{links,original}),'baseline swap');
   await bounded(settle(),'baseline settle');b=await bounded(snapshot(page,selectors),'baseline snapshot');
  }finally{
-  try{await bounded(page.evaluate(links=>{for(const {href,disabled} of links){const link=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>e.href===href);if(link)link.disabled=disabled;}document.querySelectorAll('style[data-lot4-baseline]').forEach(e=>e.remove());},links),'restore');await bounded(settle(),'restore settle');c=await bounded(snapshot(page,selectors),'restored snapshot');}
+  try{await bounded(page.evaluate(links=>{for(const {href,mediaAttribute} of links){const link=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>e.href===href);if(!link||!link.sheet||link.disabled)throw Error('Candidate stylesheet not available '+href);if(mediaAttribute===null)link.removeAttribute('media');else link.setAttribute('media',mediaAttribute);}document.querySelectorAll('style[data-lot4-baseline]').forEach(e=>e.remove());},links),'restore');await bounded(settle(),'restore settle');c=await bounded(snapshot(page,selectors),'restored snapshot');}
   finally{await bounded(freeze.evaluate(e=>e.remove()),'unfreeze');}
  }
  const transparent=v=>/^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*0(?:\.0+)?\s*\)$/.test(v)||v==='transparent';
