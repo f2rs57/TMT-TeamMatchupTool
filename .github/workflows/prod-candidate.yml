@@ -25,6 +25,9 @@ jobs:
         if: github.ref == 'refs/heads/privacy/lot2-r71'
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
       - run: npx playwright install chromium
+      - run: node tests/lot2-local-privacy-browser.cjs
+        if: github.ref == 'refs/heads/privacy/lot2-r71'
+        timeout-minutes: 2
       - run: node tests/hosted-demo-check.cjs
         timeout-minutes: 8
       - run: node tests/browser-check.cjs --ui-only
@@ -57,6 +60,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/lot2-local-privacy-browser.cjs
+        if: github.ref == 'refs/heads/privacy/lot2-r71'
+        timeout-minutes: 2
       - run: node tests/hosted-demo-check.cjs
         timeout-minutes: 8
       - run: node tests/browser-check.cjs --ui-only
