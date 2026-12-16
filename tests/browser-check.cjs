@@ -79,7 +79,7 @@ async function check(browser,width,height){
   await page.waitForFunction(()=>{const e=document.getElementById('publicDemoLaunch'),r=e.getBoundingClientRect();return document.activeElement===e&&r.top<innerHeight&&r.bottom>0;});
   assert.equal(await page.locator('#publicDemo .a27-card input:checked').count(),0,'shortcut must not select or launch a demo');
   assert.equal(await page.locator('#publicDemo .a30-preview').count(),5);
-  await compareLot4Styles(page,'home-'+width,['#publicDemo .a30-number','#publicDemo .a30-flow-step','#tmtLangToggle','footer.site-brand']);
+  await compareLot4Styles(page,'home-'+width,['#publicDemo .a30-number','#publicDemo .a30-flow-step','#tmtLangToggle','footer.site-brand','#headerTitle .brand-copy','#headerTitle .tmt-brand-logo']);
   await auditAccessibility(page,'home-'+width);
   assert(await page.locator('#tmtPublicAdminAccess').isVisible());
   const layout=await page.locator('#publicDemo .a30-preview').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));

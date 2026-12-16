@@ -159,7 +159,7 @@ html body.team-workspace #r35TeamAccessHost #invites{
 html body.team-workspace #r35TeamAccessHost #invites>h2{margin:0 0 8px!important;}
 html body.team-workspace #r35TeamAccessHost #demoLinksNotice{margin:0 0 12px!important;}
 html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){
- display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:end!important;margin:0 0 12px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content;margin:0 0 12px!important;
 }
 html body.team-workspace #r35TeamAccessHost #teamInvite>label{
  display:flex!important;flex-direction:column;align-items:stretch;gap:5px;width:100%;min-width:0;margin:0!important;
@@ -224,7 +224,7 @@ html body.team-workspace #r35TeamAccessHost #inviteResult{order:2;}
 html body.team-workspace #r35TeamAccessHost #teamInvite{order:3;}
 html body.team-workspace #r35TeamAccessHost #teamAccessSummary{order:4;margin:0!important;}
 html body.team-workspace #r35TeamAccessHost #members{display:none!important;}
-html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));align-items:center!important;}
+html body.team-workspace #r35TeamAccessHost #teamInvite:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));}
 html body.team-workspace #r35TeamAccessHost #teamInvite>label[hidden]{display:none!important;}
 html body.team-workspace #r35TeamAccessHost #teamInvite>label{grid-column:1/-1;}
 html body.team-workspace #r35TeamAccessHost #teamInvite>button{width:100%;height:auto!important;min-height:var(--tmt-action-max,32px)!important;}

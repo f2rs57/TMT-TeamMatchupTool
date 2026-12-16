@@ -2053,7 +2053,6 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-pool-advice{display:block!important;max-height:none!important;overflow:visible!important;}
 }
 
-#pairingDialog .p-cycle-icon .p-icon-mobile{display:none!important;}
 @media(max-width:700px) and (orientation:portrait){#pairingDialog .p-cycle-icon .p-icon-mobile{display:block!important;}#pairingDialog .p-cycle-icon .p-icon-desktop{display:none!important;}}
 #pairingDialog .p-vs{font-family:var(--tmt-serif)!important;}
 
