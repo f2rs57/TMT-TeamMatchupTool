@@ -1,0 +1,38 @@
+# Registre de maintenabilité — lot 4
+
+## Statut et périmètre
+16 décembre 2026. Branche de travail **maintenance/lot4-r71**, fondée sur le candidat R71 `0c747f6bc2d8e38beb83fcc09ec0ff11911ce1c7`. La branche principale était R70 (`8dda1aa7fd3ccb79d2b599fe2a80d21fcdc1d19c`) au démarrage. La version publique demeure 0.18.1. La branche de maintenance hérite provisoirement de l'identifiant R71 : **elle ne doit pas être publiée telle quelle**. La promotion exige un candidat identifié distinctement, la qualification finale du lot 3 et l'autorisation de publication.
+
+## Références graphiques
+- R01 actif historique : archive `TMT_Referentiel_Graphique_R01_SANCTUARISE_PROD_0.16.2_2026-12-10.zip`, SHA-256 `9a1d45b9214cac8423f9d517bc08a230553a38144593f73a092fbab7f347afc5`. Les documents `00_LIRE_EN_PREMIER.md` et `AUDIT_STATIQUE.md` ont été consultés. Référence A25, 83 fichiers ; les cinq langues de cette version sont un état historique et non une limite actuelle.
+- [Compléments R68 à R71](REFERENTIEL-GRAPHIQUE-R68.md) : les évolutions candidates restent distinctes des règles sanctuarisées. La recette R71 n'est pas assimilée à une approbation visuelle sur appareil.
+- Pas de remplacement du R01, de modification de la palette ou de refonte de la géométrie au titre du lot 4.
+
+## Inventaire CSS initial R71
+| Fichier | Occurrences textuelles de !important |
+|---|---:|
+| pairing.css | 2485 |
+| style.css | 387 |
+| workspace-r35.css | 312 |
+| public-tour.css | 174 |
+| support.css | 111 |
+| guide-a16.css | 26 |
+| admin-stats.css | 5 |
+| privacy.css | 1 |
+
+Ces chiffres mesurent des occurrences, pas des erreurs ni des règles inutilement surchargées. La cascade historique comporte des dépendances de spécificité, d'ordre et de media queries. Aucun retrait global de !important.
+
+## Première passe
+- Six règles de premier niveau strictement dupliquées dans pairing.css et deux dans workspace-r35.css : conserver la dernière occurrence et supprimer la précédente, sans déplacer d'autres règles. Les blocs conditionnels ne sont pas modifiés.
+- La hauteur mobile/tablette des conseils R71 est exprimée une seule fois par une propriété personnalisée locale, avec la même valeur clamp(80px,11dvh,108px) dans les quatre usages.
+- README aligné avec la version publique 0.18.1 ; métadonnées de release inchangées.
+- Contrôle automatisé du delta exact, recette Chromium/Firefox/WebKit, captures et contrôles WCAG hérités de R71.
+
+## Travaux restant à qualifier
+1. Examiner les autres surcharges par composant, inventorier sélecteurs et conditions, et comparer les styles calculés avant/après. Aucun regroupement de règles non identiques sans preuve.
+2. Examiner les dimensions communes et les tokens par composant ; conserver la valeur, l'unité, le contexte et la priorité de cascade.
+3. Inventorier les RPC historiques, vérifier leurs appels directs, dépendances SQL, politiques, triggers et anciens clients. Une absence dans le frontend actuel ou des compteurs nuls ne prouve pas l'inutilité. Aucune suppression de fonction ni migration SQL dans cette passe.
+4. Mettre à jour le référentiel actif seulement après qualification et validation des évolutions ; préserver les archives et leurs empreintes.
+
+## Procédure
+Exécuter les contrôles d'isolation, de fermeture du cache, de mise à jour et de delta lot 4, puis les suites navigateur. Inspecter les rapports et captures sur les cinq formats d'équipe, les quatre résolutions et les trois moteurs. Toute régression ou modification non autorisée bloque la promotion. Conserver les données locales et les contrats backend.

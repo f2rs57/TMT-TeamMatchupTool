@@ -31,7 +31,6 @@
 .p-board .p-lane{max-width:360px;gap:5px;}
 .p-board .p-lane .p-card,.p-board .p-lane .p-slot{max-width:88px;height:99px;font-size:11px;aspect-ratio:auto;}
 .p-board .p-center{gap:7px;padding:2px 0;}
-.p-board .p-pool{padding:5px 6px 7px;}
 .p-board .p-team{margin-bottom:5px;}
 .p-board .p-team strong{font-size:17px;}
 .p-board .p-slot b{font-size:18px;}
@@ -914,7 +913,6 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > 
 .matrix-scroll th .index-handle {
   left:auto;transform:scaleX(var(--matrix-name-scale,1));transform-origin:center;
 }
-.matrix-scroll th :is(.index-handle,.matrix-ref) {isolation:isolate;}
 .matrix-scroll th :is(.index-handle,.matrix-ref)::before {
   content:'';position:absolute;z-index:-1;inset:-1px;border-radius:3px;
   background:rgba(250,244,226,.92);pointer-events:none;
@@ -927,7 +925,6 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > 
   box-shadow:0 3px 10px #44341f24;font:13px/28px "TMT Lato",Arial,sans-serif;text-align:left;
   scrollbar-width:thin;scrollbar-color:#a58e68 #efe7d5;
 }
-#armyTooltip[hidden] {display:none;}
 
 /* The crest, the nickname and short references all use the cell's midpoint. */
 body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :first-child,
@@ -953,7 +950,6 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > 
   box-shadow:0 3px 10px #44341f24;font:13px/28px "TMT Lato",Arial,sans-serif;text-align:left;
   scrollbar-width:thin;scrollbar-color:#a58e68 #efe7d5;
 }
-#armyTooltip[hidden] {display:none;}
 #armyTooltip {
   box-sizing:border-box;position:fixed;z-index:1000;margin:0;
   width:min(560px,calc(100vw - 16px));height:min(230px,calc(100vh - 16px));padding:8px 11px;
@@ -2277,7 +2273,6 @@ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) #notice:empty{
 /* v0.13.11 — tooltip bounds must use the visible viewport, not the table or page. */
 body>#armyTooltip{position:fixed!important;right:auto!important;bottom:auto!important;z-index:2147483639;box-sizing:border-box;min-width:0!important;min-height:0!important;max-inline-size:100%;margin:0!important;}
 body>#armyTooltip .army-tooltip-entry{max-width:100%;overflow-wrap:anywhere;white-space:normal;}
-body>#armyTooltip.tip-overflow{overflow-y:auto;overflow-x:hidden;}
 
 /* v0.13.12 — desktop only: a little more room for the original 2:3 cards. */
 @media (min-width:1024px){
@@ -2288,7 +2283,6 @@ body>#armyTooltip.tip-overflow{overflow-y:auto;overflow-x:hidden;}
 /* R3: bound each line, including unusually long unbroken imported lists. */
 body>#armyTooltip{height:auto;max-inline-size:calc(100vw - 24px);overflow:hidden;overflow-wrap:anywhere;}
 body>#armyTooltip .army-tooltip-entry{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal;break-inside:avoid;}
-body>#armyTooltip.tip-overflow{overflow-y:auto;overflow-x:hidden;}
 
 /* R4: fixed, untransformed tooltip, independent of matrix clipping. */
 body>#armyTooltip{position:fixed!important;inset:auto;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;scale:none!important;rotate:none!important;margin:0!important;box-sizing:border-box!important;min-inline-size:0!important;max-inline-size:none;min-block-size:0!important;overflow:hidden;}
@@ -3532,7 +3526,7 @@ html body .mark.a14-risk-cell .a14-risk-stack .a14-risk-label{position:static;in
 /* R71 — fixed advice typography and height at every phase, including mobile/tablets. */
 @media(max-width:1023px){
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{
-  box-sizing:border-box!important;height:clamp(80px,11dvh,108px)!important;min-height:clamp(80px,11dvh,108px)!important;max-height:clamp(80px,11dvh,108px)!important;flex:0 0 clamp(80px,11dvh,108px)!important;overflow:hidden!important;
+  --r71-advice-height:clamp(80px,11dvh,108px);box-sizing:border-box!important;height:var(--r71-advice-height)!important;min-height:var(--r71-advice-height)!important;max-height:var(--r71-advice-height)!important;flex:0 0 var(--r71-advice-height)!important;overflow:hidden!important;
  }
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help,.a11-loading-label){font-size:11px!important;line-height:1.15!important;}
  html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated .p-decision-hints .p-pool-advice strong{font-size:12px!important;line-height:1.15!important;}

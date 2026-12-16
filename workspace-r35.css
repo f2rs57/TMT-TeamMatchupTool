@@ -246,7 +246,6 @@ html body.team-workspace #playerRoundReadout .r49-round-grid dd{margin:0!importa
 html body.team-workspace #playerRoundPending{margin:14px 0 0!important;}
 @media(max-width:600px){html body.team-workspace #playerRoundReadout .r49-round-grid{grid-template-columns:minmax(0,1fr);gap:12px;}}
 html body.team-workspace #r35TeamAccessHost #r48LinkStatus{order:2;align-self:flex-start;text-align:left;display:flex;align-items:center;gap:6px;margin:0 0 5px;font-weight:600;}
-html body.team-workspace #r35TeamAccessHost #r48LinkStatus[hidden]{display:none!important;}
 
 /* R49: matching headings and three equal field columns for both round roles. */
 html body.team-workspace:not(.captain-workspace) #captainControls>.r45-round-heading{display:none!important;}
@@ -352,7 +351,6 @@ html body.team-workspace #r35TeamAccessHost #teamInvite #r48LinkStatus[hidden]{d
 html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock{
  inset:3px auto auto 3px!important;width:16px!important;height:16px!important;
 }
-html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock svg{width:16px!important;height:16px!important;}
 html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-glyph{left:0!important;top:3px!important;bottom:auto!important;}
 html body main>header #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-cache-lock{right:0!important;bottom:0!important;left:auto!important;top:auto!important;}
 

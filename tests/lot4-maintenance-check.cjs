@@ -1,0 +1,12 @@
+/* Lot 4: exact permitted delta against the pinned R71 candidate. No runtime JS/HTML changes. */
+const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict');
+const baseline='0c747f6bc2d8e38beb83fcc09ec0ff11911ce1c7';
+const read=p=>fs.readFileSync(p,'utf8');
+const previous=p=>cp.execFileSync('git',['show',baseline+':'+p],{encoding:'utf8',maxBuffer:10*1024*1024});
+function dedupe(c){let depth=0,quote="",comment=false;const rows=c.split("\n"),seen=new Map(),remove=new Set();for(let i=0;i<rows.length;i++){const l=rows[i],t=l.trim();if(depth===0&&!quote&&!comment&&/^[^@{}]+?\{[^{}]+\}$/.test(t)&&!t.includes("/*")&&!t.includes("\\")&&!t.includes("url(")){if(seen.has(t))remove.add(seen.get(t));seen.set(t,i);}for(let j=0;j<l.length;j++){const a=l[j],b=l[j+1];if(comment){if(a==="*"&&b==="/"){comment=false;j++;}continue;}if(quote){if(a==="\\"){j++;continue;}if(a===quote)quote="";continue;}if(a==="/"&&b==="*"){comment=true;j++;continue;}if(a==='"'||a==="'"){quote=a;continue;}if(a==="{")depth++;if(a==="}")depth--;}}assert(!depth&&!quote&&!comment,'unbalanced CSS');return {content:rows.filter((_,i)=>!remove.has(i)).join("\n"),count:remove.size};}
+const old="box-sizing:border-box!important;height:clamp(80px,11dvh,108px)!important;min-height:clamp(80px,11dvh,108px)!important;max-height:clamp(80px,11dvh,108px)!important;flex:0 0 clamp(80px,11dvh,108px)!important;overflow:hidden!important;";
+const replacement="--r71-advice-height:clamp(80px,11dvh,108px);box-sizing:border-box!important;height:var(--r71-advice-height)!important;min-height:var(--r71-advice-height)!important;max-height:var(--r71-advice-height)!important;flex:0 0 var(--r71-advice-height)!important;overflow:hidden!important;";
+for(const [file,count] of [['pairing.css',6],['workspace-r35.css',2]]){const d=dedupe(previous(file));assert.equal(d.count,count);const expected=file==='pairing.css'?d.content.replace(old,replacement):d.content;assert.equal(read(file),expected,'unexpected CSS changes '+file);}
+const allowed=new Set(['pairing.css','workspace-r35.css','README.md','MAINTENANCE.md','.github/workflows/prod-candidate.yml','tests/lot4-maintenance-check.cjs']);
+const changed=cp.execFileSync('git',['diff','--name-only',baseline,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);assert(changed.every(p=>allowed.has(p)),'unapproved delta '+changed.join(','));
+console.log('PASS lot4: exact 8 duplicate rules removed, advice dimension token, runtime and release unchanged');
