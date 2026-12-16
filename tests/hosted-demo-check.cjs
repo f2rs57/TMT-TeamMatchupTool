@@ -42,7 +42,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
  // Shape-valid mock JWT. All HTTP is intercepted; no real authentication or signing.
  const expires=Math.floor(Date.now()/1000)+3600;
  const jwt=[{alg:'HS256',typ:'JWT'},{sub:account,iss:API+'/auth/v1',exp:expires,role:'authenticated',is_anonymous:true}].map(x=>Buffer.from(JSON.stringify(x)).toString('base64url')).join('.')+'.synthetic-signature';
- let offline=false,signups=0;const writes=[],unexpected=[],errors=[],linkOps=[];
+ let offline=false,signups=0,transition='normal';const writes=[],unexpected=[],errors=[],linkOps=[];
  const routeHandler=async (route,admin=false)=>{
   const req=route.request(),u=new URL(req.url()),method=req.method(),headers={'access-control-allow-origin':req.headers().origin||new URL(HOME).origin,'access-control-allow-headers':req.headers()['access-control-request-headers']||'authorization,apikey,content-type,prefer,range,x-client-info','access-control-allow-methods':'GET,POST,OPTIONS,PATCH','access-control-expose-headers':'content-range','vary':'Origin'};
   const json=(value,status=200)=>route.fulfill({json:value,status,headers});
@@ -57,7 +57,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    if(admin===true&&['rpc/tmt_demo_list_v14','rpc/tmt_report_list_v14','rpc/t9a_list_invitations'].includes(endpoint))return json([]);
    if(endpoint==='rpc/t9a_create_shared_link'){const b=req.postDataJSON();assert.equal(b.p_team,own);assert.equal(b.p_captain,ours[0].id);linkOps.push('create');return json([{token:'b'.repeat(64)}]);}
    if(endpoint==='rpc/t9a_revoke_shared_link'){assert.equal(req.postDataJSON().p_team,own);linkOps.push('revoke');return json(null);}
-   if(endpoint==='rpc/tmt_demo_open_v14'){assert.equal(req.postDataJSON().p_token,token);return json({tournament_id:t,team_id:own,away_id:away});}
+   if(endpoint==='rpc/tmt_demo_open_v14'){assert.equal(req.postDataJSON().p_token,token);if(transition==='retired')return json({code:'PT409',message:'New sessions are no longer available for this demo'},409);if(transition==='expired')return json({tournament_id:id(900),team_id:id(901),away_id:id(902)});return json({tournament_id:t,team_id:own,away_id:away});}
    if(endpoint==='rpc/tmt_demo_catalog_v171')return json([{name:'Synthetic demo',team_size:6,token}]);
    if(endpoint==='rpc/tmt_player_estimate_v16'||endpoint==='rpc/tmt_captain_estimate_v16'){
     const b=req.postDataJSON(),p=ours.find(p=>p.id===b.p_player),q=theirs.find(q=>q.id===b.p_opponent),source=endpoint.includes('captain')?'captain':'player';
@@ -107,6 +107,27 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
   await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#app').waitFor({state:'visible',timeout:20000});
   await page.locator('#demoUnavailable').waitFor({state:'hidden',timeout:20000});
+  if(process.env.TMT_LOT2_TRANSITION_ONLY==='1'){
+   // An existing authorised demo must keep its exact data identity on resumption.
+   const before=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.includes(':demo:')&&(k.endsWith('demo-authorized')||k.includes(':cache:')||k.includes(':queue:')||k.includes(':pairing09:'))).map(k=>[k,localStorage.getItem(k)])));
+   assert(Object.keys(before).some(k=>k.endsWith('demo-authorized')),'missing saved authorization');assert(Object.keys(before).some(k=>k.includes(':cache:')),'missing saved cache');
+   await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});assert.equal(await page.locator('#teamRoster .r35-roster-row').count(),6);
+   // A retired model responds PT409 to a session that was not previously opened.
+   const deniedCtx=await browser.newContext({locale:'en-GB',serviceWorkers:'block'});try{
+    await deniedCtx.route('**/*',routeHandler);
+    const denied=await deniedCtx.newPage();denied.on('pageerror',e=>errors.push(String(e)));
+    await denied.goto(HOME+'#sandbox='+token,{waitUntil:'domcontentloaded'});await denied.locator('#demoUnavailable').waitFor({state:'visible'});
+    await denied.evaluate(({token,jwt,account,expires})=>{const p='tmt-prod:yvgkebxvexsudifoaeqq:v1:';sessionStorage.setItem(p+'demo:'+token+':'+p+'session',JSON.stringify({access_token:jwt,refresh_token:'synthetic-refresh',expires_at:expires,user:{id:account,is_anonymous:true}}));},{token,jwt,account,expires});
+    transition='retired';await denied.reload({waitUntil:'domcontentloaded'});await denied.locator('#demoUnavailable').waitFor({state:'visible',timeout:20000});assert(!(await denied.locator('#app').isVisible()));assert.match(await denied.locator('#demoUnavailableText').textContent(),/New sessions are no longer available/);
+    assert.equal(await denied.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('demo-authorized')).length),0);
+   }finally{transition='normal';await deniedCtx.close();}
+   // Expiration/recreation must never bind old work to a different tournament.
+   transition='expired';await settleNetwork(page);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#demoUnavailable').waitFor({state:'visible',timeout:20000});assert(!(await page.locator('#app').isVisible()));
+   const after=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(before));
+   assert.deepEqual(after,before,'existing authorization/cache/queue changed after different identity');
+   assert.equal(signups,0);assert.equal(writes.length,0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+   console.log('PASS LOT2 TRANSITION browser: same-session resume, retired new session denied, expired identity rejected, existing storage preserved',uiEngine);return;
+  }
   // Reopening an existing session must not implicitly start the one-shot guide.
   await page.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
   assert.equal(await page.locator('#teamRoster .r35-roster-row').count(),6);
