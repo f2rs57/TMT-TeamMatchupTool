@@ -509,10 +509,12 @@ html body main>header #profileName>.r02-status[data-chain-visible=true][data-loc
 
 /* R70: responsive team tabs wrap naturally from the left; never compress or redistribute. */
 @media(max-width:700px){
- html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{
+ html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs,
+ html[lang] body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{
   display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-content:flex-start!important;gap:0 6px!important;overflow:visible!important;
  }
- html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){
+ html body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]),
+ html[lang] body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){
   flex:0 0 auto!important;min-width:max-content!important;font-size:15px!important;padding-inline:8px!important;height:32px!important;min-height:32px!important;justify-items:start!important;text-align:left!important;
  }
 }

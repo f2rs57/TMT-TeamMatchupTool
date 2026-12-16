@@ -609,9 +609,9 @@ body main>header #headerTitle .tmt-brand-logo{translate:0 -3.63%!important;}
 .tmt-language-check{margin-left:auto;color:#927744;padding-left:8px;}
 @media (max-width:700px){html:not([lang=fr]) body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceTabs,#adminTabs) .workspace-tab:not([hidden]){font-size:clamp(10px,3.2vw,14px)!important;padding-inline:4px!important;}}
 
-/* Localized labels must remain in a single row even in Spanish. */
+/* R70: localized tabs follow the same natural wrap as French. */
 @media (max-width:700px){
- html:not([lang=fr]) body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{flex-wrap:nowrap!important;gap:3px!important;}
+ html:not([lang=fr]) body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{flex-wrap:wrap!important;gap:0 6px!important;justify-content:flex-start!important;}
  html[lang=es] body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){font-size:clamp(9px,2.65vw,12px)!important;padding-inline:3px!important;}
 }
 
