@@ -529,3 +529,28 @@ html body main>header #profileName>.r02-status[data-chain-visible=true][data-loc
  html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status[data-chain-visible=false] .r02-cache-lock{inset:6px auto auto 6px!important;}
  html body:is(.team-workspace,.admin-workspace) main>header .account-popup #profileName>.r02-status[data-chain-visible=true][data-local-cache=true] .r02-cache-lock{inset:14px auto auto 14px!important;}
 }
+
+/* R79 — vertically align the visible nickname + faction/role text group, rather
+   than the two grid tracks. The 28px status slot is taller than the 15.6px name line,
+   so reserve its upper overhang as bottom padding to centre the actual text. */
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity .profile-text{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important;gap:2px!important;
+  box-sizing:border-box!important;padding-block:0 6.2px!important;
+ }
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName{
+  align-self:flex-end!important;flex:0 0 auto!important;
+ }
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{
+  align-self:flex-end!important;flex:0 0 auto!important;
+ }
+}
+
+/* R80 — permanent lock for valid cached profile data. Paint it above the link;
+   the fixed 28px slot, 7px diagonal overlap and solo 16px centre never move. */
+html body main>header #profileName>.r02-status{isolation:isolate;}
+html body main>header #profileName>.r02-status .r02-glyph{z-index:1;}
+html body main>header #profileName>.r02-status .r02-cache-lock{z-index:2;}
+html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-glyph{visibility:hidden!important;}
+html body main>header #profileName>.r02-status[data-local-cache=true] .r02-cache-lock{visibility:visible!important;}
+html body main>header #profileName>.r02-status[data-local-cache=false] .r02-cache-lock{visibility:hidden!important;}
