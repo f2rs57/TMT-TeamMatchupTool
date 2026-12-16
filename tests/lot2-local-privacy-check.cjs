@@ -3,9 +3,9 @@ const base='f183f7a06011d58dafc180675b275b5b54ab7d0e',read=p=>fs.readFileSync(p,
 const app=previous('app.js').replace("[cacheKey(),queueKey(),contextKey(),sessionKey,'demo-authorized']","[cacheKey(),queueKey(),contextKey(),recentContextKey(),sessionKey,'demo-authorized']").replace("[cacheKey(),queueKey(),contextKey(),sessionKey])localStorage.removeItem(k)","[cacheKey(),queueKey(),contextKey(),recentContextKey(),sessionKey])localStorage.removeItem(k)");
 assert.equal(read('app.js'),app,'unexpected app change');
 assert.equal(cp.execFileSync('git',['hash-object','secours.js'],{encoding:'utf8'}).trim(),'73e940e1a71995652cf7451f43e2a2f8a50d8dca');
-assert.equal(cp.execFileSync('git',['hash-object','secours.html'],{encoding:'utf8'}).trim(),'5a46fa283013ec47055fed9b12880919ede869615');
+assert.equal(cp.execFileSync('git',['hash-object','secours.html'],{encoding:'utf8'}).trim(),'5a46fa283013ec47055fed9b12880919de869615');
 const changed=cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
-assert(changed.every(p=>['app.js','secours.js','secours.html','tests/prod-isolation-check.cjs','tests/lot2-local-privacy-check.cjs','tests/lot2-local-privacy-browser.cjs','.github/workflows/prod-candidate.yml'].includes(p)),'unexpected privacy delta');
+assert(changed.every(p=>['app.js','secours.js','secours.html','privacy.html','tests/prod-isolation-check.cjs','tests/lot2-local-privacy-check.cjs','tests/lot2-local-privacy-browser.cjs','.github/workflows/prod-candidate.yml'].includes(p)),'unexpected privacy delta');
 const ctx={window:{}};vm.runInNewContext(read('secours.js'),ctx);
 const p='tmt-prod:yvgkebxvexsudifoaeqq:v1:',id='12345678-1234-1234-1234-123456789abc',ns=p+'demo:'+'a'.repeat(64)+':';
 const keys=[p+'session',p+'cache:'+id,ns+p+'session',ns+p+'cache:'+id,ns+'demo-authorized',ns+'recovery-document',p+'admin-preview:'+id+':seed',p+'offline-demo:v1:6:sample','t9a-cloud-04:session','tmt-demo:'+'b'.repeat(64)+':t9a-cloud-04:queue:'+id,p+'queue:'+id,p+'language','other-app:session'];
@@ -16,3 +16,6 @@ assert(!JSON.stringify(actual).includes(id));
 assert.equal(read('app.js').includes('localStorage.clear('),false);
 assert.equal(read('secours.js').includes('storage.removeItem('),false);
 console.log('PASS lot2 local privacy: exact logout delta, aggregate-only inventory, no destructive inventory, unchanged other runtime files');
+
+assert.equal(cp.execFileSync('git',['hash-object','privacy.html'],{encoding:'utf8'}).trim(),'94f0fb548fd21862145c523dc36cfbde50aa3319');
+const notice=read('privacy.html');for(const lang of ['fr','en','de','it','es','pl']){const part=notice.match(new RegExp('<article lang="'+lang+'"[\\s\\S]*?<\\/article>'))?.[0];assert(part,'missing '+lang);assert.equal((part.match(/href="secours.html"/g)||[]).length,1);assert.equal((part.match(/class="pp-number"/g)||[]).length,8);assert(part.includes('class="pp-draft"'),'unapproved notice must remain provisional');}assert(!notice.includes('desde el última solicitud'));console.log('PASS six privacy notice languages, existing sections, diagnostic link and provisional status');
