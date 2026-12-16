@@ -11,6 +11,7 @@ async function auditAccessibility(page,label){
  const result=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length};});
  fs.writeFileSync('accessibility-'+uiEngine+'-'+label+'.json',JSON.stringify(result,null,2));
  console.log('ACCESSIBILITY',uiEngine,label,JSON.stringify({violations:result.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})),incomplete:result.incomplete.length,passes:result.passes}));
+ assert.equal(result.violations.length,0,'WCAG violations '+label+': '+JSON.stringify(result.violations));
  return result;
 }
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),token='a'.repeat(64),account=id(1),t=id(2),own=id(3),away=id(4),m=id(5);

@@ -38,3 +38,7 @@ Pas de scrollbar interne dans les conseils du plateau desktop. À viewport et mo
 ## R71 — audit graphique, candidat
 
 Harmonisation du ±5 dans la démo et les matrices, 22 étapes de visite (lecture complète, étoile, risque), texte des conseils à taille fixe sur mobile/tablette/desktop avec reformulation, alignement des onglets depuis la gauche et focus clavier visible. Recette des traductions réellement chargées ; les dimensions R68/R57 et le moteur ne changent pas. La qualification WebKit/Firefox et les captures physiques restent des conditions de sanctuarisation.
+
+### R71 — accessibilité ciblée (candidate)
+
+Corrections limitées aux couleurs de texte dont le contraste axe-core est inférieur à 4,5:1 : estimation neutre, légendes d'accueil, libellés de slots et de cycle, compteur du guide. Fonds, dimensions, géométrie, icônes et moteur préservés. L'étoile d'estimation déléguée reçoit un rôle d'image accessible sans modification visuelle. La recette échoue désormais si une violation WCAG automatisée est détectée dans les états audités ; les résultats incomplets restent à examiner manuellement.
