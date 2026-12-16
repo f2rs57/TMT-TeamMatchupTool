@@ -27,3 +27,30 @@ jobs:
           name: r71-failures
           path: browser-failure-*.png
           if-no-files-found: ignore
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      TMT_UI_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/hosted-demo-check.cjs
+      - run: node tests/browser-check.cjs --ui-only
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: r71-${{ matrix.browser }}-failures
+          path: browser-failure-*.png
+          if-no-files-found: ignore

@@ -1,6 +1,9 @@
 /* Browser acceptance tests against the exact checked-out PREPROD code.
  * All HTTP requests intercepted; no real backend, account or data. */
 const {chromium}=require('playwright');
+const uiEngine=process.env.TMT_UI_BROWSER||'chromium';
+if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported UI browser: '+uiEngine);
+const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
 const near=(a,b,tol=1.5)=>assert(Math.abs(a-b)<=tol,JSON.stringify({a,b,tol}));
@@ -279,8 +282,8 @@ async function checkPwa(browser){
 (async()=>{
  const failures=[];
  if(!process.argv.includes('--pwa-only')){
-  const browser=await chromium.launch({headless:true});
-  try{for(const [w,h] of [[1440,900],[390,844],[320,640]]){try{await check(browser,w,h);}catch(e){console.error('FAIL',w,h,e);failures.push(w);}}}finally{await browser.close();}
+  const browser=await uiBrowser.launch({headless:true});
+  try{for(const [w,h] of [[1440,900],[768,1024],[390,844],[320,640]]){try{await check(browser,w,h);}catch(e){console.error('FAIL',w,h,e);failures.push(w);}}}finally{await browser.close();}
  }
  if(!process.argv.includes('--ui-only')){
   // Full Chromium (new headless), new browser process; no routed UI contexts.

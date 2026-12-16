@@ -1,6 +1,9 @@
 /* Hosted demo browser acceptance: real frontend, synthetic REST and auth only.
  * No requests to PREPROD or PROD. Exercises the 20-step guide (steps 3–20) and offline queue replay. */
 const {chromium}=require('playwright');
+const uiEngine=process.env.TMT_UI_BROWSER||'chromium';
+if(!['chromium','firefox','webkit'].includes(uiEngine))throw Error('Unsupported UI browser: '+uiEngine);
+const uiBrowser=require('playwright')[uiEngine];
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),token='a'.repeat(64),account=id(1),t=id(2),own=id(3),away=id(4),m=id(5);
@@ -10,7 +13,7 @@ const row=(p,q,estimate='10',source='player',explosive=false)=>({matchup_id:m,ow
 const estimates=ours.flatMap((p,i)=>theirs.filter((_q,j)=>!(j===0&&(i===0||i===1))).map(q=>row(p,q)));
 const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_number:1,tmt_dynamic_demo:true,created_at:'2026-12-13T10:00:00Z'}],t9a_teams:[{id:own,tournament_id:t,name:'Alpha',pairing_enabled:true},{id:away,tournament_id:t,name:'Beta',pairing_enabled:false}],t9a_members:[{id:id(6),team_id:own,user_id:account,player_id:ours[0].id,role:'captain'}],t9a_players:[...ours,...theirs],t9a_rounds:[{tournament_id:t,round_number:1,deployment:'Frontline Clash',primary_objective:'Secure Targets'}],t9a_matchups:[{id:m,tournament_id:t,round_number:1,own_team_id:own,opponent_team_id:away}],t9a_estimates:estimates,'rpc/t9a_list_captains':[{team_id:own,player_id:ours[0].id}],t9a_team_round_scenarios:[]};
 (async()=>{
- const browser=await chromium.launch({headless:true}),ctx=await browser.newContext({viewport:{width:1440,height:900},locale:'en-GB',serviceWorkers:'allow',reducedMotion:'reduce'});
+ const browser=await uiBrowser.launch({headless:true}),ctx=await browser.newContext({viewport:{width:1440,height:900},locale:'en-GB',serviceWorkers:'allow',reducedMotion:'reduce'});
  await ctx.addInitScript(()=>{if(window===window.top){const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'serviceWorker');if(d?.configurable)delete Navigator.prototype.serviceWorker;}});
  // Shape-valid mock JWT. All HTTP is intercepted; no real authentication or signing.
  const expires=Math.floor(Date.now()/1000)+3600;
