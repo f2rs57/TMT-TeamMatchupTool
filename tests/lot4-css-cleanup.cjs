@@ -1,0 +1,9 @@
+/* Remove only earlier identical unconditional declarations of the exact same selector. Preserve cascade order and conditional rules. */
+function removeRepeatedDeclarations(c){let quote="",comment=false,stack=[],start=0,seen=new Map(),remove=[];for(let i=0;i<c.length;i++){
+ const a=c[i],b=c[i+1];if(comment){if(a==="*"&&b==="/"){comment=false;i++;}continue;}if(quote){if(a==="\\"){i++;continue;}if(a===quote)quote="";continue;}
+ if(a==="/"&&b==="*"){comment=true;i++;continue;}if(a==='"'||a==="'"){quote=a;continue;}
+ if(a==="("||a==="["){stack.push({type:a});continue;}if(a===")"||a==="]"){const f=stack.pop();if(f?.type!==(a===")"?"(":"["))throw Error("unbalanced CSS group");continue;}if(stack.length&&["(","["].includes(stack.at(-1).type))continue;
+ if(a==="{"){const sel=c.slice(start,i).replace(/\/\*[\s\S]*?\*\//g,"").trim();stack.push({type:"{",selector:sel,at:sel.startsWith("@"),offset:i});start=i+1;}
+ if(a===";"||a==="}"){const frame=stack.at(-1),raw=c.slice(start,i),d=raw.trim();if(frame?.type==="{"&&!frame.at&&stack.length===1&&/^[a-z][\w-]*:[^{}]+$/i.test(d)&&!d.includes("/*")&&!d.includes("url(")&&!d.includes("\\")&&!/\b(?:revert|revert-layer)\b/.test(d)){const key=frame.selector+"|"+d.replace(/\s*!important\s*$/,"!important");if(seen.has(key))remove.push(seen.get(key));seen.set(key,{start:start+raw.indexOf(d),end:i+(a===";"?1:0),declaration:d,selector:frame.selector});}start=i+1;if(a==="}"&&stack.pop()?.type!=="{")throw Error("unbalanced CSS block");}
+}if(stack.length||quote||comment)throw Error("unbalanced CSS");let content=c;for(const x of remove.slice().sort((a,b)=>b.start-a.start))content=content.slice(0,x.start)+content.slice(x.end);return {content,count:remove.length,important:remove.filter(x=>/!important\s*$/.test(x.declaration)).length};}
+module.exports=removeRepeatedDeclarations;
