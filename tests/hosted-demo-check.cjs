@@ -330,8 +330,10 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     const lock=xy(rect('#r02Status .r02-cache-lock')),pseudo2=xy(rect('#profileName .r02-pseudo'));
     icon.dataset.localCache=old;icon.dataset.chainVisible=oldChain;
     const glyph=rect('#r02Status .r02-glyph'),pseudo=rect('#profileName .r02-pseudo'),refresh=rect('#refresh'),logout=rect('#logout'),lang=rect('#tmtLangToggle');
-    return {centers:['#profileIdentity .profile-text','#refresh','#logout','#tmtLangToggle'].map(s=>center(rect(s))),y0,y1,solo,combined,overlay,lock,pseudo0,pseudo1,pseudo2,pseudoAxis:Math.abs(center(glyph)-center(pseudo)),actionGap:logout.left-refresh.right,languageGap:lang.left-logout.right};
+    const role=rect('#profileRole');
+    return {upperDistance:center(refresh)-center(pseudo),lowerDistance:center(role)-center(refresh),rightDelta:role.right-rect('#r02Status').right,roleGap:role.top-pseudo.bottom,centers:['#profileIdentity .profile-text','#refresh','#logout','#tmtLangToggle'].map(s=>center(rect(s))),y0,y1,solo,combined,overlay,lock,pseudo0,pseudo1,pseudo2,pseudoAxis:Math.abs(center(glyph)-center(pseudo)),actionGap:logout.left-refresh.right,languageGap:lang.left-logout.right};
    });
+   assert(Math.abs(headerGeometry.upperDistance-10)<=1&&Math.abs(headerGeometry.lowerDistance-10)<=1&&Math.abs(headerGeometry.rightDelta)<=1&&headerGeometry.roleGap>=1,'R73 identity geometry '+JSON.stringify(headerGeometry));
    assert(Math.max(...headerGeometry.centers)-Math.min(...headerGeometry.centers)<=2,'header axis '+JSON.stringify(headerGeometry));
    assert(Math.abs(headerGeometry.y0-headerGeometry.y1)<=.1,'status glyph moved '+JSON.stringify(headerGeometry));
    const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=.1);

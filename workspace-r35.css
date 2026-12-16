@@ -554,3 +554,24 @@ html body main>header #profileName>.r02-status .r02-cache-lock{z-index:2;}
 html body main>header #profileName>.r02-status[data-chain-visible=false] .r02-glyph{visibility:hidden!important;}
 html body main>header #profileName>.r02-status[data-local-cache=true] .r02-cache-lock{visibility:visible!important;}
 html body main>header #profileName>.r02-status[data-local-cache=false] .r02-cache-lock{visibility:hidden!important;}
+
+/* Header geometry: symmetric text centres, independent fixed status artwork. */
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) .header-account #profileIdentity .profile-text{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:20px 20px!important;
+  align-content:center!important;justify-items:end!important;align-items:center!important;
+  gap:0!important;padding-block:0!important;box-sizing:border-box!important;
+ }
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName,
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{
+  align-self:center!important;justify-self:end!important;height:20px!important;min-height:0!important;
+  margin-block:0!important;line-height:20px!important;
+ }
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName{display:flex!important;align-items:center!important;}
+}
+
+@media(min-width:851px){
+ html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileRole{
+  height:16px!important;line-height:16px!important;
+ }
+}
