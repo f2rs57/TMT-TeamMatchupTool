@@ -1,7 +1,7 @@
 name: PROD R70 targeted visual regression
 on:
   push:
-    branches: ['release/0.18.1-r70']
+    branches: ['release/0.18.1-r70', 'hotfix/r70-login-flash']
 permissions:
   contents: read
 jobs:
