@@ -3665,3 +3665,10 @@ dialog.p-live-leave-dialog > .p-selection-message {margin-block:8px;}
 #pairingDialog .p-active-board .p-bottom-dock .p-matrix-hold:disabled :is(b, small, svg) {
  color:inherit!important;
 }
+
+body.tmt-real-live-guest :is(#contextSection,#workspaceNavigation,#demoBanner) {
+ display:none!important;
+}
+body.tmt-real-live-guest :is(#profileIdentity,#demoPause,#demoResult,#demoGuideSetup) {
+ display:none!important;
+}
