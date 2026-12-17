@@ -430,6 +430,8 @@ html body:not(.invite-mode) main>header .header-account>.account-popup>#profileI
 html body:not(.invite-mode) main>header .header-account>.account-popup>#profileIdentity #profileName{
  display:flex!important;align-items:center!important;gap:4px;
  grid-row:1;font-size:13px!important;
+ /* Grow the status tile up and left from its existing lower-right corner. */
+ position:relative;inset-block-start:-1px;
 }
 html body:not(.invite-mode) main>header #profileName :is(.r02-pseudo,.tmt-player-name){
  align-self:center!important;min-width:0;
@@ -442,20 +444,20 @@ html body:not(.invite-mode) main>header .header-account>.account-popup>#profileI
 }
 html body main>header #profileName>#r02Status{
  position:relative;isolation:isolate;
- box-sizing:border-box;flex:0 0 17px!important;
- width:17px!important;min-width:17px!important;max-width:17px!important;
- height:17px!important;min-height:17px!important;max-height:17px!important;
+ box-sizing:border-box;flex:0 0 19px!important;
+ width:19px!important;min-width:19px!important;max-width:19px!important;
+ height:19px!important;min-height:19px!important;max-height:19px!important;
  border:0!important;padding:0!important;margin:0!important;
  border-radius:4px!important;background:#f4efe4!important;
 }
 html body main>header #profileName>#r02Status .r02-glyph{
- inset:0!important;width:17px;height:17px;
+ inset:0!important;width:19px;height:19px;
 }
 html body main>header #profileName>#r02Status .r02-glyph svg{
  width:100%;height:100%;
 }
 html body main>header #profileName>#r02Status .r02-cache-lock{
- inset:1.5px!important;width:14px;height:14px;
+ inset:2.5px!important;width:14px;height:14px;
 }
 html body main>header #profileName>#r02Status[data-chain-visible=true] .r02-cache-lock{
  inset:auto 0 0 auto!important;
