@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 
 const sites = [
+ { id:'prod', url:'https://t9a.tmt-pairing.com/', version:'0.18.7' },
  { id:'preprod', url:'https://f2rs57.github.io/TMT-Preproduction/', version:'0.18.6' }
 ];
 const displays = [
