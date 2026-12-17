@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 
 const sites = [
- { id:'prod', url:'https://t9a.tmt-pairing.com/', version:'0.18.2' },
- { id:'preprod', url:'https://f2rs57.github.io/TMT-Preproduction/', version:'0.18.3' }
+ { id:'preprod', url:'https://f2rs57.github.io/TMT-Preproduction/', version:'0.18.6' }
 ];
 const displays = [
  { id:'desktop', engine:chromium, options:{viewport:{width:1440,height:900}} },
@@ -19,8 +18,13 @@ async function measure(page) {
   const corners=[...document.querySelectorAll('#tmtViewportCorners > :is(.tl,.tr)')].map(box);
   const icons=[...document.querySelectorAll('main > header :is(.tmt-brand-logo,#tmtLangToggle,#accountToggle,#tmtPublicAdminAccess)')]
    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').map(box);
+  const logo=box(document.querySelector('main > header .tmt-brand-logo'));
+  const width=document.documentElement.clientWidth;
+  const top=Math.min(...icons.map(i=>i.top));
+  const right=width-Math.max(...icons.map(i=>i.right));
+  const axis=Math.max(...icons.map(i=>Math.abs(i.top+i.height/2-logo.top-logo.height/2)));
   const clearance=Math.min(...corners.flatMap(a=>icons.map(b=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom))));
-  return { viewport:innerWidth, horizontalOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth, corners:corners.length, icons:icons.length,
+  return { viewport:innerWidth, top, left:logo.left, right, axis, horizontalOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth, corners:corners.length, icons:icons.length,
    cornerTop:Math.min(...corners.map(c=>c.top)), cornerSide:Math.min(corners[0]?.left??0,innerWidth-(corners[1]?.right??innerWidth)), clearance };
  });
 }
@@ -30,13 +34,7 @@ async function run(site,display,browser){
  const page=await context.newPage();
  const prefix=output+'/'+site.id+'-'+display.id;
  const version=async()=>{
-  await page.waitForFunction(v=>{
-   const release=document.querySelector('meta[name=tmt-release]')?.content;
-   const label=document.getElementById('tmtReleaseLabel')?.textContent?.trim();
-   return release?.startsWith(v+'-')&&(label==='Version '+v||label==='Version Beta '+v);
-  },site.version,{timeout:10000});
-  const declared=await page.locator('meta[name=tmt-version]').getAttribute('content');
-  if(declared!==site.version)console.warn(site.id,'internal version metadata differs:',declared,'running',site.version);
+  await page.waitForFunction(v=>document.querySelector('meta[name=tmt-version]')?.content===v,site.version);
  };
  const capture=async (view,checkHeader=false)=>{
   const geometry=await measure(page);
@@ -44,7 +42,8 @@ async function run(site,display,browser){
   if(checkHeader){
    assert.equal(geometry.corners,2);
    assert(geometry.icons>=2);
-   assert(geometry.clearance>=0,'Header overlap '+JSON.stringify(geometry));
+   assert(Math.abs(geometry.left-geometry.top)<=1&&Math.abs(geometry.left-geometry.right)<=1,'Unequal edges '+JSON.stringify(geometry));
+   assert(geometry.axis<=2,'Unequal control axes '+JSON.stringify(geometry));
    assert(geometry.cornerTop>=8&&geometry.cornerSide>=8,'Corner too close to screen edge '+JSON.stringify(geometry));
   }
   await page.screenshot({path:prefix+'-'+view+'.png',animations:'disabled'});

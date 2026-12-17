@@ -93,6 +93,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: TMT-recette-graphique-0.18.2-0.18.3
+          name: TMT-bandeau-0.18.6-preprod
           path: recette-visuelle/
           if-no-files-found: warn
