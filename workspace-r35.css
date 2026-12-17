@@ -506,7 +506,14 @@ html body:is(.team-workspace,.admin-workspace) main>header[data-lang-compact] .a
   gap:4px;
   align-items:stretch;
  }
- html body #admin .tmt-demo-item>.tmt-demo-actions>button{
+ html body #admin .tmt-demo-item>.tmt-demo-actions>.a27-vis{
+  display:contents;
+ }
+ html body #admin .tmt-demo-item>.tmt-demo-actions>.a27-vis>small{
+  grid-column:1 / -1;
+  grid-row:2;
+ }
+ html body #admin .tmt-demo-item>.tmt-demo-actions button{
   width:100%;
   min-width:0!important;
   height:auto!important;
