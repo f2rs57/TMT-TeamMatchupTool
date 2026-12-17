@@ -551,3 +551,34 @@ html body #statsAdmin .tmt-stats-controls label>input[type=date]{
   grid-column:1 / -1;
  }
 }
+
+/* The home page centres the brand block while keeping both lines left aligned. */
+html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle .brand-copy{
+ width:max-content;
+ max-width:100%;
+ justify-self:center;
+ justify-items:start!important;
+ text-align:left!important;
+}
+html body.a30-public-home:not(.workspace-focused) #tmtMainHeader #headerTitle :is(.brand-title,.brand-meta){
+ justify-self:start;
+ justify-content:flex-start!important;
+ text-align:left!important;
+}
+html body.a30-public-home:not(.workspace-focused) #tmtMainHeader #headerTitle .brand-title h1{
+ text-align:left!important;
+}
+@media(min-width:701px){
+ html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle){
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle)>#headerTitle{
+  grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,1fr)!important;
+ }
+ html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle>.tmt-brand-logo{
+  justify-self:start!important;
+ }
+ html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle)>.header-account{
+  grid-column:1!important;
+ }
+}
