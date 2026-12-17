@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 
 const sites = [
- { id:'prod', url:'https://t9a.tmt-pairing.com/', version:'0.18.7' },
- { id:'preprod', url:'https://f2rs57.github.io/TMT-Preproduction/', version:'0.18.6' }
+ { id:'prod', url:'https://t9a.tmt-pairing.com/', version:'0.18.9' },
+ { id:'preprod', url:'https://f2rs57.github.io/TMT-Preproduction/', version:'0.18.8' }
 ];
 const displays = [
  { id:'desktop', engine:chromium, options:{viewport:{width:1440,height:900}} },
@@ -26,7 +26,14 @@ async function measure(page) {
   const right=width-Math.max(...icons.map(i=>i.right));
   const axis=Math.max(...icons.map(i=>Math.abs(i.top+i.height/2-logo.top-logo.height/2)));
   const clearance=Math.min(...corners.flatMap(a=>icons.map(b=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom))));
-  return { viewport:innerWidth, top, left:logo.left, right, axis, horizontalOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth, corners:corners.length, icons:icons.length,
+  const probe=document.createElement('div'),wide=document.createElement('div');
+  probe.style.cssText='position:absolute;left:100%;top:0;width:80px;height:1px;overflow-x:auto;pointer-events:none';
+  wide.style.cssText='width:200px;height:1px';
+  probe.append(wide);document.body.append(probe);
+  window.scrollTo(50,scrollY);probe.scrollLeft=50;
+  const scroll={page:scrollX,nested:probe.scrollLeft};
+  probe.remove();window.scrollTo(0,scrollY);
+  return { viewport:innerWidth, top, left:logo.left, right, axis, scroll, horizontalOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth, corners:corners.length, icons:icons.length,
    cornerTop:Math.min(...corners.map(c=>c.top)), cornerSide:Math.min(corners[0]?.left??0,innerWidth-(corners[1]?.right??innerWidth)), clearance };
  });
 }
@@ -42,6 +49,8 @@ async function run(site,display,browser){
   const geometry=await measure(page);
   assert(geometry.horizontalOverflow<=2,'Page overflow in '+view+' '+JSON.stringify(geometry));
   if(checkHeader){
+   assert.equal(geometry.scroll.page,0,'document scroll must stay at zero');
+   assert.equal(geometry.scroll.nested,50,'internal scrollers must still move');
    assert.equal(geometry.corners,2);
    assert(geometry.icons>=2);
    assert(Math.abs(geometry.left-geometry.top)<=1&&Math.abs(geometry.left-geometry.right)<=1,'Unequal edges '+JSON.stringify(geometry));
