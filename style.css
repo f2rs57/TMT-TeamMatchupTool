@@ -818,3 +818,12 @@ html body main>header #profileName>.r02-status[data-local-cache=false] .r02-glyp
  html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>:is(.r02-pseudo,.tmt-player-name){align-self:flex-end;}
  html body:not(.invite-mode) main>header:not([data-lang-compact]) #profileName>.r02-status[data-local-cache=false] .r02-glyph{top:auto;bottom:0;}
 }
+
+
+/* Clear the original corner ornaments without changing the header's internal alignment. */
+@media(max-width:1320px){
+ html body:not(.workspace-focused) main > header{margin-block-start:60px!important;}
+}
+@media(max-width:480px){
+ html body:not(.workspace-focused) main > header{margin-block-start:30px!important;}
+}

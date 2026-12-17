@@ -35,6 +35,9 @@ function draftRound(){const k=roundKey();if(!roundDrafts.has(k))roundDrafts.set(
 function readRoundForm(){const d=draftRound();for(const k of ['deploy','primary'])d[k]=$(k).value;return d;}
 function renderRound(){const r=round(),d=roundDrafts.get(roundKey())||roundValues(r),editable=!!(r&&!data.admin&&who()?.role==='captain'&&!matrixMode&&(localDemo||data.teamScenariosAvailable)&&!scenarioBusy&&!ctxBlocked&&!recoveryBlocked);for(const k of ['deploy','primary']){const list=scenarios[k],v=d[k]||'';options(k,[...new Set([...list,...(v?[v]:[])])].map(x=>[x,scenarioLabel(x)]),v);$(k).disabled=!editable;} $('scenarioState').textContent=!localDemo&&who()?.role==='captain'&&!data.teamScenariosAvailable?TMTI18n.t("Configuration serveur indisponible : migration SQL 09 nécessaire."):roundDrafts.has(roundKey())?TMTI18n.t("Modifications non enregistrées"):'';if(scenarioOp())$('scenarioState').textContent=TMTI18n.t(ctxConflicts.has(scenarioOpKey())?'Conflit de synchronisation':'Modifications en attente de synchronisation');$('discardScenario').hidden=!scenarioOp()||!ctxConflicts.has(scenarioOpKey());$('saveRound').hidden=matrixMode||data.admin||who()?.role!=='captain';$('saveRound').disabled=!editable||(!roundDrafts.has(roundKey())&&!ctxConflicts.has(scenarioOpKey()))||!d.deploy||!d.primary;renderPlayerRoundReadout();updateRoundValidation();if($('nextRound'))$('nextRound').disabled=nextWorkspaceRound()===null;}
 const params=new URLSearchParams(location.hash.slice(1));
+const entryQuery=new URLSearchParams(location.search);
+const adminRoute=entryQuery.get('admin')==='1';
+const adminLoginRequested=adminRoute&&entryQuery.get('login')==='1';
 // R36: tab-scoped administrator preview. An absent/invalid snapshot fails closed.
 const adminPreviewRequested=params.has('admin-preview');
 const adminPreviewId=adminPreviewRequested&&/^[a-f0-9-]{36}$/i.test(params.get('admin-preview')||'')&&!['local','sandbox','invite','join','view','offline-demo'].some(k=>params.has(k))?params.get('admin-preview'):null;
@@ -139,7 +142,9 @@ function removeCachedData(){const k=cacheKey();(dynamicDemo?demoStorage():localS
 
 function read(k,d){if(localDemo){const raw=localDemoStorage().getItem(localDemoPrefix()+k);if(raw!==null)return JSON.parse(raw)??d;return d;}const isQueue=k.startsWith(prefix+'queue:');try{const result=JSON.parse((localDemo?sessionStorage:dynamicDemo?demoStorage():localStorage).getItem(localDemo?prefix+'demo:'+localDemo+':'+k:dynamicDemo?demoNamespace()+k:k))??d;if(isQueue){if(!result||typeof result!=='object'||Array.isArray(result))throw Error('Invalid queue');off01QueueReadFailed=false;}return result}catch{if(isQueue)off01QueueReadFailed=true;return d}}
 function write(k,v){if(localDemo){localDemoStorage().setItem(localDemoPrefix()+k,JSON.stringify(v));demoMemory.set(k,structuredClone(v));return;}(dynamicDemo?demoStorage():localStorage).setItem(dynamicDemo?demoNamespace()+k:k,JSON.stringify(v));off02Schedule(k)}
-let session=retiredLocalDemo?null:localDemo?{user:{id:'local-'+localDemo,is_anonymous:true},access_token:'local-only'}:read(sessionKey,null),data=null,context={},queue={},busy=false,flushing=false,online=!!localDemo;
+const initialSession=retiredLocalDemo||localDemo?null:read(sessionKey,null);
+const publicLanding=prodHost()&&!adminRoute&&!location.hash&&initialSession?.user?.is_anonymous!==true;
+let session=publicLanding||retiredLocalDemo?null:localDemo?{user:{id:'local-'+localDemo,is_anonymous:true},access_token:'local-only'}:initialSession,data=null,context={},queue={},busy=false,flushing=false,online=!!localDemo;
 // Reserve the authenticated mobile header geometry before the first async migration frame.
 if(!retiredLocalDemo&&(session||dynamicDemo))document.body.classList.add('tmt-header-pending');
 // Status messages are transient, outside the page flow, on every screen.
@@ -745,7 +750,19 @@ async function checkInvitationSession(){
  if(!session)return;
  if(await rpc('t9a_is_admin'))throw Error(TMTI18n.t("Session administrateur : ouvre ce lien dans une fenêtre de navigation privée. Ta session administrateur reste intacte."));
 }
-async function openTeamLink(){if(!teamToken||profileBusy)return;profileBusy=true;try{if(!/^[a-f0-9]{64}$/.test(teamToken))throw Error(TMTI18n.t("Lien invalide"));await checkInvitationSession();if(!session)await acceptSession(await auth('signup',{data:{}}));const rows=await rpc('t9a_team_link_profiles',{p_token:teamToken});if(!rows.length)throw Error(TMTI18n.t("Aucun profil disponible"));if(rows[0].already_member){await resumeAccess(null,rows[0].player_id);location.replace(location.pathname+location.search);return;}$('profileTournament').textContent=rows[0].tournament_name;$('profileTeam').textContent=rows[0].team_name;$('profileGrid').replaceChildren();for(const p of rows){const item=el('div',null,'profile'),b=el('button',null,'emblem');b.append(iconFor(p));b.setAttribute('aria-label',TMTI18n.t("Rejoindre comme ")+(p.nickname||p.name));b.disabled=!p.available;b.onclick=()=>action(async()=>{for(const n of $('profileGrid').querySelectorAll('button'))n.disabled=true;try{await rpc('t9a_claim_team_profile',{p_token:teamToken,p_player:p.player_id});await resumeAccess(null,p.player_id);location.replace(location.pathname+location.search)}catch(e){profileBusy=false;await openTeamLink();throw e}});item.append(b,playerNameNode(p,'strong','',!p.available),el('small',factionLabel(p.faction)+(p.available?'':TMTI18n.t(" · Capitaine"))));$('profileGrid').append(item)}$('chooseProfile').hidden=false;$('join').hidden=true;notify('')}catch(e){$('join').hidden=false;$('chooseProfile').hidden=true;notify(e.message)}finally{profileBusy=false}}
+function acknowledgePlayerPrivacy(){
+ const dialog=$('playerPrivacyDialog');
+ if(dialog.open)return Promise.resolve(false);
+ const notice=new URL('./privacy.html',location.href);
+ notice.searchParams.set('lang',TMTI18n.lang);
+ $('playerPrivacyNotice').href=notice.href;
+ dialog.returnValue='declined';
+ return new Promise(resolve=>{
+  dialog.showModal();
+  dialog.addEventListener('close',()=>resolve(dialog.returnValue==='accepted'),{once:true});
+ });
+}
+async function openTeamLink(){if(!teamToken||profileBusy)return;profileBusy=true;try{if(!/^[a-f0-9]{64}$/.test(teamToken))throw Error(TMTI18n.t("Lien invalide"));await checkInvitationSession();if(!session)await acceptSession(await auth('signup',{data:{}}));const rows=await rpc('t9a_team_link_profiles',{p_token:teamToken});if(!rows.length)throw Error(TMTI18n.t("Aucun profil disponible"));if(rows[0].already_member){await resumeAccess(null,rows[0].player_id);location.replace(location.pathname+location.search);return;}$('profileTournament').textContent=rows[0].tournament_name;$('profileTeam').textContent=rows[0].team_name;$('profileGrid').replaceChildren();for(const p of rows){const item=el('div',null,'profile'),b=el('button',null,'emblem');b.append(iconFor(p));b.setAttribute('aria-label',TMTI18n.t("Rejoindre comme ")+(p.nickname||p.name));b.disabled=!p.available;b.onclick=()=>action(async()=>{if(!await acknowledgePlayerPrivacy()||!b.isConnected||b.disabled)return;for(const n of $('profileGrid').querySelectorAll('button'))n.disabled=true;try{await rpc('t9a_claim_team_profile',{p_token:teamToken,p_player:p.player_id});await resumeAccess(null,p.player_id);location.replace(location.pathname+location.search)}catch(e){profileBusy=false;await openTeamLink();throw e}});item.append(b,playerNameNode(p,'strong','',!p.available),el('small',factionLabel(p.faction)+(p.available?'':TMTI18n.t(" · Capitaine"))));$('profileGrid').append(item)}$('chooseProfile').hidden=false;$('join').hidden=true;notify('')}catch(e){$('join').hidden=false;$('chooseProfile').hidden=true;notify(e.message)}finally{profileBusy=false}}
 // Reprendre un tournoi existant sans modifier ses identifiants ni ses données.
 const recentContextKey=()=>prefix+'tournament-contexts:'+session?.user?.id;
 function rememberTournament(){if(!matrixMode&&context.t&&session){const saved=read(recentContextKey(),{});saved[context.t]={...context};write(recentContextKey(),saved);}}
@@ -1023,7 +1040,7 @@ function renderInitialCaptainProfile(w){
  }
  document.body.classList.remove('team-workspace','captain-workspace','admin-workspace','workspace-focused');document.body.removeAttribute('data-workspace-view');window.PairingUI?.refresh();status();return true;
 }
-function show(){queueMicrotask(()=>window.TMTStats?.sync());window.TMT014?.syncReportBadge();const logged=!!session; $('login').hidden=logged||!!inviteToken||!!teamToken;$('join').hidden=(!inviteToken&&!teamToken)||matrixMode||!$('chooseProfile').hidden;$('app').hidden=!logged||!data||!!inviteToken||!!teamToken;$('refresh').hidden=!logged||!!teamToken||!!inviteToken;$('logout').hidden=!logged||matrixMode||!!teamToken||!!inviteToken;document.body.classList.toggle('invite-mode',!!teamToken||!!inviteToken);status();window.TMTPublicDemo?.sync();if(!logged||!data||inviteToken||teamToken){document.body.classList.remove('team-workspace','captain-workspace','admin-workspace','workspace-focused');document.body.removeAttribute('data-workspace-view');window.PairingUI?.refresh();return;}
+function show(){if(publicLanding){window.TMTPublicDemo?.sync();return;}queueMicrotask(()=>window.TMTStats?.sync());window.TMT014?.syncReportBadge();const logged=!!session&&!loggingIn&&(!adminRoute||data?.admin===true); $('login').hidden=logged||!!inviteToken||!!teamToken;$('join').hidden=(!inviteToken&&!teamToken)||matrixMode||!$('chooseProfile').hidden;$('app').hidden=!logged||!data||!!inviteToken||!!teamToken;$('refresh').hidden=!logged||!!teamToken||!!inviteToken;$('logout').hidden=!logged||matrixMode||!!teamToken||!!inviteToken;document.body.classList.toggle('invite-mode',!!teamToken||!!inviteToken);status();window.TMTPublicDemo?.sync();if(!logged||!data||inviteToken||teamToken){document.body.classList.remove('team-workspace','captain-workspace','admin-workspace','workspace-focused');document.body.removeAttribute('data-workspace-view');window.PairingUI?.refresh();return;}
  $('admin').hidden=matrixMode||!data.admin;$('contextSection').hidden=false;
  const visible=visibleTournaments();if(data.admin&&context.t&&!visible.some(t=>t.id===context.t))context={t:'',team:'',r:'1',away:''};context.t=options('tournament',visible.map(t=>[t.id,t.name]),context.t);if(!context.t&&visible.length===1){const id=visible[0].id;const saved=read(recentContextKey(),{})[id];context=saved?{...saved}:{t:id,r:'1'};$('tournament').value=id}renderTournamentList();renderDemoList();$('currentTournamentTitle').hidden=!data.admin||!tour();$('currentTournamentTitle').textContent=tour()?.name||'';updateManagerButtons();
  const available=teams().filter(t=>data.admin||data.members.some(m=>m.team_id===t.id&&m.user_id===session.user.id));context.team=options('team',available.map(t=>[t.id,t.name]),context.team);if(!context.team&&available.length===1){context.team=available[0].id;$('team').value=context.team}
@@ -1156,9 +1173,9 @@ function loginFeedback(message=''){const e=$('loginFeedback');e.textContent=mess
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();if(loggingIn||!$('loginForm').reportValidity())return;
  loggingIn=true;updateFormButtons();loginFeedback(TMTI18n.t('Connexion en cours…'));notify('');
- try{const j=await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});$('password').value='';$('email').value='';await acceptSession(j);await reload();loginFeedback();}
+ try{const j=await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});$('password').value='';$('email').value='';await acceptSession(j);if(adminRoute)data=null;await reload();if(adminRoute&&data?.admin===true&&adminLoginRequested){const u=new URL(location.href);u.searchParams.delete('login');history.replaceState(history.state,'',u.href);}if(adminRoute&&data?.admin===false)loginFeedback(TMTI18n.t('Accès refusé.'));else if(data)loginFeedback();}
  catch(error){loginFeedback(error.message||String(error));}
- finally{loggingIn=false;updateFormButtons();}
+ finally{loggingIn=false;show();updateFormButtons();}
 };
 $('loginForm').addEventListener('input',()=>{if(!loggingIn)loginFeedback();});
 $('accept').onclick=()=>{if(teamToken){void openTeamLink();return;}return action(async()=>{if(!/^[a-f0-9]{64}$/.test(inviteToken))throw Error(TMTI18n.t("Lien invalide"));await checkInvitationSession();if(params.has('demo')&&session&&!session.user.is_anonymous)throw Error(TMTI18n.t("Ouvre le lien de démonstration dans une fenêtre de navigation privée pour conserver ta session administrateur."));if(!session){await acceptSession(await auth('signup',{data:{}}))}const joined=await rpc('t9a_redeem_invitation',{p_token:inviteToken});await resumeAccess(joined?.[0]?.team_id,joined?.[0]?.player_id);location.replace(location.pathname+location.search)});};
@@ -1242,7 +1259,23 @@ function renderPreviewSharedLink(){
 function showLink(type,token){const u=new URL(location.href);u.hash=new URLSearchParams({[type]:token,...(tour()?.demo_number!=null?{demo:demoId(tour().demo_number)}:{})}).toString();$('inviteLink').value=u.href;$('inviteResult').hidden=false;if(type==='join'){r48SharedLinks.set(r48LinkKey(),{url:u.href});renderSharedLinkStatus();}notify(TMTI18n.t("Lien créé. Copie-le maintenant."))}
 $('inviteCaptain').onclick=()=>action(async()=>{if(!adminLinkMode()||$('inviteCaptain').disabled)return;const selected=linkTeam;if(!confirm((linkStatuses.get(selected)===true?TMTI18n.t("Renouveler le lien d’équipe pour "):TMTI18n.t("Générer un lien d’équipe pour "))+(data.teams.find(t=>t.id===selected)?.name||TMTI18n.t("cette équipe"))+TMTI18n.t(" ? Le précédent lien sera désactivé. Les accès actifs, les rencontres et les estimations synchronisées sont conservés.")))return;linkBusy=true;linkStatusEpoch++;linkStatusBusy=false;adminButtonStates();renderAdminAccessList();try{const j=await rpc('t9a_create_captain_link',{p_team:selected});if(!j?.[0]?.token)throw Error(TMTI18n.t("Lien non confirmé par le serveur."));const u=new URL(location.href);u.hash=new URLSearchParams({invite:j[0].token}).toString();captainLinks.set(selected,u.href);linkStatuses.set(selected,true);showAdminLink();notify(TMTI18n.t("Lien créé. Tu peux le récupérer dans Détails."));}finally{linkBusy=false;$('linkStatusNotice').textContent='';renderAdminLinkSelectors();renderMembers();updateManagerButtons();}});
 $('revokeCaptain').onclick=()=>action(async()=>{if(!adminLinkMode()||$('revokeCaptain').disabled)return;const selected=linkTeam;if(!confirm(TMTI18n.t("Désactiver le lien d’équipe pour ")+(data.teams.find(t=>t.id===selected)?.name||TMTI18n.t("cette équipe"))+TMTI18n.t(" ? Les accès déjà actifs restent valables ; révoque le membre pour les retirer.")))return;linkBusy=true;linkStatusEpoch++;linkStatusBusy=false;adminButtonStates();renderAdminAccessList();try{await rpc('t9a_revoke_captain_link',{p_team:selected});captainLinks.delete(selected);linkStatuses.set(selected,false);showAdminLink();notify(TMTI18n.t("Lien d’équipe désactivé."));}finally{linkBusy=false;$('linkStatusNotice').textContent='';renderAdminLinkSelectors();renderMembers();updateManagerButtons();}});
-$('inviteTeam').onclick=()=>action(async()=>{if(adminPreviewRequested){if(who()?.role!=='captain')return;write('preview-shared-link','https://example.invalid/tmt#demo-link='+uid());renderPreviewSharedLink();return;}if(localDemo)return;const p=$('captainPlayer').value;if(!p)throw Error(TMTI18n.t("Sélectionne ton profil de capitaine."));if(!confirm(TMTI18n.t("Créer un nouveau lien commun ? Le précédent lien sera désactivé. Les profils et les estimations synchronisées restent conservés.")))return;const j=await rpc('t9a_create_shared_link',{p_team:context.team,p_captain:p});await reload();showLink('join',j[0].token)});
+$('inviteTeam').onclick=()=>action(async()=>{
+ const preview=adminPreviewRequested;
+ if(preview?who()?.role!=='captain':localDemo)return;
+ const player=$('captainPlayer').value;
+ if(!preview&&!player)throw Error(TMTI18n.t("Sélectionne ton profil de capitaine."));
+ const create=TMTI18n.t("Créer un nouveau lien commun ? Le précédent lien sera désactivé. Les profils et les estimations synchronisées restent conservés.");
+ const privacy=TMTI18n.t("En confirmant, tu t’engages à transmettre le lien Confidentialité de TMT à tous les joueurs de ton équipe avec le lien commun.");
+ if(!confirm(create+'\n\n'+privacy))return;
+ if(preview){
+  write('preview-shared-link','https://example.invalid/tmt#demo-link='+uid());
+  renderPreviewSharedLink();
+  return;
+ }
+ const result=await rpc('t9a_create_shared_link',{p_team:context.team,p_captain:player});
+ await reload();
+ showLink('join',result[0].token);
+});
 $('revokeTeam').onclick=()=>action(async()=>{if(adminPreviewRequested){if(who()?.role!=='captain'||!previewSharedLink())return;if(!confirm(TMTI18n.t("Désactiver le lien commun ? Les accès déjà activés restent actifs.")))return;write('preview-shared-link','');renderPreviewSharedLink();return;}if(localDemo)return;if(confirm(TMTI18n.t("Désactiver le lien commun ? Les accès déjà activés restent actifs."))){await rpc('t9a_revoke_shared_link',{p_team:context.team});r48SharedLinks.set(r48LinkKey(),{url:''});renderSharedLinkStatus();notify(TMTI18n.t("Lien commun désactivé."))}});
 $('copyLink').onclick=()=>action(async()=>{const url=data?.admin?await retrieveCaptainLink(linkTeam):$('inviteLink').value;if(!url)throw Error(TMTI18n.t("Lien indisponible."));await navigator.clipboard.writeText(url);notify(TMTI18n.t("Lien copié."))});
 // Gestion administrative : les politiques RLS existantes autorisent les opérations.
@@ -1308,6 +1341,7 @@ function startAdminPreview(){
  }catch(e){recoveryStarting=false;demoUnavailable=true;data=null;migrationScreen(TMTI18n.t('Aperçu indisponible : relance le test depuis l’administration.'));$('demoUnavailableExit').textContent=TMTI18n.t('Fermer le test');$('demoUnavailableExit').onclick=closeAdminPreview;}
 }
 async function startMigratedApplication(){
+ if(publicLanding){recoveryStarting=false;show();return;}
  if(adminPreviewRequested){startAdminPreview();return;}
  if(localDemo&&prodHost()){try{const seed=TMTOfflineDemo.build(localDemoSize);if(!read(cacheKey(),null)){write(cacheKey(),seed.data);write(contextKey(),seed.context);}loadLocal();if(!data||data.admin!==false||data.members?.[0]?.user_id!==session.user.id)throw Error('Invalid offline demo');context={...seed.context,...context};recoveryStarting=false;show();}catch(e){recoveryStarting=false;demoUnavailable=true;migrationScreen(TMTI18n.t('Stockage local indisponible : estimation non enregistrée.'));}return;}
  if(retiredLocalDemo){recoveryStarting=false;showRetiredDemo();return;}
@@ -1318,9 +1352,9 @@ async function startMigratedApplication(){
  try{
   const result=await TMTMigration.run({base:BASE,prefix,storage:localStorage,tabStorage:sessionStorage,demoToken:dynamicDemo,hostOK:prodHost(),online:navigator.onLine,locks:navigator.locks,request,loadSnapshot:migrationSnapshot,recovery:TMTRecovery});
   if(dynamicDemo){if(result.state==='foreign-or-unverifiable')throw Error('Legacy demo identity ambiguous');await prepareHostedStorage();}
-  else session=read(sessionKey,null);
+  else session=adminLoginRequested?null:read(sessionKey,null);
   $('demoUnavailable').hidden=true;$('demoUnavailableExit').hidden=false;recoveryStarting=false;
-  if(dynamicDemo)await startDynamicDemo();else if(teamToken){show();await openTeamLink();}else if(session){await initRecovery();loadLocal();show();if(!inviteToken)await reload();}else show();
+  if(dynamicDemo)await startDynamicDemo();else if(teamToken){show();await openTeamLink();}else if(session){await initRecovery();loadLocal();if(adminRoute)data=null;else show();if(!inviteToken)await reload();}else show();
   if(result.state==='orphaned'||result.state==='migrated'&&result.skipped)notify(TMTI18n.t('Certaines données anciennes restent conservées sans import automatique.'));
  }catch(e){if(dynamicDemo&&explicitAccessDenial(e))rememberDemoDenial();demoUnavailable=true;data=null;session=null;migrationScreen(TMTI18n.t('Migration suspendue : reconnecte ce navigateur et réessaie. Les données anciennes sont conservées. Ne vide pas le stockage.'));console.warn('TMT legacy migration blocked',e?.name||'Error');}finally{recoveryStarting=false;}
 }
