@@ -1,6 +1,7 @@
 /* Browser acceptance tests against the exact checked-out PREPROD code.
  * All HTTP requests intercepted; no real backend, account or data. */
 const {chromium}=require('playwright');
+const {upperCornerGeometry}=require('./upper-corner-geometry.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
 const near=(a,b,tol=1.5)=>assert(Math.abs(a-b)<=tol,JSON.stringify({a,b,tol}));
@@ -41,6 +42,7 @@ async function check(browser,width,height){
   assert.equal(await page.evaluate(()=>typeof TMTPreprod),'undefined');
   assert(await page.evaluate(()=>!('serviceWorker' in navigator)),'Service worker API must be disabled only for this UI suite');
   await page.locator('#publicDemo .a27-card').first().waitFor({state:'visible',timeout:15000});
+  await upperCornerGeometry(page,'home');
   const cards=page.locator('#publicDemo .a27-card input');
   assert.deepEqual(await cards.evaluateAll(es=>es.map(e=>e.value)),['offline:8','offline:6']);
   for(const size of [6,8])assert(await page.locator('#publicDemo input[value="offline:'+size+'"]').isDisabled(),'Demo requires an active verified SW');
@@ -102,6 +104,7 @@ async function check(browser,width,height){
   });
   assert(durable);await ctx.setOffline(false);
   await page.locator('#tmtPublicAdminAccess').click();await page.locator('.a30-admin-back').waitFor({state:'visible'});assert(!(await page.locator('#publicDemo').isVisible()));
+  await upperCornerGeometry(page,'login');
   const submit=page.locator('#loginSubmit');assert(await submit.isEnabled(),'login submit must be reachable before autofill');
   await submit.click();assert.equal(requests.filter(x=>x[0]==='POST'&&x[1]==='/auth/v1/token').length,0);
   await page.locator('#email').fill('test@example.invalid');await page.locator('#password').fill('synthetic-password');await submit.click();

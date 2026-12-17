@@ -820,10 +820,45 @@ html body main>header #profileName>.r02-status[data-local-cache=false] .r02-glyp
 }
 
 
-/* Clear the original corner ornaments without changing the header's internal alignment. */
-@media(max-width:1320px){
- html body:not(.workspace-focused) main > header{margin-block-start:60px!important;}
+/* One boundary inset for the header, with the logo and actions on its centre line. */
+html body:not(.workspace-focused) main > #tmtMainHeader.tmt-edge-header:has(>#headerTitle){
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) max-content!important;
+ grid-template-rows:auto!important;
+ align-items:center!important;
+ column-gap:clamp(4px,1vw,12px)!important;
+ width:var(--header-frame-width)!important;
+ max-width:none!important;
+ margin:var(--header-inset-top) 0 12px var(--header-inset-left)!important;
+ padding:0 0 10px!important;
+}
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > #headerTitle{
+ grid-column:1!important;grid-row:1!important;
+ display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;
+ align-items:center!important;justify-self:stretch!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ padding:0!important;margin:0!important;
+}
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle > .tmt-brand-logo{
+ grid-column:1!important;grid-row:1!important;
+ justify-self:start!important;align-self:center!important;translate:none!important;
+}
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle > .brand-copy{
+ grid-column:2!important;grid-row:1!important;min-width:0!important;
+}
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > .header-account{
+ grid-column:2!important;grid-row:1!important;justify-self:end!important;align-self:center!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+ width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;
+}
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > .header-account :is(#tmtLang,#accountToggle,#tmtPublicAdminAccess){
+ align-self:center!important;margin-block:0!important;translate:none!important;
 }
 @media(max-width:480px){
- html body:not(.workspace-focused) main > header{margin-block-start:30px!important;}
+ html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) .brand-title h1{white-space:normal!important;}
+ html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) .brand-meta{flex-wrap:wrap!important;white-space:normal!important;}
+}
+
+html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > :is(#headerTitle,.header-account){
+ translate:var(--header-track-offset, none)!important;
 }

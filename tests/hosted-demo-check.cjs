@@ -1,6 +1,7 @@
 /* Hosted demo browser acceptance: real frontend, synthetic REST and auth only.
  * No requests to PREPROD or PROD. Exercises the 20-step guide (steps 3–20) and offline queue replay. */
 const {chromium}=require('playwright');
+const {upperCornerGeometry}=require('./upper-corner-geometry.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'..'),HOME='https://t9a.tmt-pairing.com/',API='https://yvgkebxvexsudifoaeqq.supabase.co';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),token='a'.repeat(64),account=id(1),t=id(2),own=id(3),away=id(4),m=id(5);
@@ -192,6 +193,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
     const p=await normal.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('dialog',d=>d.accept());
     await p.goto(HOME,{waitUntil:'domcontentloaded'});
     await p.locator('#teamRoster .r35-roster-row').first().waitFor({state:'visible',timeout:20000});
+    await upperCornerGeometry(p,role);
     const captain=role==='captain',ids=['tabTeam','tabRound','tabEstimates','tabSummary',...(captain?['tabPairing']:[])];
     assert.deepEqual(await p.locator('#workspaceTabs [role=tab]:visible').evaluateAll(nodes=>nodes.map(n=>n.id)),ids);
     assert.equal(await p.locator('#teamRoster .r35-roster-row').count(),6);
@@ -316,6 +318,7 @@ const tables={t9a_tournaments:[{id:t,name:'Synthetic demo',round_count:1,demo_nu
    });
    await adminPage.goto(HOME+'?admin=1',{waitUntil:'domcontentloaded'});
    await adminPage.locator('#adminTabDemos').waitFor({state:'visible',timeout:20000});
+   await upperCornerGeometry(adminPage,'administrator');
    // Header geometry: all desktop controls share one axis; the lock never displaces the chain.
    await adminPage.waitForFunction(()=>document.querySelector('#r02Status .r02-glyph svg')&&document.querySelector('#tmtLangToggle')?.getClientRects().length);
    // Measure rendered ink, including the transparent margins inside the lock SVG.

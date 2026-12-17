@@ -1,7 +1,7 @@
 name: PROD R70 targeted visual regression
 on:
   push:
-    branches: ['release/0.18.1-r70', 'hotfix/r70-login-flash', 'release/0.18.1-r72', 'release/0.18.1-r73', 'recette/prod-r76']
+    branches: ['release/0.18.1-r70', 'hotfix/r70-login-flash', 'release/0.18.1-r72', 'release/0.18.1-r73', 'recette/prod-r76', 'recette/prod-0.18.7']
 permissions:
   contents: read
 jobs:
@@ -20,11 +20,13 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install chromium
       - run: node tests/hosted-demo-check.cjs
-      - if: github.ref_name == 'recette/prod-r76'
-        name: Recette locale de la mise à jour R75
+      - if: github.ref_name == 'recette/prod-r76' || github.ref_name == 'recette/prod-0.18.7'
+        name: Recette locale de la mise à jour PROD
+        env:
+          OLD_PROD_COMMIT: ${{ github.ref_name == 'recette/prod-0.18.7' && 'a9aab1c3c5d7f1a47f3604db69eebc57a6220071' || 'b93749501239681e93dfd9deb06c4f149c54facf' }}
         run: |
           node tests/browser-check.cjs --ui-only
-          git worktree add --detach "$RUNNER_TEMP/tmt-r75-source" b93749501239681e93dfd9deb06c4f149c54facf
+          git worktree add --detach "$RUNNER_TEMP/tmt-r75-source" "$OLD_PROD_COMMIT"
           openssl req -x509 -nodes -newkey rsa:2048 -subj /CN=t9a.tmt-pairing.com -keyout "$RUNNER_TEMP/tmt-fixture-tls.key" -out "$RUNNER_TEMP/tmt-fixture-tls.pem" -days 1
           TMT_OLD_ROOT="$RUNNER_TEMP/tmt-r75-source" TMT_TLS_KEY="$RUNNER_TEMP/tmt-fixture-tls.key" TMT_TLS_CERT="$RUNNER_TEMP/tmt-fixture-tls.pem" node tests/prod-migration-check.cjs
       - uses: actions/upload-artifact@v4
