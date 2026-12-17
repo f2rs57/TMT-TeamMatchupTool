@@ -573,7 +573,8 @@ html body.a30-public-home:not(.workspace-focused) #tmtMainHeader #headerTitle .b
   grid-template-columns:minmax(0,1fr)!important;
  }
  html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle)>#headerTitle{
-  grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,1fr)!important;
+  grid-template-columns:max-content minmax(0,max-content)!important;
+  justify-content:center!important;
  }
  html body.a30-public-home:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle>.tmt-brand-logo{
   justify-self:start!important;
