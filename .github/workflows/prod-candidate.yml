@@ -1,12 +1,12 @@
 name: PROD R70 targeted visual regression
 on:
   push:
-    branches: ['release/0.18.1-r70', 'hotfix/r70-login-flash', 'release/0.18.1-r72', 'release/0.18.1-r73', 'recette/prod-r76', 'recette/versions-publiees']
+    branches: ['release/0.18.1-r70', 'hotfix/r70-login-flash', 'release/0.18.1-r72', 'release/0.18.1-r73', 'recette/prod-r76', 'recette/versions-publiees', 'recette/graphique-0.18']
 permissions:
   contents: read
 jobs:
   targeted:
-    if: github.ref_name != 'recette/versions-publiees'
+    if: github.ref_name != 'recette/versions-publiees' && github.ref_name != 'recette/graphique-0.18'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -76,3 +76,23 @@ jobs:
             }
           })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
+  public-visual:
+    if: github.ref_name == 'recette/graphique-0.18'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/published-visual-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TMT-recette-graphique-0.18.2-0.18.3
+          path: recette-visuelle/
+          if-no-files-found: warn
