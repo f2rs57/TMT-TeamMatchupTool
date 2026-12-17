@@ -3678,3 +3678,17 @@ body.tmt-real-live-guest :is(#profileIdentity,#demoPause,#demoResult,#demoGuideS
  inherits:false;
  initial-value:5%;
 }
+
+#pairingDialog .p-pairing-history > ol {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+ gap:6px 24px;
+}
+#pairingDialog .p-pairing-history > ol > li + li {margin-block-start:0;}
+#pairingDialog .p-pairing-history ul {margin-block:2px 0;}
+#pairingDialog .p-board > .p-guest-discovery {
+ display:flex;
+ justify-content:center;
+ order:4;
+ margin-block:8px;
+}

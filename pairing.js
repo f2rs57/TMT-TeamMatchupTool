@@ -1686,9 +1686,9 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
  const result=results();if((active.liveShowRecap??resultsOpen)&&s.phase!=='done')result.open=true;active.liveShowRecap=null;if(completedFocus){const rows=el('div',null,'p-completed-rows');for(const row of result.querySelectorAll('.p-result'))rows.append(row);result.querySelector('summary').after(rows);}board.append(result);
  if(s.phase==='done'){
    result.after(pairingHistory(historyOpen));
-   if(active.liveRoom?.realGuest){
-    const discovery=el('div',null,'p-controls');
-    discovery.append(button(TMTI18n.t("Découvrir TMT"),()=>location.assign(location.pathname)));
+   if(active.liveRoom?.guest){
+    const discovery=el('div',null,'p-guest-discovery');
+    discovery.append(button(TMTI18n.t("Découvrir TMT"),()=>location.assign(location.pathname),'primary'));
     board.append(discovery);
    }
    const controls=el('div',null,'p-controls');
