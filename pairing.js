@@ -103,7 +103,12 @@ function setGuestMatrix(guest){
 function score(i,j){
  if(active.liveRoom?.guest)return '';
  if(active.liveRoom?.seat===2&&!active.liveRoom.real)return labels[TMTOfflineDemo.opponentEstimate(i,j)]??'';
- return value(active.m.id,active.own[i].id,active.away[j].id);
+ const own=active.own[i],away=active.away[j];
+ const entered=value(active.m.id,own.id,away.id);
+ if(!entered&&offlineDemoSize&&active.liveDemo&&!active.liveRoom?.real){
+  return labels[TMTOfflineDemo.ownEstimate(own.display_order,away.display_order)]??'';
+ }
+ return entered;
 }
 function pairingRisk(own,away){
  return (active.liveRoom?.seat!==2||active.liveRoom.real)&&explosive(active.m.id,own.id,away.id);
@@ -1586,13 +1591,13 @@ function livePreviewLobby(){
 
 const cardToneSelector='.p-card[data-pairing-side][data-pairing-index]';
 const cardToneKey=card=>card.dataset.pairingSide+':'+card.dataset.pairingIndex;
+const cardToneEnds=new WeakMap();
 function cardTone(card){
- const style=getComputedStyle(card);
+ const style=getComputedStyle(card),image=card.querySelector('img');
  return {
-  opacity:style.opacity,
-  backgroundColor:style.backgroundColor,
-  borderColor:style.borderColor,
-  color:style.color
+  face:{opacity:style.opacity,backgroundColor:style.backgroundColor,borderColor:style.borderColor,
+   color:style.color,filter:style.filter,'--p-tint-strength':style.getPropertyValue('--p-tint-strength').trim()},
+  imageOpacity:image?getComputedStyle(image).opacity:null
  };
 }
 
@@ -1603,9 +1608,11 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
  const phaseChanged=previousBoard&&dlg.dataset.phase!==s.phase;
  const lockChanged=previousBoard&&previousBoard.dataset.ownLocked!==String(!!active.liveOwnLocked);
  const priorCardTones=new Map();
- if((phaseChanged||lockChanged)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(previousBoard&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const now=performance.now();
   for(const card of previousBoard.querySelectorAll(cardToneSelector)){
-   priorCardTones.set(cardToneKey(card),cardTone(card));
+   const end=phaseChanged||lockChanged?now+cardHighlightDuration:cardToneEnds.get(card);
+   if(end>now)priorCardTones.set(cardToneKey(card),{tone:cardTone(card),end});
   }
  }
  const retainedMatrix=reuseMatrix?previousBoard?.querySelector('.p-matrix-panel'):null;
@@ -1689,15 +1696,20 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
    controls.append(back);if(!completedFocus)controls.append(button(inWorkspace()?TMTI18n.t("Retour au résumé"):TMTI18n.t("Fermer"),close,'primary'));board.append(controls);
  }
  board.append(el('div',TMTI18n.t("✓ Sélectionnée · ✧ Recommandée (doré)"),'p-legend'),el('p',TMTI18n.t("Suivi sauvegardé sur cet appareil uniquement."),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;const newLayout=board.querySelector('.p-layout'),newCenter=board.querySelector('.p-center');if(newLayout)newLayout.scrollTop=layoutScroll;if(newCenter)newCenter.scrollTop=centerScroll;board.scrollTop=boardScroll;
- if(priorCardTones.size){
-  for(const card of board.querySelectorAll(cardToneSelector)){
-   const from=priorCardTones.get(cardToneKey(card));
-   if(!from||typeof card.animate!=='function')continue;
-   const to=cardTone(card);
-   if(Object.keys(to).some(property=>from[property]!==to[property])){
-    card.animate([from,to],{duration:cardHighlightDuration,easing:'cubic-bezier(.333,0,.667,1)'});
+ for(const card of board.querySelectorAll(cardToneSelector)){
+   const prior=priorCardTones.get(cardToneKey(card));
+   if(!prior||typeof card.animate!=='function')continue;
+   const duration=prior.end-performance.now();
+   if(duration<=0)continue;
+   const from=prior.tone,to=cardTone(card),options={duration,easing:'cubic-bezier(.333,0,.667,1)'};
+   let animated=false;
+   if(Object.keys(to.face).some(property=>from.face[property]!==to.face[property])){
+    card.animate([from.face,to.face],options);animated=true;
    }
-  }
+   if(from.imageOpacity!==null&&to.imageOpacity!==null&&from.imageOpacity!==to.imageOpacity){
+    card.querySelector('img').animate([{opacity:from.imageOpacity},{opacity:to.imageOpacity}],options);animated=true;
+   }
+   if(animated)cardToneEnds.set(card,prior.end);
  }
  updateMatrixLayout();scheduleBoardLayout();
  if(pageScroll!==null&&window.scrollY!==pageScroll)window.scrollTo({top:pageScroll,behavior:'instant'});

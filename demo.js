@@ -48,6 +48,10 @@ function TMTPracticeList(roster){
 
 /* R8: public synthetic offline fixtures. No server identities or downloaded tournament data. */
 window.TMTOfflineDemo=Object.freeze({
+ // Team Beta's fictional captain has a separate, complete set of estimates.
+ // These values never depend on edits made by the Team Alpha captain.
+ ownEstimate(i,j){return TMTPracticeEstimates[i]?.[j];},
+ opponentEstimate(i,j){return TMTPracticeEstimates[(i+3)%8]?.[(j+5)%8];},
  build(size){
   if(![6,8].includes(size))throw Error('Invalid offline demo format');
   const id=n=>'10000000-0000-4000-8000-'+String(size*1000+n).padStart(12,'0');

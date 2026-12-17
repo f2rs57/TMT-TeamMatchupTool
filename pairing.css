@@ -3672,3 +3672,9 @@ body.tmt-real-live-guest :is(#contextSection,#workspaceNavigation,#demoBanner) {
 body.tmt-real-live-guest :is(#profileIdentity,#demoPause,#demoResult,#demoGuideSetup) {
  display:none!important;
 }
+
+@property --p-tint-strength {
+ syntax:'<percentage>';
+ inherits:false;
+ initial-value:5%;
+}
