@@ -862,3 +862,8 @@ html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTit
 html body:not(.workspace-focused) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > :is(#headerTitle,.header-account){
  translate:var(--header-track-offset, none)!important;
 }
+
+
+/* Limit panning to dedicated horizontal scrollers, not the document. */
+html,html body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;}
+#tmtMainHeader{touch-action:pan-y pinch-zoom;}

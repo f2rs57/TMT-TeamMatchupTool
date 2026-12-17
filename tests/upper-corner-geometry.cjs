@@ -27,9 +27,19 @@ async function upperCornerGeometry(page,label){
     for(const i of items)clearance=Math.min(clearance,Math.max(i.left-px,px-i.right,i.top-py,py-i.bottom));
    }
   }
-  return {width:document.documentElement.clientWidth,corners:corners.map(rect),items,clearance};
+  const before=scrollX,probe=document.createElement('div');
+  probe.style.cssText='position:absolute;left:100%;top:0;width:80px;height:1px;pointer-events:none';
+  const inner=document.createElement('div');
+  inner.style.cssText='width:200px;height:1px';
+  probe.style.overflowX='auto';probe.append(inner);document.body.append(probe);
+  window.scrollTo(50,scrollY);probe.scrollLeft=50;
+  const scroll={page:scrollX,nested:probe.scrollLeft};
+  probe.remove();window.scrollTo(before,scrollY);
+  return {width:document.documentElement.clientWidth,corners:corners.map(rect),items,clearance,scroll};
  });
  assert.equal(result.corners.length,2);
+ assert.equal(result.scroll.page,0,'document must not pan sideways');
+ assert.equal(result.scroll.nested,50,'dedicated horizontal scrollers must still work');
  const logo=result.items.find(i=>i.name==='logo');
  const actions=result.items.filter(i=>i.name!=='logo');
  assert(logo&&actions.length>0);
