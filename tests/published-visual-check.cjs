@@ -18,7 +18,8 @@ async function measure(page) {
   const corners=[...document.querySelectorAll('#tmtViewportCorners > :is(.tl,.tr)')].map(box);
   const icons=[...document.querySelectorAll('main > header :is(.tmt-brand-logo,#tmtLangToggle,#accountToggle,#tmtPublicAdminAccess)')]
    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').map(box);
-  const logo=box(document.querySelector('main > header .tmt-brand-logo'));
+  const logoNode=document.querySelector('main > header .tmt-brand-logo');
+  const logo=logoNode?box(logoNode):{left:0,top:0,height:0};
   const width=document.documentElement.clientWidth;
   const top=Math.min(...icons.map(i=>i.top));
   const right=width-Math.max(...icons.map(i=>i.right));
