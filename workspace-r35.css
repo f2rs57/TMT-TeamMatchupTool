@@ -476,3 +476,71 @@ html body:not(.invite-mode) main>header[data-lang-compact] .header-account>.acco
  max-width:100%;
  height:auto;
 }
+
+/* Bound the compact account menu independently of the changing status content. */
+html body:is(.team-workspace,.admin-workspace) main>header[data-lang-compact] .header-account>.account-popup{
+ width:min(18rem,calc(100vw - 76px))!important;
+ max-width:100vw!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,1fr);
+ box-sizing:border-box;
+}
+html body:is(.team-workspace,.admin-workspace) main>header[data-lang-compact] .account-popup #profileIdentity:not([hidden]){
+ width:100%;
+ min-width:0;
+ margin-inline:0;
+}
+html body:is(.team-workspace,.admin-workspace) main>header[data-lang-compact] .account-popup #accountActions{
+ min-width:0;
+ max-width:100%;
+ flex-wrap:wrap;
+}
+
+/* Keep the four demo actions in one row, allowing only their labels to wrap. */
+@media(max-width:700px){
+ html body #admin .tmt-demo-item>.tmt-demo-actions{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  width:100%;
+  min-width:0;
+  gap:4px;
+  align-items:stretch;
+ }
+ html body #admin .tmt-demo-item>.tmt-demo-actions>button{
+  width:100%;
+  min-width:0!important;
+  height:auto!important;
+  min-height:34px!important;
+  max-height:none!important;
+  margin:0;
+  padding-inline:3px!important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:clamp(11px,3.2vw,13px);
+  line-height:1.15;
+ }
+}
+
+/* Safari's native date control needs a bounded track and a reset of its chrome. */
+html body #statsAdmin .tmt-stats-controls label:has(>input[type=date]){
+ min-inline-size:0;
+}
+html body #statsAdmin .tmt-stats-controls label>input[type=date]{
+ -webkit-appearance:none;
+ appearance:none;
+ display:block;
+ inline-size:100%;
+ min-inline-size:0;
+ max-inline-size:100%;
+ box-sizing:border-box;
+ margin-inline:0;
+}
+@media(max-width:600px){
+ html body #statsAdmin .tmt-stats-controls{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ html body #statsAdmin .tmt-stats-controls label:has(>input[type=date]){
+  grid-column:1 / -1;
+ }
+}
