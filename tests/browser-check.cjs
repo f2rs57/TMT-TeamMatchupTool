@@ -37,7 +37,7 @@ async function check(browser,width,height){
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.stack||String(e)));
  try{
   await page.goto(HOME,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('#tmtReleaseLabel').textContent(),'Version Beta 0.18.1');
+  assert.equal(await page.locator('#tmtReleaseLabel').textContent(),'Version Beta '+JSON.parse(fs.readFileSync(path.join(ROOT,'release.json'),'utf8')).version);
   assert.equal(await page.evaluate(()=>typeof TMTPreprod),'undefined');
   assert(await page.evaluate(()=>!('serviceWorker' in navigator)),'Service worker API must be disabled only for this UI suite');
   await page.locator('#publicDemo .a27-card').first().waitFor({state:'visible',timeout:15000});
