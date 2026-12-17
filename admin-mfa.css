@@ -1,0 +1,29 @@
+#tmtAdminMfa{position:fixed;inset:0 auto 0 max(12px,calc((100vw - 440px)/2));min-width:0;min-height:0;width:min(440px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);height:fit-content;overflow:auto;box-sizing:border-box;margin:auto 0;padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px #30271935;font:14px/1.45 "TMT Lato",Arial,sans-serif}
+#tmtAdminMfa::backdrop{background:#39332b70}
+#tmtAdminMfa [hidden]{display:none!important}
+#tmtAdminMfa h2{font-size:clamp(20px,5vw,25px);line-height:1.2;margin:0 0 12px;overflow-wrap:anywhere}
+#tmtAdminMfa p{margin:0 0 12px;line-height:1.4}
+#tmtAdminMfa .mfa-pending,#tmtAdminMfa .mfa-status{color:#8a491a}
+#tmtAdminMfa .mfa-status:empty{display:none}
+#tmtAdminMfa .mfa-status{margin:10px 0 0}
+#tmtAdminMfa button,#tmtAdminMfa input,#tmtAdminMfa select{height:44px;min-height:44px;max-height:44px;box-sizing:border-box;margin:0;padding:0 12px;font:inherit;line-height:normal;border-radius:8px;align-self:stretch}
+#tmtAdminMfa button{white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+#tmtAdminMfa>button{width:100%;height:auto;max-height:none;min-height:44px;padding:8px 12px}
+#tmtAdminMfa .mfa-scan{display:grid;justify-items:center;gap:12px;margin:12px 0 16px}
+#tmtAdminMfa .mfa-scan img{display:block;width:min(192px,100%);height:auto;aspect-ratio:1;object-fit:contain;background:white;padding:8px;border:1px solid var(--line);border-radius:8px}
+#tmtAdminMfa .mfa-manual{width:100%;height:auto;max-height:none;min-height:44px;padding:8px 12px;background:transparent}
+#tmtAdminMfa .mfa-secret{width:100%;padding:10px;margin:0;background:var(--raised);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;text-align:center;user-select:all;font:12px/1.6 monospace}
+#tmtAdminMfa .mfa-warning{font-size:12px;color:var(--muted);text-align:center;margin:0}
+#tmtAdminMfa form{display:grid;gap:6px;margin:0}
+#tmtAdminMfa label{display:block;margin:0;font-weight:600}
+#tmtAdminMfa>select{width:100%;margin:6px 0 14px}
+#tmtAdminMfa .mfa-code-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto);gap:10px;align-items:stretch}
+#tmtAdminMfa .mfa-code-row input{width:100%;min-width:0;text-align:center;letter-spacing:.25em;font-size:18px;font-variant-numeric:tabular-nums}
+#tmtAdminMfa .mfa-code-row button{min-width:0}
+#tmtAdminMfa .mfa-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#tmtAdminMfa .mfa-actions button{min-width:100px}
+@media(max-width:360px){#tmtAdminMfa{padding:16px}#tmtAdminMfa .mfa-code-row{grid-template-columns:minmax(0,1fr) minmax(84px,auto);gap:8px}#tmtAdminMfa .mfa-code-row button{padding:0 8px}#tmtAdminMfa .mfa-scan img{width:min(168px,100%)}}
+#tmtAdminMfa .mfa-copy-row{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#tmtAdminMfa .mfa-copy-row button{width:100%;height:auto;max-height:none;min-height:44px;padding:8px 10px;line-height:1.2}
+#tmtAdminMfa .mfa-mobile-help{width:100%;font-size:13px;margin:0;text-align:left}
+@media(max-width:360px){#tmtAdminMfa .mfa-copy-row{gap:8px}#tmtAdminMfa .mfa-copy-row button{padding:8px 6px}}
