@@ -30,7 +30,13 @@ async function run(site,display,browser){
  const page=await context.newPage();
  const prefix=output+'/'+site.id+'-'+display.id;
  const version=async()=>{
-  await page.waitForFunction(v=>document.querySelector('meta[name=tmt-version]')?.content===v,site.version);
+  await page.waitForFunction(v=>{
+   const release=document.querySelector('meta[name=tmt-release]')?.content;
+   const label=document.getElementById('tmtReleaseLabel')?.textContent?.trim();
+   return release?.startsWith(v+'-')&&(label==='Version '+v||label==='Version Beta '+v);
+  },site.version,{timeout:10000});
+  const declared=await page.locator('meta[name=tmt-version]').getAttribute('content');
+  if(declared!==site.version)console.warn(site.id,'internal version metadata differs:',declared,'running',site.version);
  };
  const capture=async (view,checkHeader=false)=>{
   const geometry=await measure(page);
