@@ -1343,7 +1343,7 @@ function startAdminPreview(){
 async function startMigratedApplication(){
  if(publicLanding){recoveryStarting=false;show();return;}
  if(adminPreviewRequested){startAdminPreview();return;}
- if(localDemo&&prodHost()){try{const seed=TMTOfflineDemo.build(localDemoSize);if(!read(cacheKey(),null)){write(cacheKey(),seed.data);write(contextKey(),seed.context);}loadLocal();if(!data||data.admin!==false||data.members?.[0]?.user_id!==session.user.id)throw Error('Invalid offline demo');context={...seed.context,...context};recoveryStarting=false;show();}catch(e){recoveryStarting=false;demoUnavailable=true;migrationScreen(TMTI18n.t('Stockage local indisponible : estimation non enregistrée.'));}return;}
+ if(localDemo&&prodHost()){try{const seed=TMTOfflineDemo.build(localDemoSize);if(!read(cacheKey(),null)){write(cacheKey(),seed.data);write(contextKey(),seed.context);}loadLocal();if(!data||data.admin!==false||data.members?.[0]?.user_id!==session.user.id)throw Error('Invalid offline demo');context={...seed.context,...context};recoveryStarting=false;show();if([6,8].includes(offlineDemoSize)&&params.has('live-room'))selectWorkspaceTab('pairing');}catch(e){recoveryStarting=false;demoUnavailable=true;migrationScreen(TMTI18n.t('Stockage local indisponible : estimation non enregistrée.'));}return;}
  if(retiredLocalDemo){recoveryStarting=false;showRetiredDemo();return;}
  if(!prodHost()){recoveryStarting=false;demoUnavailable=true;migrationScreen(TMTI18n.t('Adresse TMT non autorisée. Ouvre le site officiel.'));return;}
  // Do not expose login or auto-create an anonymous profile while legacy recovery is pending.
