@@ -1542,10 +1542,6 @@ function nrPeriod(){
 function nrLocalDay(){
  const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
-function nrCountryLabel(country){
- if(!/^[A-Z]{2}$/.test(country))return country;
- return new Intl.DisplayNames([TMTI18n.locale||'fr'],{type:'region'}).of(country)||country;
-}
 function nrImportControls(){
  const enabled=!!data?.admin&&online&&!nrImportBusy&&!importing;
  $('nrImportSearch').disabled=!enabled||!$('nrImportYear').validity.valid;
@@ -1558,7 +1554,7 @@ function nrClearSelection(){
  nrSelected=null;$('nrImportSelection').hidden=true;$('nrImportSelectedName').textContent='';
 }
 function renderNrResults(events){
- const host=$('nrImportResults');host.replaceChildren();
+ const host=$('nrImportResults');host.replaceChildren();host.scrollTop=0;
  let month='',group;
  const locale=TMTI18n.locale||'fr';
  for(const event of events){
@@ -1569,8 +1565,7 @@ function renderNrResults(events){
   }
   const row=el('label',null,'nr-search-result'),radio=el('input');radio.type='radio';radio.name='nrTournamentResult';radio.value=event.id;
   const day=el('span',String(date.getUTCDate()),'nr-search-date');day.prepend(radio);
-  const body=el('span');body.append(el('strong',event.name),
-   el('small',event.country?nrCountryLabel(event.country):TMTI18n.t('Pays non renseigné')));
+  const body=el('strong',event.name);
   radio.addEventListener('change',()=>{
    nrSelected=event;$('nrImportSelectedName').textContent=event.name;$('nrImportSelection').hidden=false;nrImportControls();
   });
@@ -1601,15 +1596,9 @@ async function searchNrTournaments(page){
  nrImportBusy=true;nrClearSelection();$('nrImportResults').replaceChildren();$('nrImportNavigation').hidden=true;
  nrImportControls();nrNotice('Recherche en cours…');
  try{
-  const filter=$('nrImportCountry'),country=filter.value;
   const status=document.querySelector('[name="nrImportStatus"]:checked').value;
-  const result=await nrImportRequest({action:'list',...nrPeriod(),page,country,status,today:nrLocalDay(),
+  const result=await nrImportRequest({action:'list',...nrPeriod(),page,status,today:nrLocalDay(),
    name:$('nrImportName').value.trim(),oldest:$('nrImportOrder').value==='oldest'});
-  const countries=[...new Set([...result.countries,...(country&&country!=='unknown'?[country]:[])])];
-  countries.sort((a,b)=>nrCountryLabel(a).localeCompare(nrCountryLabel(b),TMTI18n.locale));
-  filter.replaceChildren(new Option(TMTI18n.t('Tous les pays'),''),...countries.map(c=>new Option(nrCountryLabel(c),c)),new Option(TMTI18n.t('Pays non renseigné'),'unknown'));
-  filter.value=country;
-  $('nrCountryHelp').textContent=countries.length?'':TMTI18n.t('New Recruit ne fournit aucun pays pour ces résultats.');
   renderNrResults(result.tournaments);
   nrImportPage=page;nrImportMore=page*50<result.total;
   $('nrImportNavigation').hidden=page===1&&!nrImportMore;
@@ -1623,9 +1612,9 @@ function parseNrTournament(result){
  for(const team of result.teams){
   if(!team.name.trim()||!team.players.length)throw Error('Une équipe New Recruit est vide ou sans nom.');
   for(const player of team.players){
-   if(!player.name.trim()||player.lists.length!==1)throw Error(player.name+' · Une liste complète et unique est nécessaire.');
+   if(!player.name.trim()||player.lists.length!==1)throw Error(player.name+' · '+TMTI18n.t('Une liste complète et unique est nécessaire.'));
    const parsed=parse(player.lists[0],player.name,team.name);
-   if(parsed.players.length!==1)throw Error(player.name+' · Plusieurs listes reconnues.');
+   if(parsed.players.length!==1)throw Error(player.name+' · '+TMTI18n.t('Plusieurs listes reconnues.'));
    players.push({...parsed.players[0],team:team.name,name:player.name});
    warnings.push(...parsed.warnings);
   }
