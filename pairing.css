@@ -3702,3 +3702,46 @@ html body main > header #profileName > .r02-status[data-state=ready] .r02-glyph 
 #pairingDialog .p-live-presence-team[data-connected=true] svg {
  filter:drop-shadow(0 0 1px #68de49);
 }
+
+#admin #importTournamentContent .nr-import-options {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+#admin #importTournamentContent .nr-import-option {
+ min-width:0;
+ padding:12px;
+ border:1px solid var(--line);
+ border-radius:8px;
+}
+#admin #importTournamentContent .nr-import-option h3 {margin:0 0 10px;}
+#admin #importTournamentContent .nr-import-actions {flex-wrap:wrap;margin-top:12px;}
+#nrImportNotice:empty {display:none;}
+@media (max-width:900px) {
+ #admin #importTournamentContent .nr-import-options {grid-template-columns:1fr;}
+}
+
+html body main > header #profileName > #r02Status,
+html body main > header #profileName > #r02Status .r02-glyph,
+html body main > header #profileName > #r02Status .r02-glyph svg {
+ background:none!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+html body main > header #profileName > #r02Status::before,
+html body main > header #profileName > #r02Status::after,
+html body main > header #profileName > #r02Status .r02-glyph::before,
+html body main > header #profileName > #r02Status .r02-glyph::after {content:none!important;}
+html body main > header #profileName > #r02Status .r02-glyph svg {
+ filter:none;
+ overflow:visible;
+}
+html body main > header #profileName > #r02Status:not([data-state=local]) .r02-glyph svg > g {
+ filter:drop-shadow(0 0 1px var(--r02-glow,transparent));
+}
+html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph svg > g {
+ filter:drop-shadow(0 0 2px #68de49) drop-shadow(0 0 4px #8cf545);
+}
+
+#tmtMainHeader .tmt-brand-logo[role=button] {cursor:pointer;}
+#tmtMainHeader .tmt-brand-logo[role=button]:focus-visible {outline:2px solid #827969;outline-offset:3px;}
