@@ -53,7 +53,7 @@ window.TMTOfflineDemo=Object.freeze({
  ownEstimate(i,j){return TMTPracticeEstimates[i]?.[j];},
  opponentEstimate(i,j){return TMTPracticeEstimates[(i+3)%8]?.[(j+5)%8];},
  build(size){
-  if(![6,8].includes(size))throw Error('Invalid offline demo format');
+  if(![3,6,8].includes(size))throw Error('Invalid offline demo format');
   const id=n=>'10000000-0000-4000-8000-'+String(size*1000+n).padStart(12,'0');
   const account='local-offline-v1-'+size, t=id(1), own=id(2), away=id(3), m=id(4);
   const players=[own,away].flatMap((side,k)=>Array.from({length:size},(_,i)=>{
@@ -62,6 +62,6 @@ window.TMTOfflineDemo=Object.freeze({
   }));
   const ours=players.filter(p=>p.team_id===own),theirs=players.filter(p=>p.team_id===away),labels=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
   const estimates=ours.flatMap((p,i)=>theirs.filter((q,j)=>!(j===0&&(i===0||i===1))).map((q)=>{const j=q.display_order;return {matchup_id:m,own_team_id:own,opponent_team_id:away,player_id:p.id,opponent_player_id:q.id,estimate:labels[TMTPracticeEstimates[i][j]],source:'player',explosive:TMTPracticeRisk.has(i+':'+j),updated_at:'2026-12-15T00:00:00.000Z'};}));
-  return {context:{t,team:own,r:'1',away},data:{admin:false,tournaments:[{id:t,name:size===8?'ETC · Fictional demo':'Inter-Régions · Fictional demo',round_count:1,demo_number:1}],teams:[{id:own,tournament_id:t,name:'Team Alpha',pairing_enabled:true},{id:away,tournament_id:t,name:'Team Beta',pairing_enabled:true}],members:[{id:id(5),team_id:own,user_id:account,player_id:ours[0].id,role:'captain'}],players,rounds:[{tournament_id:t,round_number:1,deployment:'Frontline Clash',primary_objective:'Secure Targets'}],matches:[{id:m,tournament_id:t,round_number:1,own_team_id:own,opponent_team_id:away}],estimates,captains:[{team_id:own,player_id:ours[0].id}],teamScenarios:[],teamScenariosAvailable:true}};
+  return {context:{t,team:own,r:'1',away},data:{admin:false,tournaments:[{id:t,name:({3:'3 vs 3',6:'Inter-Régions',8:'ETC'}[size])+' · Fictional demo',round_count:1,demo_number:1}],teams:[{id:own,tournament_id:t,name:'Team Alpha',pairing_enabled:true},{id:away,tournament_id:t,name:'Team Beta',pairing_enabled:true}],members:[{id:id(5),team_id:own,user_id:account,player_id:ours[0].id,role:'captain'}],players,rounds:[{tournament_id:t,round_number:1,deployment:'Frontline Clash',primary_objective:'Secure Targets'}],matches:[{id:m,tournament_id:t,round_number:1,own_team_id:own,opponent_team_id:away}],estimates,captains:[{team_id:own,player_id:ours[0].id}],teamScenarios:[],teamScenariosAvailable:true}};
  }
 });
