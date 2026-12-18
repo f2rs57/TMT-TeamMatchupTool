@@ -3817,3 +3817,9 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph s
 #admin :is(.nr-search-pages,.nr-search-selection)[hidden] {display:none!important;}
 #admin .nr-sr-only {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 @media (max-width:680px) {#admin .nr-search-layout {grid-template-columns:minmax(0,1fr);}}
+
+#pairingDialog .p-guest-matrix {background:#eeeae2;color:#564e43;}
+#pairingDialog .p-guest-matrix .p-sync {color:#62584a;}
+#pairingDialog .p-guest-matrix .p-matrix td.empty {background:#e2ded6;color:#62584a;}
+#pairingDialog .p-guest-strategies {filter:saturate(.35);}
+#pairingDialog .p-guest-strategies label {cursor:default;}
