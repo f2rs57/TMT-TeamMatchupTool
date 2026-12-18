@@ -328,6 +328,40 @@ function comparisonText(c){
  const a=parts(c.recommended),b=parts(c.alternative),k=a.findIndex((v,i)=>v!==b[i]);
  return TMTI18n.t("Scénario défavorable : ")+fmt(a[k])+TMTI18n.t(" contre ")+fmt(b[k])+' '+[TMTI18n.t("match(s) à potentiel 17-20"),TMTI18n.t("match(s) à potentiel 14-16"),TMTI18n.t("points collectifs")][k]+'.';
 }
+function defenderAdviceReason(defender,alternative){
+ const opponents=remaining('away');
+ const ranges=i=>opponents.map(j=>({j,band:labels.indexOf(score(i,j))})).filter(x=>x.band>=0);
+ const ours=ranges(defender);
+ const good=ours.filter(({band})=>band>=labels.indexOf('14-16'));
+ const other=Number.isInteger(alternative)?ranges(alternative).filter(({band})=>band>=labels.indexOf('14-16')):[];
+ const language=['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang);
+ const words=[
+  ['Garde {name} en réserve : {count} bons matchups encore disponibles.','En réserve : {name} ({count} bons matchups).','Son seul bon matchup est {name}. Le défendre garde cette possibilité ouverte.','Seul bon matchup : {name}.','Même face aux deux réponses les plus difficiles, tu gardes une estimation à {range}.','Plancher : {range}.'],
+  ['Keep {name} in reserve: {count} favourable matchups are still available.','Keep {name} back ({count} favourable matchups).','Their only favourable matchup is {name}. Defending keeps it in play.','Only favourable matchup: {name}.','Even against the two toughest replies, you keep an estimated {range}.','Floor: {range}.'],
+  ['Halte {name} zurück: {count} günstige Paarungen sind noch möglich.','Reserve: {name} ({count} günstige Paarungen).','Die einzige günstige Paarung ist {name}. Als Verteidiger bleibt sie möglich.','Einzige günstige Paarung: {name}.','Selbst bei den zwei härtesten Antworten kannst du {range} wählen.','Untergrenze: {range}.'],
+  ['Tieni {name} in riserva: restano {count} abbinamenti favorevoli.','In riserva: {name} ({count} abbinamenti favorevoli).','L’unico abbinamento favorevole è {name}. In difesa resta possibile.','Unico abbinamento favorevole: {name}.','Anche contro le due risposte peggiori puoi scegliere {range}.','Minimo: {range}.'],
+  ['Reserva a {name}: aún tiene {count} cruces favorables.','Reserva: {name} ({count} cruces favorables).','Su único cruce favorable es {name}. Como defensor sigue siendo posible.','Único cruce favorable: {name}.','Incluso frente a sus dos peores respuestas puedes elegir {range}.','Mínimo: {range}.'],
+  ['Zachowaj {name} w rezerwie: zostało {count} korzystnych par.','Rezerwa: {name} ({count} korzystnych par).','Jedyna korzystna para to {name}. Obrona zachowuje tę opcję.','Jedyna korzystna para: {name}.','Nawet przy dwóch najtrudniejszych odpowiedziach możesz wybrać {range}.','Minimum: {range}.']
+ ][language<0?1:language];
+ const format=(index,values)=>words[index].replace(/\{(\w+)\}/g,(_,key)=>values[key]);
+ if(good.length<other.length&&other.length>=2){
+  const values={name:name(active.own[alternative]),count:other.length};
+  // Keep the alternative available for its wider set of good matchups.
+  return [format(0,values)+(good.length===1?' '+format(2,{name:name(active.away[good[0].j])}):''),format(1,values)];
+ }
+ if(good.length===1){
+  const values={name:name(active.away[good[0].j])};
+  return [format(2,values),format(3,values)];
+ }
+ if(ours.length===opponents.length&&ours.length>=2){
+  const worst=ours.map(({band})=>band).sort((a,b)=>a-b);
+  if(worst[1]>=labels.indexOf('10')){
+   const values={range:labels[worst[1]]};
+   return [format(4,values),format(5,values)];
+  }
+ }
+ return ['',''];
+}
 function recommendationNote(pool,side){
  const s=active.state,source=s.phase==='accept'?'away':'own';
  if(side!==source)return;
@@ -359,17 +393,18 @@ function recommendationNote(pool,side){
  const alternative=comparison?.alternativeChoice;
  const altNames=(Array.isArray(alternative)?alternative:alternative==null?[]:[alternative]).map(i=>name(active[source][i])).join(' + ');
  const detail=comparisonText(comparison);
+ const [reason,shortReason]=s.phase==='def'?defenderAdviceReason(own[0],alternative):['',''];
  const contextText=s.phase==='def'?'':offer?TMTI18n.t("Contre ")+name(active.away[s.e])+' : '+own.map(i=>score(i,s.e)).join(' / ')+'. ':TMTI18n.t("Contre ")+name(active.own[s.d])+' : '+score(s.d,away[0])+'. ';
  const tieNames=ties.length>1&&!offer?ties.map(i=>name(active[source][i])).join(' / '):'';
  const altText=tieNames?' '+TMTI18n.t("Choix équivalents : ")+tieNames+'.':altNames?TMTI18n.t(" Alternative : ")+altNames+'.':'';
  const box=el('div',null,'p-pool-advice');
- const full=contextText+(detail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+altText;
+ const full=(reason?reason+' ':'')+contextText+(detail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+altText;
  const shortName=p=>{const n=name(p);return Array.from(n).length>20?Array.from(n).slice(0,19).join('')+'…':n;};
  const shortTitle=s.phase==='def'?TMTI18n.t("Défenseur conseillé : ")+shortName(active.own[own[0]]):offer?TMTI18n.t("Attaquants conseillés : ")+own.map(i=>shortName(active.own[i])).join(' + '):TMTI18n.t("Attaquant adverse à retenir : ")+shortName(active.away[away[0]]);
  const shortContext=s.phase==='def'?'':TMTI18n.t("Contre ")+shortName(offer?active.away[s.e]:active.own[s.d])+' : '+(offer?own.map(i=>score(i,s.e)).join(' / '):score(s.d,away[0]))+'. ';
  const shortDetail=detail.replace(TMTI18n.t(" pour la meilleure alternative."),'.').replace(TMTI18n.t(' pts pour la meilleure alternative.'),' pts.');
  const shortAlt=tieNames?' '+TMTI18n.t("Choix équivalents : ")+ties.slice(0,2).map(i=>shortName(active[source][i])).join(' / ')+(ties.length>2?' +'+(ties.length-2):'')+'.':altNames?' '+TMTI18n.t(" Alternative : ")+(Array.isArray(alternative)?alternative:[alternative]).map(i=>shortName(active[source][i])).join(' + ')+'.':'';
- const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;titleEl.dataset.r69Essential='✧ '+chosen.map(i=>shortName(active[source][i])).join(' + ');detailEl.dataset.r69Essential=shortContext+shortDetail;detailEl.dataset.r71Brief=shortDetail||shortContext;detailEl.title=full;detailEl.setAttribute('role','group');detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
+ const titleEl=el('strong','✧ '+title),detailEl=el('span',full);titleEl.dataset.r69Full=titleEl.textContent;titleEl.dataset.r69Compact='✧ '+shortTitle;titleEl.title=titleEl.textContent;detailEl.dataset.r69Full=full;detailEl.dataset.r69Compact=(shortReason?shortReason+' ':'')+shortContext+(shortDetail||TMTI18n.t("Comparaison chiffrée non fournie par le moteur."))+shortAlt;titleEl.dataset.r69Essential='✧ '+chosen.map(i=>shortName(active[source][i])).join(' + ');detailEl.dataset.r69Essential=shortReason||shortContext+shortDetail;detailEl.dataset.r71Brief=shortReason||shortDetail||shortContext;detailEl.title=full;detailEl.setAttribute('role','group');detailEl.setAttribute('aria-label',full);box.append(titleEl,detailEl);
  pool.append(box);
 }
 function selectionProgress(s){
@@ -996,7 +1031,7 @@ function ensureLivePreviewStyle(){
  }`;
  document.head.append(style);
 }
-const liveStorageKey=prefix+'live-demo-room-v1';
+const liveStorageKey=(typeof prefix==='string'?prefix:'tmt-preview:')+'live-demo-room-v1';
 const liveRecoveryKey=id=>liveStorageKey+':resume:'+id;
 const liveRecentKey=size=>liveStorageKey+':recent:'+size;
 function rememberLiveRoom(room,expiresAt){
@@ -1686,9 +1721,9 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
  const result=results();if((active.liveShowRecap??resultsOpen)&&s.phase!=='done')result.open=true;active.liveShowRecap=null;if(completedFocus){const rows=el('div',null,'p-completed-rows');for(const row of result.querySelectorAll('.p-result'))rows.append(row);result.querySelector('summary').after(rows);}board.append(result);
  if(s.phase==='done'){
    result.after(pairingHistory(historyOpen));
-   if(active.liveRoom?.guest){
-    const discovery=el('div',null,'p-guest-discovery');
-    discovery.append(button(TMTI18n.t("Découvrir TMT"),()=>location.assign(location.pathname),'primary'));
+   if(active.liveRoom?.realGuest){
+    const discovery=el('div',null,'p-controls');
+    discovery.append(button(TMTI18n.t("Découvrir TMT"),()=>location.assign(location.pathname)));
     board.append(discovery);
    }
    const controls=el('div',null,'p-controls');
