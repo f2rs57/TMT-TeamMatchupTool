@@ -3699,8 +3699,15 @@ html body #pairingDialog .p-live-status-trigger:focus-visible {
 html body main > header #profileName > .r02-status[data-state=ready] .r02-glyph svg {
  filter:drop-shadow(0 0 2px #68de49) drop-shadow(0 0 5px #8cf545);
 }
+#pairingDialog .p-live-presence-team[data-connected=true] {
+ filter:none!important;
+}
 #pairingDialog .p-live-presence-team[data-connected=true] svg {
- filter:drop-shadow(0 0 1px #68de49b3);
+ filter:none!important;
+ overflow:visible;
+}
+#pairingDialog .p-live-presence-team[data-connected=true] svg > g {
+ filter:drop-shadow(0 0 2px #68de49b3) drop-shadow(0 0 5px #8cf545);
 }
 
 #admin #importTournamentContent .nr-import-options {
@@ -3727,6 +3734,17 @@ html body main > header #profileName > #r02Status .r02-glyph svg {
  background:none!important;
  border:0!important;
  box-shadow:none!important;
+}
+html body main > header #profileName > #r02Status .r02-cache-lock,
+html body main > header #profileName > #r02Status .r02-cache-lock svg {
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ filter:none!important;
+}
+html body main > header #profileName > #r02Status .r02-cache-lock::before,
+html body main > header #profileName > #r02Status .r02-cache-lock::after {
+ content:none!important;
 }
 html body main > header #profileName > #r02Status::before,
 html body main > header #profileName > #r02Status::after,
@@ -3900,8 +3918,15 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 }
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) > #headerTitle {
  grid-column:1 / -1!important;
- grid-template-columns:minmax(0,1fr) minmax(0,52%) minmax(0,1fr)!important;
- gap:0!important;
+ --home-brand-gap:clamp(6px,1vw,12px);
+ grid-template-columns:minmax(0,1fr) minmax(0,calc(52% - 2 * var(--home-brand-gap))) minmax(0,1fr)!important;
+ column-gap:var(--home-brand-gap)!important;
+}
+@media (min-width:701px) {
+ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle > .tmt-brand-logo {
+  position:relative;
+  inset-inline-start:calc(-1 * var(--home-brand-gap));
+ }
 }
 html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspace,.invite-mode) #tmtMainHeader.tmt-edge-header:has(>#headerTitle) #headerTitle > .brand-copy {
  width:100%;
