@@ -162,7 +162,7 @@ const cacheKey=()=>prefix+'cache:'+session?.user?.id,queueKey=()=>prefix+'queue:
 function storeSession(s){session=s;write(sessionKey,s)}
 function loadLocal(){data=read(cacheKey(),null);queue=read(queueKey(),{});context=read(contextKey(),{});if(matrixMode)for(const k of ['t','team','r','away'])if(params.has(k))context[k]=params.get(k);void off02Checkpoint(session?.user?.id)}
 function saveContext(){if(!matrixMode)write(contextKey(),context)}
-function status(){renderDemoBanner();updateFormButtons();conflictStatus();renderIdentity();$('demoPause').hidden=!(dynamicDemo&&session&&data&&!demoUnavailable);refreshOff01();}
+function status(){renderDemoBanner();updateFormButtons();conflictStatus();renderIdentity();syncBackupMfaButton();$('demoPause').hidden=!(dynamicDemo&&session&&data&&!demoUnavailable);refreshOff01();}
 function setProfileIcon(label=TMTI18n.t("Compte")){const b=$('accountToggle');b.innerHTML="<svg class=\"tmt-profile-icon\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M23 3 Q9 4 11 20 L15 29 L26 33 L33 28 L31 23 L39 17 L35 10 Q31 3 23 3Z M17 18 L33 12 L35 16 L19 22Z\"/><path d=\"M16 32 L23 37 L30 33 L40 35 L46 43 L39 45 H9 L2 43 L8 35Z\"/></g></svg>";b.setAttribute("aria-label",label+TMTI18n.t(" — menu profil"));b.title=label;}
 // OFF01: read-only indicator for existing personal-estimate queue; no new write paths.
 let off01Failed=false, off01Checking=false;
@@ -421,6 +421,25 @@ const TMTAdminMfa=(()=>{
  const b=()=>backupWords[TMTI18n.lang]||backupWords.en;
  const primaryPrefix='TMT ',backupPrefix='TMT secours ';
  const pendingPrefix=mode=>mode==='backup'?backupPrefix:primaryPrefix;
+ const revokeWords={
+  fr:['Révoquer le secours','Révoquer le facteur de secours ?','Saisis le code du facteur principal. Seul le facteur de secours sera révoqué.','Facteur de secours révoqué. Tu peux configurer KeePassXC.'],
+  en:['Revoke backup','Revoke the backup factor?','Enter the code from your primary authenticator. Only the backup factor will be revoked.','Backup factor revoked. You can now set up KeePassXC.'],
+  de:['Backup widerrufen','Backup-Faktor widerrufen?','Gib den Code des primären Authenticators ein. Nur der Backup-Faktor wird widerrufen.','Backup-Faktor widerrufen. Du kannst jetzt KeePassXC einrichten.'],
+  it:['Revoca riserva','Revocare il fattore di riserva?','Inserisci il codice dell’autenticatore principale. Verrà revocato solo il fattore di riserva.','Fattore di riserva revocato. Ora puoi configurare KeePassXC.'],
+  es:['Revocar respaldo','¿Revocar el factor de respaldo?','Introduce el código del autenticador principal. Solo se revocará el factor de respaldo.','Factor de respaldo revocado. Ya puedes configurar KeePassXC.'],
+  pl:['Usuń zapasowy składnik','Usunąć zapasowy składnik?','Wpisz kod z głównego uwierzytelniacza. Usunięty zostanie tylko składnik zapasowy.','Zapasowy składnik usunięty. Możesz skonfigurować KeePassXC.']
+ };
+ const rw=()=>revokeWords[TMTI18n.lang]||revokeWords.en;
+ function backupPair(user){
+  if(!Array.isArray(user?.factors))return null;
+  const verified=user.factors.filter(f=>f.status==='verified');
+  if(verified.length!==2||verified.some(f=>f.factor_type!=='totp'||!uuid(f.id)))return null;
+  const backup=verified.filter(f=>f.friendly_name?.startsWith(backupPrefix));
+  const primary=verified.filter(f=>f.friendly_name?.startsWith(primaryPrefix)&&!f.friendly_name.startsWith(backupPrefix));
+  return backup.length===1&&primary.length===1&&backup[0].id!==primary[0].id?{primary:primary[0],backup:backup[0]}:null;
+ }
+ function samePair(a,b){return !!(a&&b&&a.primary.id===b.primary.id&&a.backup.id===b.backup.id);}
+
  function qrImage(value){
   if(typeof value!=='string'||value.length>2000000)return null;
   try{
@@ -445,7 +464,7 @@ const TMTAdminMfa=(()=>{
  function claims(t){try{const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(p.padEnd(Math.ceil(p.length/4)*4,'=')));}catch{return {};}}
  const isAal2=(t,id,fresh=true)=>{const c=claims(t);return c.aal==='aal2'&&c.sub===id&&c.iss===BASE+'/auth/v1'&&Number.isFinite(c.exp)&&(!fresh||c.exp>Date.now()/1000);};
  const call=(j,path,body)=>request('/auth/v1/'+path,{method:body===undefined?'GET':'POST',body,token:j.access_token});
- async function prepare(j,mode='login'){
+ async function prepare(j,mode='login',expected=null){
   if(localDemo||!prodHost()||!navigator.onLine||!j?.access_token||!uuid(j?.user?.id))throw fail();
   if(j.user.is_anonymous===true){if(mode==='login')return {skip:true};throw fail();}
   const admin=await request('/rest/v1/rpc/t9a_admin_mfa_required',{method:'POST',body:{},token:j.access_token});
@@ -459,6 +478,12 @@ const TMTAdminMfa=(()=>{
   const all=user.factors||[],verified=all.filter(f=>f.status==='verified');
   const factors=verified.filter(f=>f.factor_type==='totp'&&uuid(f.id));
   if(verified.length&&!factors.length)throw fail();
+  if(mode==='revoke'){
+   const pair=backupPair(user);
+   if(!samePair(pair,expected))throw fail();
+   return {skip:false,factors:[pair.primary],pending:[]};
+  }
+
   if(mode!=='login'){
    if(factors.length>=2)throw Error(b()[5]);
    if(factors.length!==1||verified.length!==1)throw fail();
@@ -488,9 +513,21 @@ const TMTAdminMfa=(()=>{
   if(user?.id!==j.user.id||user.is_anonymous===true||!Array.isArray(user.factors)||!user.factors.some(f=>f.id===id&&f.status==='verified'&&f.factor_type==='totp'))throw fail();
   return {...v,user};
  }
- async function complete(j,mode='login'){
-  const p=await prepare(j,mode);if(p.skip)return j;
-  const backup=mode==='backup',reauth=mode==='reauth';
+ async function revoke(j,expected){
+  if(!isAal2(j.access_token,j.user.id))throw fail();
+  const user=await call(j,'user');
+  const pair=backupPair(user);
+  if(user?.id!==j.user.id||!samePair(pair,expected))throw fail();
+  await request('/auth/v1/factors/'+pair.backup.id,{method:'DELETE',token:j.access_token});
+  const updated=await call(j,'user');
+  if(updated?.id!==j.user.id||!Array.isArray(updated.factors)||
+     updated.factors.some(f=>f.id===pair.backup.id)||
+     !updated.factors.some(f=>f.id===pair.primary.id&&f.status==='verified'&&f.factor_type==='totp'))throw fail();
+  return {...j,user:updated};
+ }
+ async function complete(j,mode='login',expected=null){
+  const p=await prepare(j,mode,expected);if(p.skip)return j;
+  const backup=mode==='backup',reauth=mode==='reauth',revoking=mode==='revoke';
   const l=w(),help=h(),prior=document.activeElement,dialog=document.createElement('dialog'),title=document.createElement('h2'),description=document.createElement('p'),setup=document.createElement('button'),form=document.createElement('form'),label=document.createElement('label'),code=document.createElement('input'),submit=document.createElement('button'),cancel=document.createElement('button'),status=document.createElement('p'),factorLabel=document.createElement('label'),factor=document.createElement('select'),qr=document.createElement('img'),secret=document.createElement('p'),manual=document.createElement('button'),copy=document.createElement('button'),copyRow=document.createElement('div'),mobileHelp=document.createElement('p'),scan=document.createElement('div'),warning=document.createElement('p'),row=document.createElement('div'),actions=document.createElement('div'),pending=document.createElement('p');
   dialog.id='tmtAdminMfa';dialog.setAttribute('aria-labelledby','tmtAdminMfaTitle');
   // Same viewport-offset compensation as TMT's guide and pairing popovers.
@@ -513,7 +550,7 @@ const TMTAdminMfa=(()=>{
   function schedulePlace(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;place();});}
   const focusControl=control=>{try{control.focus({preventScroll:true});}catch{control.focus();}place();schedulePlace();};
   const observer=new ResizeObserver(schedulePlace);
-  title.id='tmtAdminMfaTitle';title.textContent=backup?b()[2]:reauth?b()[1]:l[0];description.className='mfa-description';description.textContent=backup?b()[3]:p.factors.length?help[6]:help[0];setup.type='button';setup.className='primary';setup.textContent=backup?b()[4]:p.pending.length?help[3]:l[7];setup.hidden=!!p.factors.length;
+  title.id='tmtAdminMfaTitle';title.textContent=revoking?rw()[1]:backup?b()[2]:reauth?b()[1]:l[0];description.className='mfa-description';description.textContent=revoking?rw()[2]:backup?b()[3]:p.factors.length?help[6]:help[0];setup.type='button';setup.className='primary';setup.textContent=backup?b()[4]:p.pending.length?help[3]:l[7];setup.hidden=!!p.factors.length;
   pending.className='mfa-pending';pending.textContent=backup?b()[10]:help[4];pending.hidden=!!p.factors.length||!p.pending.length;
   factorLabel.textContent=l[8];factor.id='tmtMfaFactor';factorLabel.htmlFor=factor.id;factorLabel.hidden=factor.hidden=p.factors.length<2;
   for(const [i,f] of p.factors.entries()){const o=document.createElement('option');o.value=f.id;const name=f.friendly_name||'';o.textContent=name.startsWith(backupPrefix)?b()[8]+' · '+name.slice(backupPrefix.length):name.startsWith(primaryPrefix)?b()[7]+' · '+name.slice(primaryPrefix.length):name||('TOTP '+(i+1));factor.append(o);}
@@ -521,7 +558,7 @@ const TMTAdminMfa=(()=>{
   warning.className='mfa-warning';warning.textContent=help[7];mobileHelp.className='mfa-mobile-help';mobileHelp.textContent=backup?b()[9]:m()[0];copy.type='button';copy.className='mfa-copy';copy.textContent=m()[1];copyRow.className='mfa-copy-row';copyRow.append(copy,manual);scan.append(qr,mobileHelp,copyRow,secret,warning);
   label.textContent=l[3];code.id='tmtMfaCode';label.htmlFor=code.id;code.type='text';code.inputMode='numeric';code.autocomplete='one-time-code';code.maxLength=6;code.pattern='[0-9]{6}';code.required=true;
   code.addEventListener('focus',schedulePlace);
-  submit.type='submit';submit.className='primary';submit.textContent=l[4];cancel.type='button';cancel.textContent=l[5];status.className='mfa-status';status.setAttribute('role','status');form.hidden=!p.factors.length;
+  submit.type='submit';submit.className='primary';submit.textContent=revoking?rw()[0]:l[4];cancel.type='button';cancel.textContent=l[5];status.className='mfa-status';status.setAttribute('role','status');form.hidden=!p.factors.length;
   row.className='mfa-code-row';row.append(code,submit);form.append(label,row);actions.className='mfa-actions';actions.append(cancel);dialog.append(title,description,pending,setup,scan,factorLabel,factor,form,status,actions);document.body.append(dialog);
   try{return await new Promise((resolve,reject)=>{
    let busy=false,done=false,enrolled=null;
@@ -545,8 +582,51 @@ const TMTAdminMfa=(()=>{
    try{dialog.showModal();focusControl(p.factors.length?code:setup);observer.observe(dialog);window.addEventListener('resize',schedulePlace);window.addEventListener('scroll',schedulePlace,{passive:true});viewport?.addEventListener('resize',schedulePlace);viewport?.addEventListener('scroll',schedulePlace);window.addEventListener('pageshow',schedulePlace);document.addEventListener('visibilitychange',schedulePlace);}catch{finish(null,fail());}
   });}finally{observer.disconnect();window.removeEventListener('pageshow',schedulePlace);document.removeEventListener('visibilitychange',schedulePlace);cancelAnimationFrame(frame);window.removeEventListener('resize',schedulePlace);window.removeEventListener('scroll',schedulePlace);viewport?.removeEventListener('resize',schedulePlace);viewport?.removeEventListener('scroll',schedulePlace);code.value='';secret.textContent='';qr.removeAttribute('src');if(dialog.open)dialog.close();dialog.remove();if(prior?.isConnected)try{prior.focus()}catch{}}
  }
- return Object.freeze({complete,prepare,enroll,verify,isAal2,backupLabel:()=>b()[0],backupSuccess:()=>b()[6]});
+ return Object.freeze({complete,prepare,enroll,verify,isAal2,backupLabel:()=>b()[0],backupSuccess:()=>b()[6],backupPair,revoke,revokeLabel:()=>rw()[0],revokeSuccess:()=>rw()[3]});
 })();
+let mfaBackupBusy=false;
+function backupMfaAvailable(){return !!(session&&data?.admin&&!matrixMode&&!localDemo&&!dynamicDemo&&!teamToken&&!inviteToken&&session.user?.is_anonymous!==true);}
+function syncBackupMfaButton(){
+ const control=$('adminBackupMfa');control.textContent=TMTAdminMfa.backupLabel();control.hidden=$('adminSecurityActions').hidden=!backupMfaAvailable();
+ control.disabled=mfaBackupBusy||!navigator.onLine||!navigator.locks||!session||!TMTAdminMfa.isAal2(session.access_token,session.user.id,false);control.setAttribute('aria-busy',String(mfaBackupBusy));
+ const revoke=$('adminRevokeBackupMfa');
+ revoke.textContent=TMTAdminMfa.revokeLabel();
+ revoke.hidden=control.hidden||!TMTAdminMfa.backupPair(session?.user);
+ revoke.disabled=control.disabled;
+ revoke.setAttribute('aria-busy',String(mfaBackupBusy));
+
+}
+async function configureBackupMfa(revoking=false){
+ if(mfaBackupBusy||!backupMfaAvailable()||!navigator.onLine||!navigator.locks)return;
+ const account=session.user.id,expected=revoking?TMTAdminMfa.backupPair(session.user):null;
+ if(revoking&&!expected)return;
+ mfaBackupBusy=true;syncBackupMfaButton();
+ try{
+  // Resolve any refresh before taking the same per-account refresh lock.
+  await token();
+  await navigator.locks.request(prefix+'refresh',async()=>{
+   let saved=read(sessionKey,null);
+   const current=()=>backupMfaAvailable()&&session?.user?.id===account&&read(sessionKey,null)?.access_token===saved?.access_token;
+   const check=()=>{if(!current()||!TMTAdminMfa.isAal2(saved?.access_token||'',account))throw Error(TMTI18n.t('Session expirée : reconnecte-toi.'));};
+   const persist=v=>{
+    if(!current()||!TMTAdminMfa.isAal2(v?.access_token||'',account)||v.user?.id!==account||typeof v.refresh_token!=='string'||!v.refresh_token)throw Error(TMTI18n.t('Session expirée : reconnecte-toi.'));
+    const fresh={...v,expires_at:v.expires_at||Math.floor(Date.now()/1000)+(v.expires_in||3600)};
+    storeSession(fresh);saved=fresh;
+   };
+   check();
+   if(revoking){
+    persist(await TMTAdminMfa.complete(saved,'revoke',expected));
+    check();
+    persist(await TMTAdminMfa.revoke(saved,expected));
+   }else{
+    persist(await TMTAdminMfa.complete(saved,'reauth'));
+    check();
+    persist(await TMTAdminMfa.complete(saved,'backup'));
+   }
+  });
+  notify(revoking?TMTAdminMfa.revokeSuccess():TMTAdminMfa.backupSuccess());
+ }finally{mfaBackupBusy=false;syncBackupMfaButton();if($('adminBackupMfa').getClientRects().length)$('adminBackupMfa').focus();else if($('accountToggle').getClientRects().length)$('accountToggle').focus();}
+}
 async function acceptSession(j){if(!j?.access_token||!j?.user?.id)throw Error(TMTI18n.t("Session non reçue"));storeSession({...j,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)});if(!dynamicDemo)await initRecovery();loadLocal()}
 async function token(){if(localDemo)throw Error(TMTI18n.t("Mode démonstration : aucun jeton serveur."));if(!session)throw Error(TMTI18n.t("Connexion requise"));const refresh=async()=>{const saved=read(sessionKey,null);if(!saved||saved.user.id!==session.user.id)throw Error(TMTI18n.t("Session modifiée dans un autre onglet"));session=saved;if(session.expires_at>Date.now()/1000+60)return session.access_token;const j=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});if(j.user.id!==session.user.id)throw Error(TMTI18n.t("Identité inattendue"));storeSession({...j,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)});return session.access_token};return navigator.locks?navigator.locks.request(prefix+'refresh',refresh):refresh()}
 async function api(path,method='GET',body,prefer){return request('/rest/v1/'+path,{method,body,prefer,token:await token()})}
@@ -1510,6 +1590,8 @@ $('managerCancel').onclick=()=>{if(managerBusy)return;if(managerMode==='real')$(
 async function managerMutation(kind){const t=managedTournament();if(!t){managerMessage(TMTI18n.t("Tournoi introuvable. Actualise les données."));return;}if(!managerReady()){managerMessage(online?TMTI18n.t("Synchronisation en cours. Réessaie dès sa fin."):TMTI18n.t("Connexion indisponible. Actualise les données."));return;}if($(kind==='rename'?'managerRename':'managerExecute').disabled)return;if(t.name!==managerExpectedName){managerMessage(TMTI18n.t("Le nom du tournoi a changé. Ferme cette fenêtre et recommence."));return;}const id=t.id,name=$('managerName').value.trim();if(kind==='rename'&&managerMode==='demo'&&demoNameTaken(name,id)){managerMessage(TMTI18n.t("Ce nom de démonstration existe déjà. Choisis un autre numéro ou nom."));return;}if(kind==='delete'&&(Object.keys(read(queueKey(),queue)).length||roundDrafts.size)){managerMessage(TMTI18n.t("Enregistre ou synchronise les modifications en cours avant de supprimer."));return;}managerBusy=true;updateManagerButtons();managerMessage('');try{if(managerMode==='real'){const result=await rpc('t9a_manage_tournament',{p_tournament:id,p_action:kind,p_expected_name:managerExpectedName,p_new_name:kind==='rename'?name:null});if(result!==id)throw Error(TMTI18n.t("Modification non confirmée par le serveur. Actualise avant de réessayer."));}else{const result=await api(query('t9a_tournaments',{id:eq(id),demo_number:eq(t.demo_number)}),kind==='rename'?'PATCH':'DELETE',kind==='rename'?{name}:undefined,'return=representation');if(!Array.isArray(result)||result.length!==1||result[0].id!==id)throw Error(TMTI18n.t("Modification non confirmée par le serveur. Actualise avant de réessayer."));}if(kind==='delete'){demoLinks.delete(id);if(demoResultId===id){demoResultId=null;$('demoResult').hidden=true;$('demoLink').value='';}const tids=new Set(data.teams.filter(x=>x.tournament_id===id).map(x=>x.id)),mids=new Set(data.matches.filter(x=>x.tournament_id===id).map(x=>x.id));data.tournaments=data.tournaments.filter(x=>x.id!==id);for(const tid of tids){captainLinks.delete(tid);linkStatuses.delete(tid);}if(linkTournament===id){linkTournament='';linkTeam='';linkStatusEpoch++;linkStatusBusy=false;}data.teams=data.teams.filter(x=>!tids.has(x.id));data.members=data.members.filter(x=>!tids.has(x.team_id));data.players=data.players.filter(x=>!tids.has(x.team_id));data.rounds=data.rounds.filter(x=>x.tournament_id!==id);data.matches=data.matches.filter(x=>!mids.has(x.id));data.estimates=data.estimates.filter(x=>!mids.has(x.matchup_id));if(context.t===id)context={t:'',team:'',r:'1',away:''};$('inviteResult').hidden=true;$('inviteLink').value='';}else{data.tournaments=data.tournaments.map(x=>x.id===id?{...x,name}:x);if(managerMode==='demo'&&demoResultId===id)$('demoResultLabel').textContent=name+TMTI18n.t(" · lien d’équipe de démonstration");}write(cacheKey(),data);saveContext();await reload();show();if(managerMode==='real'||!data?.admin||!managerItems().length){$('tournamentManager').close();}else managerOptions(kind==='rename'?id:context.t);notify(kind==='rename'?TMTI18n.t("Nom enregistré."):(managerMode==='demo'?TMTI18n.t("Démonstration supprimée de la base. Les liens locaux existants restent utilisables."):TMTI18n.t("Tournoi supprimé de la base.")));if($('tournamentManager').open)managerMessage(kind==='rename'?TMTI18n.t("Nom enregistré."):(managerMode==='demo'?TMTI18n.t("Démonstration supprimée."):TMTI18n.t("Tournoi supprimé.")));}catch(e){managerMessage(e.code==='PGRST202'?TMTI18n.t("La migration SQL de gestion des tournois v0.11.6 est nécessaire."):(e.message||String(e)));}finally{managerBusy=false;updateManagerButtons();}}
 $('managerRename').onclick=()=>void managerMutation('rename');
 $('managerExecute').onclick=()=>void managerMutation('delete');
+$('adminBackupMfa').onclick=()=>action(()=>configureBackupMfa());
+$('adminRevokeBackupMfa').onclick=()=>action(()=>configureBackupMfa(true));
 $('chooseFiles').onclick=()=>$('txt').click();
 let importing=false,loggingIn=false,nrImportPage=1,nrImportMore=false,nrImportBusy=false,nrSelected=null;
 function checkTeamSize(players,size){if(![3,4,5,6,8].includes(size))throw Error(TMTI18n.t("Choisis un format de 3, 4, 5, 6 ou 8 joueurs."));const counts=new Map();for(const p of players)counts.set(p.team,(counts.get(p.team)||0)+1);if(!counts.size)throw Error(TMTI18n.t("Aucune équipe trouvée dans les fichiers TXT."));const wrong=[...counts].filter(([,n])=>n!==size);if(wrong.length)throw Error(TMTI18n.t("Format attendu : ")+size+TMTI18n.t(" joueurs par équipe. Vérifie les équipes suivantes :\n")+wrong.map(([name,n])=>name+' : '+n+TMTI18n.t(" joueur(s)")).join('\n'));}
