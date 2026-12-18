@@ -3700,7 +3700,7 @@ html body main > header #profileName > .r02-status[data-state=ready] .r02-glyph 
  filter:drop-shadow(0 0 2px #68de49) drop-shadow(0 0 5px #8cf545);
 }
 #pairingDialog .p-live-presence-team[data-connected=true] svg {
- filter:drop-shadow(0 0 1px #68de49c7);
+ filter:drop-shadow(0 0 1px #68de49b3);
 }
 
 #admin #importTournamentContent .nr-import-options {
@@ -3752,11 +3752,11 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph::
  z-index:-1;
  inset:-8px;
  border-radius:50%;
- background:radial-gradient(circle,#9aef518a 0%,#8cf54556 33%,#68de491f 54%,transparent 72%);
+ background:radial-gradient(circle,#9aef5175 0%,#8cf54548 33%,#68de491a 54%,transparent 72%);
  pointer-events:none;
 }
 html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph svg > g {
- filter:drop-shadow(0 0 1px #68de49c7);
+ filter:drop-shadow(0 0 1px #68de49b3);
 }
 
 #tmtMainHeader .tmt-brand-logo[role=button] {cursor:pointer;}
