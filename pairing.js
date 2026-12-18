@@ -822,7 +822,7 @@ function realLiveEnabled(){
  return !localDemo&&!dynamicDemo&&prodHost()&&!!active?.m&&[6,8].includes(active.n)&&active.n===active.away.length;
 }
 function livePreviewEnabled(){
- return inWorkspace()&&([6,8].includes(offlineDemoSize)||realLiveEnabled());
+ return inWorkspace()&&([3,6,8].includes(offlineDemoSize)||realLiveEnabled());
 }
 function livePreviewSpectator(){
  return !!offlineDemoSize&&livePreviewEnabled()&&new URLSearchParams(location.search).get('live-pairing-role')==='spectator';
@@ -1118,7 +1118,7 @@ async function liveRequest(op,room=null,step=null,selection=null,attempt=null){
  const response=await fetch(BASE+'/rest/v1/rpc/'+(guest?'tmt_live_match_guest':'tmt_live_room_test_v2'),{
   method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
   signal:AbortSignal.timeout(9000),
-  body:JSON.stringify({op:!guest&&offlineDemoSize===6&&['create','join'].includes(op)?op+'6':op,room_id:room?.id??null,credential:room?.token??null,expected_step:step,selection,attempt})
+  body:JSON.stringify({op:!guest&&[3,6].includes(offlineDemoSize)&&['create','join'].includes(op)?op+offlineDemoSize:op,room_id:room?.id??null,credential:room?.token??null,expected_step:step,selection,attempt})
  });
  if(!response.ok){
   const payload=await response.json().catch(()=>null);
@@ -1295,7 +1295,7 @@ async function applyLiveSnapshot(room,next,cached=false){
  const added=room.state.matches.slice(previousState.matches.length);
  if(added.length)room.liveShowRecap=true;
  updateAdvice(true);
- if(isOpen()&&previousState.phase==='offer'&&next.phase==='accept')notifySelection('own',room.state.d);
+ if(isOpen()&&['def','offer'].includes(previousState.phase)&&next.phase==='accept')notifySelection('own',room.state.d);
  if(added.length){
   const forcedLow=(i,j)=>
    (i===previousState.d&&previousState.theirs.length===2&&previousState.theirs.every(k=>score(i,k)==='0-3'))||
