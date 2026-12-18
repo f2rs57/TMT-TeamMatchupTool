@@ -865,14 +865,13 @@ function ensureLivePresenceStyle(){
  const style=el('style');style.id='tmtLivePresenceStyle';
  style.textContent=`
 
- #pairingDialog .p-live-heading-row{--p-live-header-h:34px;gap:8px 16px;}
+ #pairingDialog .p-live-heading-controls{--p-live-header-h:var(--tmt-action-max,34px);}
  #pairingDialog .p-live-heading-row .p-summary:empty{display:none;}
  #pairingDialog .p-live-heading-row .p-head h2{display:flex;align-items:center;margin-block:0;}
  #pairingDialog .p-live-heading-controls{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:100%;margin-inline-start:auto;}
  #pairingDialog .p-live-heading-controls > :is(.p-focus,.p-live-toggle){margin:0!important;
   height:var(--p-live-header-h)!important;min-height:var(--p-live-header-h)!important;}
  @media(max-width:850px){
-  #pairingDialog .p-live-heading-row{--p-live-header-h:32px;}
   #pairingDialog .p-live-heading-controls{width:100%;padding-block:2px;}
  }
  @media(max-width:480px){
@@ -885,7 +884,7 @@ function ensureLivePresenceStyle(){
   min-width:0;padding:3px 7px!important;
  }
  #pairingDialog .p-live-heading-controls :is(.p-live-toggle,.p-live-invitation-menu > summary){
-  font:inherit;font-weight:600;background:#e8ddc7;color:var(--ink);
+  font:400 13px/1.2 "TMT Lato",Arial,sans-serif;background:#e8ddc7;color:var(--ink);
   border:1px solid #cdbb9e;border-bottom-color:#bca98b;border-radius:8px;
   box-shadow:0 2px 0 #d5c7b0,0 4px 7px #66503120;
  }
@@ -1681,27 +1680,36 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
  const layoutScroll=previousBoard?.querySelector('.p-layout')?.scrollTop||0;
  const centerScroll=previousBoard?.querySelector('.p-center')?.scrollTop||0;
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2',inWorkspace()?'TMT Pairing Assistant':TMTI18n.t("Assistant d’appariement")));if(!inWorkspace())head.append(button(TMTI18n.t("Fermer"),close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':TMTI18n.t("Ronde ")+context.r,'p-summary'));const showLive=livePreviewEnabled()&&!livePreviewSpectator();
- if(inWorkspace())headingRow.classList.add('p-workspace-heading');
+ const workspace=inWorkspace();
+ let toolbar=null;
+ if(workspace)headingRow.classList.add('p-workspace-heading','p-centered-pairing-heading');
  if(showLive){
   headingRow.classList.add('p-live-heading-row');
   ensureLivePresenceStyle();
   const logo=el('img',null,'p-live-heading-icon');logo.src='./tmt-logo.webp?v=0.14.0-r3';logo.alt='';
   head.querySelector('h2').prepend(logo);
-  const controls=el('div',null,'p-live-heading-controls');
-  if(!focused)controls.append(livePreviewLobby());
-  controls.append(livePreviewToggle());
-  if(s.phase!=='done')controls.append(pairingFocusButton());
-  headingRow.append(controls);
- }else if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());
+  if(!focused){
+   toolbar=el('div',null,'p-pairing-toolbar p-live-heading-controls');
+   toolbar.append(livePreviewLobby(),livePreviewToggle());
+   if(s.phase!=='done')toolbar.append(pairingFocusButton());
+  }
+ }else if(workspace&&!focused&&s.phase!=='done'){
+  toolbar=el('div',null,'p-pairing-toolbar');
+  toolbar.append(pairingFocusButton());
+ }
  if(livePreviewSpectator())headingRow.append(el('span',TMTI18n.t('Spectateur · lecture seule'),'muted'));
  dlg.append(headingRow);
  // A real invitation uses the demo shell for layout only, never its fictional board.
- if(realGuestRoute()&&!active.liveRoom)return;
+ if(realGuestRoute()&&!active.liveRoom){
+  if(toolbar)dlg.append(toolbar);
+  return;
+ }
  if(n!==active.away.length||![3,4,5,6,8].includes(n)){dlg.append(el('p',TMTI18n.t("Format non pris en charge : les équipes doivent avoir chacune 3, 4, 5, 6 ou 8 joueurs."),'warning'));return;}
  const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label',TMTI18n.t("Stratégie d’appariement"));const options=[['global',TMTI18n.t("Défensive"),TMTI18n.t("Sécurise le score collectif et limite les risques.")],['balanced',TMTI18n.t("Équilibrée"),TMTI18n.t("Favorise le score collectif et les gros scores, avec un risque maîtrisé.")],['high',TMTI18n.t("Offensive"),TMTI18n.t("Recherche les gros scores et accepte davantage de risques.")]];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{closeInfo();infoBlockedStrategy=v;active.strategy=v;persist();updateAdvice(true)};const art=el('span',null,'p-strategy-art');window.TMTStrategyArt?.mount(art,v);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(Gregus approved)','p-strategy-credit'));l.append(r,art,copy);const wrap=el('div',null,'a14-strategy-wrap');const info=el('button',null,'a14-strategy-info');info.innerHTML='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path class="a14-seal-face" d="M32 3 Q39 2 44 8 Q53 8 55 17 Q63 23 59 32 Q63 42 55 48 Q53 57 43 57 Q35 64 27 59 Q17 62 12 53 Q3 49 6 39 Q0 31 6 23 Q5 13 15 10 Q22 2 32 3Z" fill="#983C2D" fill-opacity=".75" stroke="#753024" stroke-opacity=".75" stroke-width="1.5"/><circle cx="32" cy="32" r="21.5" stroke="#753024" stroke-width="1.4" fill="none"/><circle cx="32" cy="32" r="19" stroke="#F5DEB3" stroke-width=".7" fill="none"/><path transform="translate(32 32) scale(.80) translate(-32 -32)" d="M30 26L37 25L33 41H37V44H25V41H28L31 29H27V27Z M35 14L39 18L35 22L31 18Z" fill="#F5DEB3"/></svg>';info.type='button';for(const [k,val] of Object.entries({'height':'24px','min-height':'24px','max-height':'24px','width':'24px','min-width':'24px','max-width':'24px','padding':'0','border-radius':'50%'}))info.style.setProperty(k,val,'important');info.setAttribute('aria-label',TMTI18n.t('Explications : ')+t);info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls','a14-strategy-popup');info.addEventListener('click',()=>showInfo(info,v));wrap.append(l,info);bindInfoHover(wrap,info,v);strategies.append(wrap)}dlg.append(strategies);
  if(localDemo&&!offlineDemoSize&&!adminPreviewRequested&&!livePreviewSpectator()){const guide=el('details',null,'demo-guide p-demo-guide');guide.open=!!guideOpen;guide.append(el('summary',TMTI18n.t("Exemple guidé · Choisir les attaquants")));guide.append(el('p',TMTI18n.t("Charge l’exemple guidé dans Estimations, ou renseigne A1 avec les six valeurs suivantes (dans l’ordre de la liste adverse) : 7-9, 7-9, 14-16, 10, 14-16, 14-16.")));const ol=el('ol');for(const line of [TMTI18n.t("Choisis l’une des trois stratégies. A4 doit être recommandé comme défenseur."),TMTI18n.t("Défenseurs : A4 (Team Alpha) et B2 (Team Beta). Valide."),TMTI18n.t("Attaquants Team Alpha : A5 et A6. Attaquants Team Beta : B1 et B5. Valide."),TMTI18n.t("Retenir B1 contre A4 (0-3) et indiquer que Team Beta retient A6. Compare les deux estimations avant de valider.")])ol.append(el('li',line));guide.append(ol,el('small',TMTI18n.t("Scénario fictif calculé par le moteur, pas une recommandation forcée. Si les estimations ou choix changent, le résultat peut changer.")));dlg.append(guide);}
 
 
+ if(toolbar)dlg.append(toolbar);
  ensureCenteredPoolStyle();
  if(active.liveDemo)ensureLivePreviewStyle();
  const board=el('div',null,'p-board');board.dataset.ownLocked=String(!!active.liveOwnLocked);board.classList.toggle('p-live-editable-matrix',!!active.liveRoom&&!active.liveRoom.guest);board.dataset.size=String(n);board.style.setProperty('--board-roster-count',String(n));dlg.append(board);
