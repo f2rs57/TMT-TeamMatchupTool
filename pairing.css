@@ -3922,3 +3922,26 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 }
 #tmtAuthCaptcha .captcha-privacy {position:static;max-width:100%;overflow-wrap:anywhere;}
 #tmtAuthCaptcha .captcha-actions > button {position:static!important;align-self:flex-end;margin:0!important;}
+
+#admin .admin-tab-bar {display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+#admin .admin-tab-bar > #adminTabs {flex:1 1 auto;width:auto;min-width:0;margin-bottom:0;}
+#admin .admin-tab-bar > #adminSecurityActions:not([hidden]) {display:flex;flex:none;margin:0;}
+#admin #adminBackupMfa {
+ display:inline-flex;gap:6px;white-space:nowrap;
+ background:#f5e8dc;border:1px solid #aa7760;border-radius:8px;color:#753d2c;
+}
+#admin #adminBackupMfa::before {
+ content:"";width:.55em;height:.55em;border:1px solid currentColor;
+ background:#c48665;transform:rotate(45deg);
+}
+@media (max-width:700px) {
+ #admin .admin-tab-bar {flex-wrap:wrap;justify-content:flex-end;gap:6px;}
+ #admin .admin-tab-bar > #adminTabs {flex-basis:100%;}
+}
+#admin .admin-tab-bar > #adminSecurityActions:not([hidden]) {
+ max-width:100%;
+ gap:6px;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+}
+#admin #adminRevokeBackupMfa {white-space:nowrap;color:#753d2c;border-color:#aa7760;}
