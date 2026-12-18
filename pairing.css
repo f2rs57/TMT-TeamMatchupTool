@@ -3752,7 +3752,7 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph::
  z-index:-1;
  inset:-8px;
  border-radius:50%;
- background:radial-gradient(circle,#9aef5175 0%,#8cf54548 33%,#68de491a 54%,transparent 72%);
+ background:radial-gradient(circle closest-side at center,#9aef5175 0%,#8cf54548 36%,#68de491a 62%,transparent 86%);
  pointer-events:none;
 }
 html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph svg > g {
