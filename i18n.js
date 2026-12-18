@@ -22,7 +22,338 @@ Object.assign(catalogue,{"Vérification de la session existante…": ["Checking 
 const supported=Object.keys(languages),isolatedPreview=(location.pathname.endsWith('/pairing-preview.html')&&window.TMTPreviewFixture)||location.pathname.endsWith('/strategy-preview.html'),storageKey=isolatedPreview?null:("tmt-prod:yvgkebxvexsudifoaeqq:v1:"+'ui-language');
 let stored=null,resume={};if(isolatedPreview){stored=new URLSearchParams(location.search).get('lang');}else{try{stored=localStorage.getItem(storageKey);}catch{}try{stored=stored||sessionStorage.getItem(storageKey);resume=JSON.parse(sessionStorage.getItem(("tmt-prod:yvgkebxvexsudifoaeqq:v1:"+'language-resume'))||'{}');sessionStorage.removeItem(("tmt-prod:yvgkebxvexsudifoaeqq:v1:"+'language-resume'));}catch{}}
 const lang=supported.includes(stored)?stored:'en',idx=supported.indexOf(lang)-1;
-const t=s=>typeof s==='string'&&idx>=0&&Object.hasOwn(catalogue,s)?catalogue[s][idx]:s;
+const pairingTranslations = {
+  "Carte face cachée": [
+    "Face-down card",
+    "Verdeckte Karte",
+    "Carta coperta",
+    "Carta boca abajo",
+    "Zakryta karta"
+  ],
+  "Estimation non renseignée": [
+    "Estimate not entered",
+    "Einschätzung fehlt",
+    "Stima non inserita",
+    "Estimación sin introducir",
+    "Brak oceny"
+  ],
+  "Matrice indisponible": [
+    "Matrix unavailable",
+    "Matrix nicht verfügbar",
+    "Matrice non disponibile",
+    "Matriz no disponible",
+    "Macierz niedostępna"
+  ],
+  "Historique de l’appariement": [
+    "Pairing history",
+    "Paarungsverlauf",
+    "Cronologia degli abbinamenti",
+    "Historial de emparejamientos",
+    "Historia parowania"
+  ],
+  "Défenseurs révélés": [
+    "Defenders revealed",
+    "Verteidiger aufgedeckt",
+    "Difensori rivelati",
+    "Defensores revelados",
+    "Ujawnieni obrońcy"
+  ],
+  "Attaquants proposés": [
+    "Attackers offered",
+    "Vorgeschlagene Angreifer",
+    "Attaccanti proposti",
+    "Atacantes propuestos",
+    "Zaproponowani atakujący"
+  ],
+  "Duels retenus": [
+    "Confirmed matchups",
+    "Bestätigte Paarungen",
+    "Abbinamenti confermati",
+    "Emparejamientos confirmados",
+    "Zatwierdzone pary"
+  ],
+  "Retour au pool": [
+    "Returned to the pool",
+    "Zurück in den Kartenpool",
+    "Rientro nel gruppo di carte",
+    "De vuelta al grupo de cartas",
+    "Powrót do puli"
+  ],
+  "Les étapes antérieures à l’enregistrement de l’historique sont indisponibles.": [
+    "Steps before the history was recorded are unavailable.",
+    "Schritte vor Beginn der Aufzeichnung sind nicht verfügbar.",
+    "I passaggi precedenti alla registrazione non sono disponibili.",
+    "Los pasos anteriores al registro del historial no están disponibles.",
+    "Kroki sprzed rozpoczęcia zapisu historii są niedostępne."
+  ],
+  "Présent dans la salle": [
+    "In the room",
+    "Im Raum",
+    "Nella stanza",
+    "En la sala",
+    "W pokoju"
+  ],
+  "Absent de la salle": [
+    "Not in the room",
+    "Nicht im Raum",
+    "Fuori dalla stanza",
+    "Fuera de la sala",
+    "Poza pokojem"
+  ],
+  "En attente du capitaine adverse": [
+    "Waiting for the opposing captain",
+    "Warten auf den gegnerischen Kapitän",
+    "In attesa del capitano avversario",
+    "Esperando al capitán rival",
+    "Oczekiwanie na kapitana przeciwników"
+  ],
+  "Choix verrouillé. En attente de la révélation.": [
+    "Choice locked. Waiting for the reveal.",
+    "Auswahl bestätigt. Warten auf das Aufdecken.",
+    "Scelta bloccata. In attesa della rivelazione.",
+    "Elección bloqueada. Esperando la revelación.",
+    "Wybór zablokowany. Oczekiwanie na odsłonięcie."
+  ],
+  "Choix adverse verrouillé": [
+    "Opponent’s choice locked",
+    "Gegnerische Auswahl bestätigt",
+    "Scelta avversaria bloccata",
+    "Elección rival bloqueada",
+    "Wybór przeciwnika zablokowany"
+  ],
+  "Sélectionne puis verrouille ton choix.": [
+    "Select and lock your choice.",
+    "Triff deine Auswahl und bestätige sie.",
+    "Seleziona e blocca la tua scelta.",
+    "Selecciona y bloquea tu elección.",
+    "Wybierz kartę i zablokuj wybór."
+  ],
+  "Choix verrouillé": [
+    "Choice locked",
+    "Auswahl bestätigt",
+    "Scelta bloccata",
+    "Elección bloqueada",
+    "Wybór zablokowany"
+  ],
+  "Verrouiller ce choix ?": [
+    "Lock this choice?",
+    "Diese Auswahl bestätigen?",
+    "Bloccare questa scelta?",
+    "¿Bloquear esta elección?",
+    "Zablokować ten wybór?"
+  ],
+  "Verrouiller mon choix": [
+    "Lock my choice",
+    "Meine Auswahl bestätigen",
+    "Blocca la mia scelta",
+    "Bloquear mi elección",
+    "Zablokuj mój wybór"
+  ],
+  "Le choix est définitif pour cette étape. Les cartes seront révélées après la validation des deux équipes.": [
+    "Your choice is final for this step. Cards are revealed once both teams have locked their choices.",
+    "Deine Auswahl ist für diesen Schritt endgültig. Die Karten werden aufgedeckt, sobald beide Teams bestätigt haben.",
+    "La scelta è definitiva per questo passaggio. Le carte verranno rivelate quando entrambe le squadre avranno confermato.",
+    "Tu elección es definitiva para este paso. Las cartas se revelarán cuando ambos equipos hayan confirmado.",
+    "Wybór jest ostateczny na tym etapie. Karty zostaną odsłonięte po zatwierdzeniu przez obie drużyny."
+  ],
+  "Duel à confirmer": [
+    "Matchup to confirm",
+    "Paarung zu bestätigen",
+    "Abbinamento da confermare",
+    "Emparejamiento por confirmar",
+    "Para do zatwierdzenia"
+  ],
+  "Sélectionne un attaquant adverse.": [
+    "Select an opposing attacker.",
+    "Wähle einen gegnerischen Angreifer.",
+    "Seleziona un attaccante avversario.",
+    "Selecciona un atacante rival.",
+    "Wybierz atakującego przeciwnika."
+  ],
+  "Récapitulatif du cycle": [
+    "Cycle recap",
+    "Zyklusübersicht",
+    "Riepilogo del ciclo",
+    "Resumen del ciclo",
+    "Podsumowanie cyklu"
+  ],
+  "Découvre TMT pour préparer ta matrice et recevoir des conseils lors d’un prochain appariement.": [
+    "Explore TMT to prepare your matrix and get recommendations for your next pairing.",
+    "Entdecke TMT, um deine Matrix vorzubereiten und bei der nächsten Paarung Empfehlungen zu erhalten.",
+    "Scopri TMT per preparare la tua matrice e ricevere consigli al prossimo abbinamento.",
+    "Descubre TMT para preparar tu matriz y recibir recomendaciones en el próximo emparejamiento.",
+    "Poznaj TMT, aby przygotować macierz i otrzymać wskazówki przy kolejnym parowaniu."
+  ],
+  "Voir le résultat": [
+    "View results",
+    "Ergebnisse anzeigen",
+    "Visualizza i risultati",
+    "Ver resultados",
+    "Zobacz wyniki"
+  ],
+  "Découvrir TMT": [
+    "Explore TMT",
+    "TMT entdecken",
+    "Scopri TMT",
+    "Descubrir TMT",
+    "Poznaj TMT"
+  ],
+  "Impossible d’ouvrir cette salle. Vérifie le lien ou réessaie.": [
+    "Could not open this room. Check the link or try again.",
+    "Dieser Raum konnte nicht geöffnet werden. Prüfe den Link oder versuche es erneut.",
+    "Impossibile aprire la stanza. Controlla il link o riprova.",
+    "No se pudo abrir la sala. Comprueba el enlace o vuelve a intentarlo.",
+    "Nie można otworzyć pokoju. Sprawdź link lub spróbuj ponownie."
+  ],
+  "Ouvre le lien d’invitation dans cette fenêtre.": [
+    "Open the invitation link in this window.",
+    "Öffne den Einladungslink in diesem Fenster.",
+    "Apri il link d’invito in questa finestra.",
+    "Abre el enlace de invitación en esta ventana.",
+    "Otwórz link z zaproszeniem w tym oknie."
+  ],
+  "Connexion indisponible. Les choix sont en pause.": [
+    "Connection unavailable. Choices are paused.",
+    "Verbindung nicht verfügbar. Die Auswahl ist pausiert.",
+    "Connessione non disponibile. Le scelte sono sospese.",
+    "Conexión no disponible. Las elecciones están en pausa.",
+    "Brak połączenia. Wybory są wstrzymane."
+  ],
+  "Connexion à la salle…": [
+    "Connecting to the room…",
+    "Verbindung zum Raum wird hergestellt…",
+    "Connessione alla stanza…",
+    "Conectando con la sala…",
+    "Łączenie z pokojem…"
+  ],
+  "Adversaire connecté au serveur": [
+    "Opponent connected to the server",
+    "Gegner mit dem Server verbunden",
+    "Avversario connesso al server",
+    "Rival conectado al servidor",
+    "Przeciwnik połączony z serwerem"
+  ],
+  "Adversaire déconnecté du serveur": [
+    "Opponent disconnected from the server",
+    "Gegner vom Server getrennt",
+    "Avversario disconnesso dal server",
+    "Rival desconectado del servidor",
+    "Przeciwnik rozłączony z serwerem"
+  ],
+  "Connecté": [
+    "Connected",
+    "Verbunden",
+    "Connesso",
+    "Conectado",
+    "Połączono"
+  ],
+  "Lien copié": [
+    "Link copied",
+    "Link kopiert",
+    "Link copiato",
+    "Enlace copiado",
+    "Skopiowano link"
+  ],
+  "Lien d’invitation": [
+    "Invitation link",
+    "Einladungslink",
+    "Link d’invito",
+    "Enlace de invitación",
+    "Link z zaproszeniem"
+  ],
+  "Quitter l’appariement en direct ?": [
+    "Leave live pairing?",
+    "Live-Paarung verlassen?",
+    "Uscire dall’abbinamento in diretta?",
+    "¿Salir del emparejamiento en directo?",
+    "Opuścić parowanie na żywo?"
+  ],
+  "La connexion à la salle sera coupée. Tes cartes reviendront recto visible en mode local.": [
+    "You will disconnect from the room. Your cards will return face up in local mode.",
+    "Die Verbindung zum Raum wird getrennt. Im lokalen Modus liegen deine Karten wieder offen.",
+    "La connessione alla stanza verrà interrotta. In modalità locale le tue carte torneranno scoperte.",
+    "Se cortará la conexión con la sala. Tus cartas volverán a mostrarse boca arriba en el modo local.",
+    "Połączenie z pokojem zostanie przerwane. W trybie lokalnym twoje karty znów będą odkryte."
+  ],
+  "Rester en direct": [
+    "Stay in live mode",
+    "Im Live-Modus bleiben",
+    "Resta in diretta",
+    "Seguir en directo",
+    "Pozostań w trybie na żywo"
+  ],
+  "Revenir au mode local": [
+    "Return to local mode",
+    "Zum lokalen Modus zurückkehren",
+    "Torna alla modalità locale",
+    "Volver al modo local",
+    "Wróć do trybu lokalnego"
+  ],
+  "Retirer ": [
+    "Remove ",
+    "Entfernen ",
+    "Rimuovi ",
+    "Retirar ",
+    "Usuń "
+  ],
+  "Valider l’appariement ?": [
+    "Confirm the pairing?",
+    "Paarung bestätigen?",
+    "Confermare l’abbinamento?",
+    "¿Confirmar el emparejamiento?",
+    "Zatwierdzić parowanie?"
+  ],
+  "Valider l’appariement": [
+    "Confirm pairing",
+    "Paarung bestätigen",
+    "Conferma l’abbinamento",
+    "Confirmar emparejamiento",
+    "Zatwierdź parowanie"
+  ],
+  "L’adversaire simulé n’a pas pu rejoindre.": [
+    "The simulated opponent could not join.",
+    "Der simulierte Gegner konnte nicht beitreten.",
+    "L’avversario simulato non è riuscito a entrare.",
+    "El rival simulado no pudo unirse.",
+    "Symulowany przeciwnik nie mógł dołączyć."
+  ],
+  "Adversaire de démonstration": [
+    "Demo opponent",
+    "Demo-Gegner",
+    "Avversario dimostrativo",
+    "Rival de demostración",
+    "Przeciwnik demonstracyjny"
+  ],
+  "Simuler l’adversaire": [
+    "Simulate opponent",
+    "Gegner simulieren",
+    "Simula l’avversario",
+    "Simular rival",
+    "Symuluj przeciwnika"
+  ],
+  "Le lien précédent sera désactivé.": [
+    "The previous link will be disabled.",
+    "Der bisherige Link wird deaktiviert.",
+    "Il link precedente verrà disattivato.",
+    "El enlace anterior se desactivará.",
+    "Poprzedni link zostanie wyłączony."
+  ],
+  "L’autre capitaine peut rejoindre depuis l’onglet Appariement de cette rencontre.": [
+    "The other captain can join from the Pairing tab for this match.",
+    "Der andere Kapitän kann über den Tab „Paarung“ dieser Begegnung beitreten.",
+    "L’altro capitano può entrare dalla scheda Abbinamenti di questo incontro.",
+    "El otro capitán puede unirse desde la pestaña Emparejamiento de este encuentro.",
+    "Drugi kapitan może dołączyć z zakładki Parowanie dla tego spotkania."
+  ],
+  "Sélectionnée": [
+    "Selected",
+    "Ausgewählt",
+    "Selezionata",
+    "Seleccionada",
+    "Wybrana"
+  ]
+};
+const t=s=>typeof s==='string'&&idx>=0?(Object.hasOwn(catalogue,s)?catalogue[s][idx]:undefined)??(Object.hasOwn(pairingTranslations,s)?pairingTranslations[s][idx]:undefined)??s:s;
 const scenario=s=>Object.hasOwn(scenarios,s)?s:Object.entries(scenarios).find(([,names])=>names.includes(s))?.[0]??s;
 const locale={fr:'fr-FR',en:'en-GB',de:'de-DE',it:'it-IT',es:'es-ES',pl:'pl-PL'}[lang];
 window.TMTI18n=Object.freeze({lang,t,locale,scenario,resume});
