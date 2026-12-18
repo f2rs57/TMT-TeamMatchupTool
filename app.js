@@ -45,7 +45,7 @@ const adminPreviewRoot=id=>prefix+'admin-preview:'+id+':';
 const adminPreviewSeedKey=id=>adminPreviewRoot(id)+'seed';
 const adminPreviewAccount=id=>'local-admin-preview-'+id;
 // R8 explicit public synthetic route, distinct from retired local=1 and authorised hosted sessions.
-const offlineDemoSize=!adminPreviewRequested&&!['local','sandbox','invite','join','view'].some(k=>params.has(k))&&['6','8'].includes(params.get('offline-demo'))?Number(params.get('offline-demo')):0;
+const offlineDemoSize=!adminPreviewRequested&&!['local','sandbox','invite','join','view'].some(k=>params.has(k))&&['3','6','8'].includes(params.get('offline-demo'))?Number(params.get('offline-demo')):0;
 const localDemo=adminPreviewRequested?'admin-preview-'+(adminPreviewId||'invalid'):offlineDemoSize?'offline-v1-'+offlineDemoSize:null;
 const retiredLocalDemo=params.get('local')==='1'&&!params.has('sandbox')&&!params.has('invite')&&!params.has('join');
 const dynamicDemo=!adminPreviewRequested&&/^[0-9a-f]{64}$/.test(params.get('sandbox')||'')?params.get('sandbox'):null;
@@ -1367,7 +1367,7 @@ const demoLinks=new Map(); // raw tokens live in memory only, never persisted se
 function renderDemoBanner(){if(localDemo){const b=$('demoBanner');b.hidden=false;b.classList.add('r29-demo-banner');let label=b.querySelector('.r29-demo-copy');
  if(!label){label=el('span',null,'r29-demo-copy');label.append(el('strong',null,'r29-demo-title'),el('small',null,'r29-demo-note'));b.replaceChildren(label);}
  if(adminPreviewRequested){const w=who(),p=roster(context.team).find(x=>x.id===w?.player_id);label.querySelector('strong').textContent=TMTI18n.t('Aperçu administrateur')+' · '+(p?.nickname||p?.name||'')+' · '+roleLabel(w?.role);label.querySelector('small').textContent=TMTI18n.t('Copie locale de test · aucune modification du tournoi source');return;}
- label.querySelector('strong').textContent=(offlineDemoSize===8?'ETC':'Inter-Régions')+' · '+(teams().find(t=>t.id===context.team)?.name||'Team Alpha');
+ label.querySelector('strong').textContent=({3:'3 vs 3',6:'Inter-Régions',8:'ETC'}[offlineDemoSize])+' · '+(teams().find(t=>t.id===context.team)?.name||'Team Alpha');
  label.querySelector('small').textContent=['Démonstration uniquement · données fictives','Demo only · fictional data','Nur Demo · fiktive Daten','Solo demo · dati fittizi','Solo demo · datos ficticios','Tylko demo · dane fikcyjne'][Math.max(0,['fr','en','de','it','es','pl'].indexOf(TMTI18n.lang))];return;}const d=session&&data&&!data.admin&&!inviteToken&&!teamToken?tour()?.demo_number:null;const hint=(inviteToken||teamToken)&&/^demo\d{2,}$/.test(params.get('demo')||'')?params.get('demo'):null;const b=$('demoBanner');b.hidden=d==null&&!hint;b.textContent=d!=null?TMTI18n.t("Mode démonstration · ")+(tour()?.name||TMTI18n.t("Démo"))+TMTI18n.t(" — estimations fictives"):hint?TMTI18n.t("Invitation de démonstration · ")+hint:'';}
 function clearDemoResult(){$('demoResult').hidden=true;$('demoResultLabel').textContent='';$('demoLink').value='';demoResultId=null;}
 function renderDemoList(){ $('legacyDemoManagement').hidden=true; $('demoList').replaceChildren(); }
