@@ -3752,7 +3752,7 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph::
  z-index:-1;
  inset:-8px;
  border-radius:50%;
- background:radial-gradient(circle,#9aef51b8 0%,#8cf54575 33%,#68de492c 54%,transparent 72%);
+ background:radial-gradient(circle,#9aef519e 0%,#8cf54565 33%,#68de4925 54%,transparent 72%);
  pointer-events:none;
 }
 html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph svg > g {
@@ -3821,7 +3821,12 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph s
 @media (prefers-reduced-motion:reduce) {
  #admin .nr-status-track::before,#admin .nr-status-track::after {transition:none;}
 }
-#admin .nr-search-results {display:grid;gap:10px;}
+#admin .nr-search-results {
+ display:grid;gap:10px;margin-top:12px;padding:8px;
+ max-height:min(28rem,50vh);overflow-y:auto;scrollbar-gutter:stable;
+ border:1px solid var(--line);border-radius:10px;background:#faf6ec;
+}
+#admin .nr-search-results:empty {display:none;}
 #admin .nr-search-group {border:1px solid var(--line);border-radius:8px;overflow:hidden;}
 #admin .nr-search-group h4 {margin:0;padding:6px 10px;background:#eee7d7;}
 #admin .nr-search-result {display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;gap:9px;padding:8px 10px;cursor:pointer;}
