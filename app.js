@@ -1583,8 +1583,17 @@ async function nrImportRequest(body){
   body:JSON.stringify(body),signal:AbortSignal.timeout(22000)
  });
  const data=await response.json().catch(()=>null);
- if(!response.ok||!data)throw Error(data?.code==='nr_not_configured'?
-  'L’accès à l’API New Recruit reste à configurer côté serveur.':'Impossible de récupérer les données New Recruit.');
+ if(!response.ok||!data){
+  const messages={
+   nr_not_configured:'L’accès à l’API New Recruit reste à configurer côté serveur.',
+   nr_auth_rejected:'New Recruit refuse les identifiants API. Vérifie ton identifiant et ton accès API auprès de New Recruit.',
+   nr_systems_missing:'Aucune version du Neuvième Âge n’a été trouvée dans le catalogue New Recruit.',
+   nr_upstream_input:'New Recruit a refusé la requête. Vérifie la période sélectionnée.',
+   nr_upstream_timeout:'New Recruit met trop de temps à répondre. Réessaie avec une période plus courte.',
+   admin_required:'Reconnecte-toi à TMT en tant qu’administrateur.'
+  };
+  throw Error(messages[data?.code]||'Impossible de récupérer les données New Recruit.');
+ }
  return data;
 }
 async function searchNrTournaments(page){
@@ -1595,11 +1604,12 @@ async function searchNrTournaments(page){
   const filter=$('nrImportCountry'),country=filter.value;
   const status=document.querySelector('[name="nrImportStatus"]:checked').value;
   const result=await nrImportRequest({action:'list',...nrPeriod(),page,country,status,today:nrLocalDay(),
-   name:$('nrImportName').value.trim(),oldest:$('nrImportOldest').checked});
+   name:$('nrImportName').value.trim(),oldest:$('nrImportOrder').value==='oldest'});
   const countries=[...new Set([...result.countries,...(country&&country!=='unknown'?[country]:[])])];
   countries.sort((a,b)=>nrCountryLabel(a).localeCompare(nrCountryLabel(b),TMTI18n.locale));
   filter.replaceChildren(new Option(TMTI18n.t('Tous les pays'),''),...countries.map(c=>new Option(nrCountryLabel(c),c)),new Option(TMTI18n.t('Pays non renseigné'),'unknown'));
   filter.value=country;
+  $('nrCountryHelp').textContent=countries.length?'':TMTI18n.t('New Recruit ne fournit aucun pays pour ces résultats.');
   renderNrResults(result.tournaments);
   nrImportPage=page;nrImportMore=page*50<result.total;
   $('nrImportNavigation').hidden=page===1&&!nrImportMore;
