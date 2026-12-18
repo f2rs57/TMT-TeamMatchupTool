@@ -3742,6 +3742,13 @@ html body main > header #profileName > #r02Status .r02-cache-lock svg {
  box-shadow:none!important;
  filter:none!important;
 }
+html body main > header #profileName > #r02Status .r02-cache-lock svg {
+ overflow:visible;
+}
+html body main > header #profileName > #r02Status .r02-cache-lock svg > g,
+html body main > header #profileName > #r02Status[data-state=local] .r02-glyph svg > g {
+ filter:drop-shadow(0 0 1px #8a8174b3);
+}
 html body main > header #profileName > #r02Status .r02-cache-lock::before,
 html body main > header #profileName > #r02Status .r02-cache-lock::after {
  content:none!important;
