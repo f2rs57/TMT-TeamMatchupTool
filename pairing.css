@@ -3839,3 +3839,21 @@ html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph s
 #pairingDialog .p-guest-matrix .p-matrix td.empty {background:#e2ded6;color:#62584a;}
 #pairingDialog .p-guest-strategies {filter:saturate(.35);}
 #pairingDialog .p-guest-strategies label {cursor:default;}
+
+/* Reserve the initial roster width even when cards move onto the board. */
+html body:not(.workspace-focused) #pairingDialog .p-active-board[data-size] > .p-pool:is(.away,.own):has(> .p-centered-pool) {
+ width:min(100%,calc(var(--board-roster-count) * (var(--card-width,52px) + 7px) + 9px))!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ padding-inline:0!important;
+ margin-inline:auto!important;
+}
+html body:not(.workspace-focused) #pairingDialog .p-active-board[data-size] > .p-pool:is(.away,.own) > .p-cards.p-centered-pool {
+ box-sizing:border-box!important;
+ width:100%!important;
+ gap:7px!important;
+ padding-inline:8px!important;
+ flex-wrap:nowrap!important;
+ justify-content:safe center!important;
+ overflow-x:auto!important;
+}
