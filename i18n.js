@@ -353,6 +353,234 @@ const pairingTranslations = {
     "Wybrana"
   ]
 };
+Object.assign(catalogue,{
+  "Préproduction": [
+    "Preproduction",
+    "Vorproduktion",
+    "Preproduzione",
+    "Preproducción",
+    "Środowisko testowe"
+  ],
+  "Renseigne le nom du tournoi et le nombre de rondes.": ["Enter the tournament name and number of rounds.", "Gib den Turniernamen und die Anzahl der Runden an.", "Inserisci il nome del torneo e il numero di turni.", "Introduce el nombre del torneo y el número de rondas.", "Podaj nazwę turnieju i liczbę rund."],
+  "Résultats de recherche": ["Search results","Suchergebnisse","Risultati di ricerca","Resultados de búsqueda","Wyniki wyszukiwania"],
+  "Depuis New Recruit": [
+    "From New Recruit",
+    "Aus New Recruit",
+    "Da New Recruit",
+    "Desde New Recruit",
+    "Z New Recruit"
+  ],
+  "Filtres du tournoi": [
+    "Tournament filters",
+    "Turnierfilter",
+    "Filtri del torneo",
+    "Filtros del torneo",
+    "Filtry turnieju"
+  ],
+  "Toutes les années": [
+    "All years",
+    "Alle Jahre",
+    "Tutti gli anni",
+    "Todos los años",
+    "Wszystkie lata"
+  ],
+  "Tous les mois": [
+    "All months",
+    "Alle Monate",
+    "Tutti i mesi",
+    "Todos los meses",
+    "Wszystkie miesiące"
+  ],
+  "État du tournoi": [
+    "Tournament status",
+    "Turnierstatus",
+    "Stato del torneo",
+    "Estado del torneo",
+    "Status turnieju"
+  ],
+  "À venir": [
+    "Upcoming",
+    "Bevorstehend",
+    "In programma",
+    "Próximos",
+    "Nadchodzące"
+  ],
+  "Passés": [
+    "Past",
+    "Vergangen",
+    "Conclusi",
+    "Pasados",
+    "Zakończone"
+  ],
+  "Rechercher un tournoi": [
+    "Search for a tournament",
+    "Turnier suchen",
+    "Cerca un torneo",
+    "Buscar un torneo",
+    "Wyszukaj turniej"
+  ],
+  "Rechercher": [
+    "Search",
+    "Suchen",
+    "Cerca",
+    "Buscar",
+    "Szukaj"
+  ],
+  "Ordre des dates": [
+    "Date order",
+    "Datumssortierung",
+    "Ordine per data",
+    "Orden por fecha",
+    "Kolejność dat"
+  ],
+  "↓ Récent": [
+    "↓ Newest",
+    "↓ Neueste",
+    "↓ Più recenti",
+    "↓ Más recientes",
+    "↓ Najnowsze"
+  ],
+  "↑ Ancien": [
+    "↑ Oldest",
+    "↑ Älteste",
+    "↑ Meno recenti",
+    "↑ Más antiguos",
+    "↑ Najstarsze"
+  ],
+  "Page précédente": [
+    "Previous page",
+    "Vorherige Seite",
+    "Pagina precedente",
+    "Página anterior",
+    "Poprzednia strona"
+  ],
+  "Page suivante": [
+    "Next page",
+    "Nächste Seite",
+    "Pagina successiva",
+    "Página siguiente",
+    "Następna strona"
+  ],
+  "Page": [
+    "Page",
+    "Seite",
+    "Pagina",
+    "Página",
+    "Strona"
+  ],
+  "Importer depuis New Recruit": [
+    "Import from New Recruit",
+    "Aus New Recruit importieren",
+    "Importa da New Recruit",
+    "Importar desde New Recruit",
+    "Importuj z New Recruit"
+  ],
+  "Import local (.txt)": [
+    "Local import (.txt)",
+    "Lokaler Import (.txt)",
+    "Importazione locale (.txt)",
+    "Importación local (.txt)",
+    "Import lokalny (.txt)"
+  ],
+  "Listes complètes (.txt)": [
+    "Complete army lists (.txt)",
+    "Vollständige Armeelisten (.txt)",
+    "Liste complete degli eserciti (.txt)",
+    "Listas de ejército completas (.txt)",
+    "Pełne listy armii (.txt)"
+  ],
+  "Recherche en cours…": [
+    "Searching…",
+    "Suche läuft…",
+    "Ricerca in corso…",
+    "Buscando…",
+    "Wyszukiwanie…"
+  ],
+  "Recherche partielle. Réduis la période pour voir tous les résultats.": [
+    "Partial results. Narrow the date range to see all matches.",
+    "Teilergebnisse. Verkürze den Zeitraum, um alle Treffer zu sehen.",
+    "Risultati parziali. Riduci il periodo per vedere tutti i risultati.",
+    "Resultados parciales. Acota el periodo para ver todos los resultados.",
+    "Wyniki częściowe. Zawęź zakres dat, aby zobaczyć wszystkie wyniki."
+  ],
+  "Aucun tournoi New Recruit ne correspond aux filtres.": [
+    "No New Recruit tournaments match the filters.",
+    "Keine New-Recruit-Turniere entsprechen den Filtern.",
+    "Nessun torneo New Recruit corrisponde ai filtri.",
+    "Ningún torneo de New Recruit coincide con los filtros.",
+    "Żaden turniej New Recruit nie pasuje do filtrów."
+  ],
+  "L’accès à l’API New Recruit reste à configurer côté serveur.": [
+    "New Recruit API access still needs to be configured on the server.",
+    "Der Zugang zur New-Recruit-API muss noch auf dem Server eingerichtet werden.",
+    "L’accesso all’API di New Recruit deve ancora essere configurato sul server.",
+    "Todavía hay que configurar el acceso a la API de New Recruit en el servidor.",
+    "Dostęp do API New Recruit wymaga konfiguracji na serwerze."
+  ],
+  "New Recruit refuse les identifiants API. Vérifie ton identifiant et ton accès API auprès de New Recruit.": [
+    "New Recruit rejected the API credentials. Check your username and API access with New Recruit.",
+    "New Recruit hat die API-Zugangsdaten abgelehnt. Prüfe deinen Benutzernamen und API-Zugang bei New Recruit.",
+    "New Recruit ha rifiutato le credenziali API. Verifica nome utente e accesso API con New Recruit.",
+    "New Recruit ha rechazado las credenciales de la API. Comprueba tu usuario y tu acceso a la API con New Recruit.",
+    "New Recruit odrzucił dane logowania API. Sprawdź nazwę użytkownika i dostęp do API w New Recruit."
+  ],
+  "Aucune version du Neuvième Âge n’a été trouvée dans le catalogue New Recruit.": [
+    "No edition of The Ninth Age was found in the New Recruit catalogue.",
+    "Im New-Recruit-Katalog wurde keine Ausgabe von The Ninth Age gefunden.",
+    "Nessuna edizione di The Ninth Age è stata trovata nel catalogo New Recruit.",
+    "No se encontró ninguna edición de The Ninth Age en el catálogo de New Recruit.",
+    "W katalogu New Recruit nie znaleziono żadnej edycji The Ninth Age."
+  ],
+  "New Recruit a refusé la requête. Vérifie la période sélectionnée.": [
+    "New Recruit rejected the request. Check the selected date range.",
+    "New Recruit hat die Anfrage abgelehnt. Prüfe den gewählten Zeitraum.",
+    "New Recruit ha rifiutato la richiesta. Controlla il periodo selezionato.",
+    "New Recruit ha rechazado la solicitud. Comprueba el periodo seleccionado.",
+    "New Recruit odrzucił żądanie. Sprawdź wybrany zakres dat."
+  ],
+  "New Recruit met trop de temps à répondre. Réessaie avec une période plus courte.": [
+    "New Recruit took too long to respond. Try a shorter date range.",
+    "New Recruit hat nicht rechtzeitig geantwortet. Versuche es mit einem kürzeren Zeitraum.",
+    "New Recruit ha impiegato troppo tempo a rispondere. Riprova con un periodo più breve.",
+    "New Recruit ha tardado demasiado en responder. Prueba con un periodo más corto.",
+    "New Recruit nie odpowiedział na czas. Spróbuj z krótszym zakresem dat."
+  ],
+  "Reconnecte-toi à TMT en tant qu’administrateur.": [
+    "Sign in to TMT again as an administrator.",
+    "Melde dich erneut als Administrator bei TMT an.",
+    "Accedi di nuovo a TMT come amministratore.",
+    "Vuelve a iniciar sesión en TMT como administrador.",
+    "Zaloguj się ponownie do TMT jako administrator."
+  ],
+  "Impossible de récupérer les données New Recruit.": [
+    "Could not retrieve data from New Recruit.",
+    "Daten konnten nicht aus New Recruit abgerufen werden.",
+    "Impossibile recuperare i dati da New Recruit.",
+    "No se pudieron obtener los datos de New Recruit.",
+    "Nie udało się pobrać danych z New Recruit."
+  ],
+  "Une équipe New Recruit est vide ou sans nom.": [
+    "A New Recruit team is empty or has no name.",
+    "Ein New-Recruit-Team ist leer oder hat keinen Namen.",
+    "Una squadra New Recruit è vuota o non ha un nome.",
+    "Un equipo de New Recruit está vacío o no tiene nombre.",
+    "Drużyna z New Recruit jest pusta lub nie ma nazwy."
+  ],
+  "Une liste complète et unique est nécessaire.": [
+    "Exactly one complete army list is required.",
+    "Genau eine vollständige Armeeliste ist erforderlich.",
+    "È necessaria una sola lista completa dell’esercito.",
+    "Se necesita exactamente una lista de ejército completa.",
+    "Wymagana jest dokładnie jedna pełna lista armii."
+  ],
+  "Plusieurs listes reconnues.": [
+    "Multiple army lists were recognised.",
+    "Mehrere Armeelisten wurden erkannt.",
+    "Sono state riconosciute più liste dell’esercito.",
+    "Se han reconocido varias listas de ejército.",
+    "Rozpoznano kilka list armii."
+  ]
+});
 const t=s=>typeof s==='string'&&idx>=0?(Object.hasOwn(catalogue,s)?catalogue[s][idx]:undefined)??(Object.hasOwn(pairingTranslations,s)?pairingTranslations[s][idx]:undefined)??s:s;
 const scenario=s=>Object.hasOwn(scenarios,s)?s:Object.entries(scenarios).find(([,names])=>names.includes(s))?.[0]??s;
 const locale={fr:'fr-FR',en:'en-GB',de:'de-DE',it:'it-IT',es:'es-ES',pl:'pl-PL'}[lang];
@@ -388,6 +616,13 @@ document.documentElement.lang=lang;
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){return n.parentElement?.closest('script,style,svg')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
 while(walker.nextNode()){const n=walker.currentNode,raw=n.nodeValue,key=raw.trim();if(key){let result=t(key);if(key.startsWith('Version '))result=key; if(result!==key)n.nodeValue=raw.replace(key,result);}}
 for(const el of document.querySelectorAll('[title],[aria-label],[placeholder],[data-tab-label]'))for(const attr of ['title','aria-label','placeholder','data-tab-label'])if(el.hasAttribute(attr)){const value=el.getAttribute(attr);el.setAttribute(attr,t(value));}
+const importMonths=document.getElementById('nrImportMonth');
+if(importMonths){
+ const monthFormat=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'});
+ for(const option of importMonths.options){
+  if(option.value)option.textContent=monthFormat.format(new Date(Date.UTC(2024,Number(option.value)-1,1)));
+ }
+}
 if(lang==='en'&&document.getElementById('conflictTitle'))document.getElementById('conflictTitle').textContent='Synchronisation conflict';
 // Use the concise Spanish action label on the mobile/desktop navigation tab only.
 if(lang==='es'){const tab=document.getElementById('tabPairing');if(tab){tab.dataset.tabLabel='Emparejar';tab.querySelector('.tab-label').textContent='Emparejar';}}
