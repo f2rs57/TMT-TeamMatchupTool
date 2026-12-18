@@ -1471,7 +1471,12 @@ function livePreviewToggle(focus=false){
  });
  toggle.id=focus?'livePairingFocusToggle':'livePairingPreviewToggle';
  toggle.classList.add('p-live-toggle');
- if(focus)toggle.classList.add('p-live-focus-toggle');
+ if(focus){
+  toggle.classList.add('p-live-focus-toggle');
+  for(const property of ['height','min-height','max-height']){
+   toggle.style.setProperty(property,'var(--live-toolbar-height)','important');
+  }
+ }
  const track=el('span',null,'p-live-track');track.setAttribute('aria-hidden','true');
  track.append(el('span',null,'p-live-diamond'));
  toggle.append(el('span',TMTI18n.t("Appariement en direct")),track);
