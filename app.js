@@ -1511,7 +1511,7 @@ async function managerMutation(kind){const t=managedTournament();if(!t){managerM
 $('managerRename').onclick=()=>void managerMutation('rename');
 $('managerExecute').onclick=()=>void managerMutation('delete');
 $('chooseFiles').onclick=()=>$('txt').click();
-let importing=false,loggingIn=false,nrImportPage=1,nrImportMore=false,nrImportBusy=false;
+let importing=false,loggingIn=false,nrImportPage=1,nrImportMore=false,nrImportBusy=false,nrSelected=null;
 function checkTeamSize(players,size){if(![3,4,5,6,8].includes(size))throw Error(TMTI18n.t("Choisis un format de 3, 4, 5, 6 ou 8 joueurs."));const counts=new Map();for(const p of players)counts.set(p.team,(counts.get(p.team)||0)+1);if(!counts.size)throw Error(TMTI18n.t("Aucune équipe trouvée dans les fichiers TXT."));const wrong=[...counts].filter(([,n])=>n!==size);if(wrong.length)throw Error(TMTI18n.t("Format attendu : ")+size+TMTI18n.t(" joueurs par équipe. Vérifie les équipes suivantes :\n")+wrong.map(([name,n])=>name+' : '+n+TMTI18n.t(" joueur(s)")).join('\n'));}
 function updateFormButtons(){updateManagerButtons();nrImportControls();$('createDemo').disabled=true;$('demoName').disabled=true;const n=Number($('nround').value);$('import').disabled=importing||!online||!data?.admin||!$('tname').value.trim()||!Number.isInteger(n)||n<1||n>100||![3,4,5,6,8].includes(Number($('teamSize').value))||!$('txt').files.length;$('loginSubmit').disabled=loggingIn;$('loginSubmit').setAttribute('aria-busy',String(loggingIn));$('inviteTeam').disabled=!!localDemo||!online||!$('captainPlayer').value;if(localDemo)$('revokeTeam').disabled=true;if(adminPreviewRequested&&data&&who()?.role==='captain'){$('inviteTeam').disabled=false;$('revokeTeam').disabled=!previewSharedLink();}adminButtonStates();}
 for(const id of ['tname','nround','teamSize','email','password','captainPlayer'])for(const event of ['input','change'])$(id).addEventListener(event,updateFormButtons);
@@ -1551,9 +1551,31 @@ function nrImportControls(){
  $('nrImportSearch').disabled=!enabled||!$('nrImportYear').validity.valid;
  $('nrImportPrevious').disabled=!enabled||nrImportPage<=1;
  $('nrImportNext').disabled=!enabled||!nrImportMore;
- $('nrImportTournament').disabled=!enabled||$('nrImportTournament').options.length<=1;
  const rounds=Number($('nrImportRounds').value);
- $('nrImportConfirm').disabled=!enabled||!$('nrImportTournament').value||!Number.isInteger(rounds)||rounds<1||rounds>100;
+ $('nrImportConfirm').disabled=!enabled||!nrSelected||!Number.isInteger(rounds)||rounds<1||rounds>100;
+}
+function nrClearSelection(){
+ nrSelected=null;$('nrImportSelection').hidden=true;$('nrImportSelectedName').textContent='';
+}
+function renderNrResults(events){
+ const host=$('nrImportResults');host.replaceChildren();
+ let month='',group;
+ const locale=TMTI18n.locale||'fr';
+ for(const event of events){
+  const date=new Date(event.start+'T12:00:00Z'),key=event.start.slice(0,7);
+  const title=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(date);
+  if(month!==key){
+   month=key;group=el('section',null,'nr-search-group');group.append(el('h4',title));host.append(group);
+  }
+  const row=el('label',null,'nr-search-result'),radio=el('input');radio.type='radio';radio.name='nrTournamentResult';radio.value=event.id;
+  const day=el('span',String(date.getUTCDate()),'nr-search-date');day.prepend(radio);
+  const body=el('span');body.append(el('strong',event.name),
+   el('small',event.country?nrCountryLabel(event.country):TMTI18n.t('Pays non renseigné')));
+  radio.addEventListener('change',()=>{
+   nrSelected=event;$('nrImportSelectedName').textContent=event.name;$('nrImportSelection').hidden=false;nrImportControls();
+  });
+  row.append(day,body);group.append(row);
+ }
 }
 async function nrImportRequest(body){
  const response=await fetch(BASE+'/functions/v1/nr-tournament-import',{
@@ -1567,18 +1589,21 @@ async function nrImportRequest(body){
 }
 async function searchNrTournaments(page){
  if(nrImportBusy||importing||!data?.admin)return;
- nrImportBusy=true;
- const select=$('nrImportTournament');select.replaceChildren(new Option(TMTI18n.t('Choisis un tournoi'),''));
+ nrImportBusy=true;nrClearSelection();$('nrImportResults').replaceChildren();$('nrImportNavigation').hidden=true;
  nrImportControls();nrNotice('Recherche en cours…');
  try{
   const filter=$('nrImportCountry'),country=filter.value;
-  const result=await nrImportRequest({action:'list',...nrPeriod(),page,country,status:$('nrImportStatus').value,today:nrLocalDay()});
+  const status=document.querySelector('[name="nrImportStatus"]:checked').value;
+  const result=await nrImportRequest({action:'list',...nrPeriod(),page,country,status,today:nrLocalDay(),
+   name:$('nrImportName').value.trim(),oldest:$('nrImportOldest').checked});
   const countries=[...new Set([...result.countries,...(country&&country!=='unknown'?[country]:[])])];
   countries.sort((a,b)=>nrCountryLabel(a).localeCompare(nrCountryLabel(b),TMTI18n.locale));
   filter.replaceChildren(new Option(TMTI18n.t('Tous les pays'),''),...countries.map(c=>new Option(nrCountryLabel(c),c)),new Option(TMTI18n.t('Pays non renseigné'),'unknown'));
   filter.value=country;
-  for(const event of result.tournaments)select.add(new Option([event.name,event.start,event.country&&nrCountryLabel(event.country)].filter(Boolean).join(' · '),event.id));
-  nrImportPage=page;nrImportMore=result.total==null?result.tournaments.length===50:page*50<result.total;
+  renderNrResults(result.tournaments);
+  nrImportPage=page;nrImportMore=page*50<result.total;
+  $('nrImportNavigation').hidden=page===1&&!nrImportMore;
+  $('nrImportPageLabel').textContent=TMTI18n.t('Page')+' '+page;
   nrNotice(result.partial?'Recherche partielle. Réduis la période pour voir tous les résultats.':result.tournaments.length?'':'Aucun tournoi New Recruit ne correspond aux filtres.');
  }catch(error){nrImportPage=1;nrImportMore=false;nrNotice(error.message);}
  finally{nrImportBusy=false;nrImportControls();}
@@ -1597,19 +1622,19 @@ function parseNrTournament(result){
  }
  return {players,warnings,size:result.teams[0]?.players.length??0};
 }
-$('nrImportSearch').onclick=()=>searchNrTournaments(1);
+$('nrImportForm').onsubmit=event=>{event.preventDefault();void searchNrTournaments(1);};
 $('nrImportPrevious').onclick=()=>searchNrTournaments(nrImportPage-1);
 $('nrImportNext').onclick=()=>searchNrTournaments(nrImportPage+1);
-for(const id of ['nrImportStatus','nrImportCountry','nrImportYear','nrImportMonth','nrImportTournament','nrImportRounds'])$(id).addEventListener('change',()=>{
- if(['nrImportStatus','nrImportCountry','nrImportYear','nrImportMonth'].includes(id)){
-  $('nrImportTournament').replaceChildren(new Option(TMTI18n.t('Recherche un tournoi'),''));
-  nrImportPage=1;nrImportMore=false;nrNotice('');
- }
+$('nrImportForm').addEventListener('change',event=>{
+ if(event.target.id==='nrImportRounds'){nrImportControls();return;}
+ if(event.target.name==='nrTournamentResult')return;
+ nrClearSelection();$('nrImportResults').replaceChildren();$('nrImportNavigation').hidden=true;
+ nrImportPage=1;nrImportMore=false;nrNotice('');
  nrImportControls();
 });
 $('nrImportConfirm').onclick=()=>action(async()=>{
- if($('nrImportConfirm').disabled)return;
- const id=$('nrImportTournament').value,n=Number($('nrImportRounds').value);
+ if($('nrImportConfirm').disabled||!nrSelected)return;
+ const id=nrSelected.id,n=Number($('nrImportRounds').value);
  importing=true;updateFormButtons();
  try{
   const result=await nrImportRequest({action:'detail',id});
