@@ -500,7 +500,7 @@ function confirmLiveLock(){
  );
 }
 
-function confirmRound(){const s=active.state,add=PairingRules.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+TMTI18n.t(" contre ")+name(active.away[j])+' · '+(score(i,j)||TMTI18n.t('n.c.')));const left=active.n-s.matches.length;const explanation=left===3?TMTI18n.t("Les deux attaquants refusés s’affrontent."):left===4?TMTI18n.t("Chaque attaquant refusé affronte le joueur adverse non proposé."):TMTI18n.t("Les attaquants refusés réintègrent le pool pour le cycle suivant.");clearSelectionToast();
+function confirmRound(){const s=active.state,add=PairingRules.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+TMTI18n.t(" contre ")+name(active.away[j])+(active.liveRoom?.guest?'':' · '+(score(i,j)||TMTI18n.t('n.c.'))));const left=active.n-s.matches.length;const explanation=left===3?TMTI18n.t("Les deux attaquants refusés s’affrontent."):left===4?TMTI18n.t("Chaque attaquant refusé affronte le joueur adverse non proposé."):TMTI18n.t("Les attaquants refusés réintègrent le pool pour le cycle suivant.");clearSelectionToast();
  confirmPairingAction(TMTI18n.t("Valider l’appariement ?"),explanation,lines,TMTI18n.t("Valider l’appariement"),()=>{
  if(!isOpen()||active.state!==s||!valid())return;
  const notifications=add.flatMap(([i,j])=>{const range=score(i,j),kind=bandKind(range);return kind?[{i,kind,confirmed:true,detail:name(active.away[j])+' · '+range+TMTI18n.t(" · Appariement validé")}]:[];});
@@ -508,7 +508,7 @@ function confirmRound(){const s=active.state,add=PairingRules.resolve(active.n,s
  });
 }
 function validate(){if(matrixHolding||!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();updateAdvice(true);}
-function results(){const s=active.state,box=el('details',null,'p-results');box.open=s.phase==='done';box.append(el('summary',s.matches.length+' / '+active.n+TMTI18n.t(" matchs validés")));let lo=0,hi=0,known=0;for(const [i,j] of s.matches){const v=score(i,j),index=labels.indexOf(v),row=el('div',null,'p-result');if(index>=0){lo+=estimateBounds[index][0];hi+=estimateBounds[index][1];known++;}const resultScore=el('span',v||'…',(color(v)||'')+' p-result-score');if(!v){resultScore.title=TMTI18n.t(active.liveRoom?.guest?'Matrice indisponible':'Estimation non renseignée');resultScore.setAttribute('aria-label',resultScore.title);}row.append(el('span',name(active.own[i]),'p-result-own'),el('span','VS','p-result-versus'),el('span',name(active.away[j]),'p-result-away'),resultScore);box.append(row);}if(s.matches.length)box.append(el('p',known===s.matches.length?TMTI18n.t("Somme des fourchettes : ")+lo+'–'+hi+' / '+(20*active.n):TMTI18n.t("Total non calculable : estimation(s) manquante(s)."),'p-footnote'));return box;}
+function results(){const s=active.state,box=el('details',null,'p-results');box.open=s.phase==='done';box.append(el('summary',s.matches.length+' / '+active.n+TMTI18n.t(" matchs validés")));let lo=0,hi=0,known=0;for(const [i,j] of s.matches){const v=score(i,j),index=labels.indexOf(v),row=el('div',null,'p-result');if(index>=0){lo+=estimateBounds[index][0];hi+=estimateBounds[index][1];known++;}const resultScore=el('span',v||'…',(color(v)||'')+' p-result-score');if(!v){resultScore.title=TMTI18n.t(active.liveRoom?.guest?'Matrice indisponible':'Estimation non renseignée');resultScore.setAttribute('aria-label',resultScore.title);}row.append(el('span',name(active.own[i]),'p-result-own'),el('span','VS','p-result-versus'),el('span',name(active.away[j]),'p-result-away'),...(active.liveRoom?.guest?[]:[resultScore]));box.append(row);}if(s.matches.length&&!active.liveRoom?.guest)box.append(el('p',known===s.matches.length?TMTI18n.t("Somme des fourchettes : ")+lo+'–'+hi+' / '+(20*active.n):TMTI18n.t("Total non calculable : estimation(s) manquante(s)."),'p-footnote'));return box;}
 function pairingHistory(open) {
  const {own,away,ownName,awayName,state,history,liveSnapshot,liveRoom}=active;
  const panel=el('details',null,'p-results p-pairing-history');
@@ -567,7 +567,14 @@ function pairingHistory(open) {
  panel.append(list);
  return panel;
 }
-function matrixPanel(){if(active.liveRoom?.guest){const panel=el('aside',null,'p-matrix-panel');panel.style.setProperty('display','none','important');return panel;}const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3',TMTI18n.t("Matrice de l’équipe")),el('span',localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales"),'p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label',TMTI18n.t("Matrice des estimations, adversaires en colonnes"));tbl.setAttribute('aria-label',TMTI18n.t("Matrice de l’équipe — estimations"));tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(livePreviewName(active.away[j],'away'));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(livePreviewName(active.own[i],'own'));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');markCaptainEstimate(td,active.m.id,active.own[i].id,active.away[j].id);if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||TMTI18n.t('Estimation non renseignée'))+(v&&!labels.includes(v)?TMTI18n.t(" (ancienne fourchette)"):'');if(!v)td.setAttribute('aria-label',td.title);if(needed&&!paired)wireMissingEstimate(td,active.m,active.own[i],active.away[j]);tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p',TMTI18n.t("Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche."),'p-footnote'));return panel;}
+function matrixPlayerName(player,side,guest){
+ if(!guest)return livePreviewName(player,side);
+ const label=person(player);
+ label.disabled=true;
+ label.onclick=null;
+ return label;
+}
+function matrixPanel(){const guest=!!active.liveRoom?.guest;const panel=el('aside',null,guest?'p-matrix-panel p-guest-matrix':'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3',TMTI18n.t("Matrice de l’équipe")),el('span',guest?TMTI18n.t("Matrice indisponible"):localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales"),'p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label',TMTI18n.t("Matrice des estimations, adversaires en colonnes"));tbl.setAttribute('aria-label',TMTI18n.t("Matrice de l’équipe — estimations"));tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(matrixPlayerName(active.away[j],'away',guest));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(matrixPlayerName(active.own[i],'own',guest));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',guest?'':v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(!guest&&needed&&!labels.includes(v))td.classList.add('p-missing');if(!guest)markCaptainEstimate(td,active.m.id,active.own[i].id,active.away[j].id);if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||TMTI18n.t('Estimation non renseignée'))+(v&&!labels.includes(v)?TMTI18n.t(" (ancienne fourchette)"):'');if(guest)td.removeAttribute('title');else if(!v)td.setAttribute('aria-label',td.title);if(!guest&&needed&&!paired)wireMissingEstimate(td,active.m,active.own[i],active.away[j]);tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);if(!guest)panel.append(el('p',TMTI18n.t("Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche."),'p-footnote'));return panel;}
 let layoutRequest=0;
 // R01 card captions: one responsive font for the entire board, including
 // factions not present in the current roster. No per-faction shrinking.
@@ -777,7 +784,7 @@ function positionMatrix(board){const panel=board.querySelector('.p-matrix-panel'
 function releaseMatrix(){if(!matrixHolding)return;matrixHolding=false;const board=dlg.querySelector('.p-active-board');board?.classList.remove('p-show-matrix');const b=board?.querySelector('.p-matrix-hold');b?.setAttribute('aria-pressed','false');if(renderPending){renderPending=false;render();}}
 function matrixHoldButton(board){const b=button('',null,'p-matrix-hold');b.setAttribute('aria-label',TMTI18n.t("Afficher la matrice tant que le bouton est maintenu"));b.setAttribute('aria-pressed','false');
  b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2h5v5H2zM9.5 2h5v5h-5zM17 2h5v5h-5zM2 9.5h5v5H2zM9.5 9.5h5v5h-5zM17 9.5h5v5h-5zM2 17h5v5H2zM9.5 17h5v5h-5zM17 17h5v5h-5z"/></svg><span><b></b><small></small></span>';b.querySelector('b').textContent=TMTI18n.t('MATRICE');b.querySelector('small').textContent=TMTI18n.t('Maintenir');
- if(!board.querySelector('.p-matrix-wrap')||livePreviewSpectator()){
+ if(active.liveRoom?.guest||!board.querySelector('.p-matrix-wrap')||livePreviewSpectator()){
   b.disabled=true;
   b.setAttribute('aria-label',TMTI18n.t('Matrice indisponible'));
   b.querySelector('small').textContent=TMTI18n.t('Indisponible');
@@ -902,9 +909,10 @@ function ensureLivePresenceStyle(){
  }
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board:has(>.p-live-focus-toggle) > :is(.p-live-focus-toggle,.p-focus-exit){
   position:absolute!important;z-index:55;top:var(--live-toolbar-top)!important;
+  bottom:auto!important;margin:0!important;
   box-sizing:border-box!important;height:var(--live-toolbar-height)!important;
   min-height:var(--live-toolbar-height)!important;max-height:var(--live-toolbar-height)!important;
-  align-items:center!important;line-height:1!important;transform:none!important;translate:none!important;
+  align-items:center!important;justify-content:center!important;line-height:1!important;transform:none!important;translate:none!important;
   border-radius:7px!important;box-shadow:0 2px 3px #49351b30!important;
  }
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board:has(>.p-live-focus-toggle) > .p-focus-exit{
@@ -1138,7 +1146,7 @@ function liveDemoControls(bar){
   const preview=el('p',null,'p-live-cycle-preview');
   preview.append(el('strong',TMTI18n.t("Duel à confirmer")),document.createTextNode(' · '));
   preview.append(document.createTextNode(state.y==null?TMTI18n.t("Sélectionne un attaquant adverse."):
-   name(active.own[state.d])+TMTI18n.t(" contre ")+name(active.away[state.y])+' · '+(score(state.d,state.y)||TMTI18n.t('n.c.'))));
+   name(active.own[state.d])+TMTI18n.t(" contre ")+name(active.away[state.y])+(active.liveRoom?.guest?'':' · '+(score(state.d,state.y)||TMTI18n.t('n.c.')))));
   hints.append(preview);
  }
  bar.classList.add('p-validation-integrated','p-live-decision');
@@ -1252,7 +1260,7 @@ function showLiveCycleRecap(matches,notices){
  dialog.id='tmtLiveCycleRecap';dialog.setAttribute('aria-labelledby','tmtLiveCycleRecapTitle');
  const title=el('h2',TMTI18n.t("Récapitulatif du cycle"));title.id='tmtLiveCycleRecapTitle';
  const list=el('ul');
- for(const [i,j] of matches)list.append(el('li',name(active.own[i])+TMTI18n.t(" contre ")+name(active.away[j])+' · '+(score(i,j)||TMTI18n.t('n.c.'))));
+ for(const [i,j] of matches)list.append(el('li',name(active.own[i])+TMTI18n.t(" contre ")+name(active.away[j])+(active.liveRoom?.guest?'':' · '+(score(i,j)||TMTI18n.t('n.c.')))));
  dialog.append(title,list);
  for(const notice of notices)dialog.append(el('p',extremeTitle(notice.i,notice.kind,true),'p-selection-message '+(notice.kind==='basher'?'p-selection-basher':'p-selection-truck')));
  const actions=el('div',null,'p-live-leave-actions');
@@ -1711,7 +1719,10 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
  }else {document.body.classList.remove('workspace-focused');syncWorkspaceFocus();board.append(matrixPanel(),el('p',TMTI18n.t("Appariement terminé. Tous les matchs sont validés.")));}
  const completedFocus=board.classList.contains('p-focus-completed');
  const dock=el('div',null,'p-bottom-dock');dock.append(cycleProgress(n,s));if(s.phase!=='done'||completedFocus)dock.append(matrixHoldButton(board));board.append(dock);
- if(active.liveRoom?.guest)strategies.hidden=true;
+ if(active.liveRoom?.guest){
+   strategies.classList.add('p-guest-strategies');
+   strategies.querySelectorAll('input,button').forEach(control=>{control.disabled=true;});
+ }
  if(livePreviewSpectator()){
    strategies.hidden=true;
    board.querySelector('.p-matrix-panel')?.remove();
@@ -1730,7 +1741,7 @@ const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('
    const back=button(TMTI18n.t("← Retour"),previous);back.disabled=!!active.liveDemo||!active.history.length||livePreviewSpectator();
    controls.append(back);if(!completedFocus)controls.append(button(inWorkspace()?TMTI18n.t("Retour au résumé"):TMTI18n.t("Fermer"),close,'primary'));board.append(controls);
  }
- board.append(el('div',TMTI18n.t("✓ Sélectionnée · ✧ Recommandée (doré)"),'p-legend'),el('p',TMTI18n.t("Suivi sauvegardé sur cet appareil uniquement."),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;const newLayout=board.querySelector('.p-layout'),newCenter=board.querySelector('.p-center');if(newLayout)newLayout.scrollTop=layoutScroll;if(newCenter)newCenter.scrollTop=centerScroll;board.scrollTop=boardScroll;
+ board.append(el('div',TMTI18n.t(active.liveRoom?.guest?'Sélectionnée':"✓ Sélectionnée · ✧ Recommandée (doré)"),'p-legend'),el('p',TMTI18n.t("Suivi sauvegardé sur cet appareil uniquement."),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;const newLayout=board.querySelector('.p-layout'),newCenter=board.querySelector('.p-center');if(newLayout)newLayout.scrollTop=layoutScroll;if(newCenter)newCenter.scrollTop=centerScroll;board.scrollTop=boardScroll;
  for(const card of board.querySelectorAll(cardToneSelector)){
    const prior=priorCardTones.get(cardToneKey(card));
    if(!prior||typeof card.animate!=='function')continue;
