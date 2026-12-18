@@ -3739,8 +3739,24 @@ html body main > header #profileName > #r02Status .r02-glyph svg {
 html body main > header #profileName > #r02Status:not([data-state=local]) .r02-glyph svg > g {
  filter:drop-shadow(0 0 1px var(--r02-glow,transparent));
 }
+html body main > header #profileName > #r02Status,
+html body main > header #profileName > #r02Status .r02-glyph {
+ overflow:visible!important;
+}
+html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph {
+ isolation:isolate;
+}
+html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph::before {
+ content:""!important;
+ position:absolute;
+ z-index:-1;
+ inset:-8px;
+ border-radius:50%;
+ background:radial-gradient(circle,#9aef51b8 0%,#8cf54575 33%,#68de492c 54%,transparent 72%);
+ pointer-events:none;
+}
 html body main > header #profileName > #r02Status[data-state=ready] .r02-glyph svg > g {
- filter:drop-shadow(0 0 1.25px #68de498c);
+ filter:drop-shadow(0 0 1px #68de49);
 }
 
 #tmtMainHeader .tmt-brand-logo[role=button] {cursor:pointer;}
