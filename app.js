@@ -1066,8 +1066,10 @@ window.addEventListener('resize',reconcileSummaryFocus);
 window.visualViewport?.addEventListener('resize',reconcileSummaryFocus);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&document.body.classList.contains('workspace-focused')&&!document.querySelector('dialog[open],.p-settings[open]')){
-   // On a phone, the pairing overlay is dismissed only with its exit button.
-   if(document.body.dataset.workspaceView==='pairing'&&matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){event.preventDefault();return;}
+   if(document.body.dataset.workspaceView==='pairing'&&window.PairingUI?.exitFocus()){
+     event.preventDefault();
+     return;
+   }
    document.body.classList.remove('workspace-focused');syncWorkspaceFocus();
  }
 });

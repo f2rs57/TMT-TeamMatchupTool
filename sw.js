@@ -52,3 +52,5 @@ self.addEventListener('message',e=>{
 });
 
 // Refresh cached pairing results and icons within the current release.
+
+// Refresh the cached pairing fullscreen controls.
