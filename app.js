@@ -477,6 +477,8 @@ const TMTAdminMfa=(()=>{
   if(user.factors!=null&&!Array.isArray(user.factors))throw fail();
   const all=user.factors||[],verified=all.filter(f=>f.status==='verified');
   const factors=verified.filter(f=>f.factor_type==='totp'&&uuid(f.id));
+  const priority=f=>f.friendly_name?.startsWith(backupPrefix)?2:f.friendly_name?.startsWith(primaryPrefix)?0:1;
+  factors.sort((a,b)=>priority(a)-priority(b));
   if(verified.length&&!factors.length)throw fail();
   if(mode==='revoke'){
    const pair=backupPair(user);
@@ -1742,9 +1744,13 @@ async function migrationSnapshot(accessToken){
 }
 function migrationScreen(message,retry=true){for(const id of ['login','app','join','chooseProfile','refresh','logout','demoBanner'])$(id).hidden=true;$('demoUnavailableText').textContent=message;$('demoUnavailableExit').textContent=retry?TMTI18n.t('Réessayer'):TMTI18n.t('Actualiser');$('demoUnavailableExit').hidden=false;$('demoUnavailableExit').onclick=()=>location.reload();$('demoUnavailable').hidden=false;}
 function closeAdminPreview(){
+ let sameTab=false;
+ if(adminPreviewId)try{sameTab=JSON.parse(sessionStorage.getItem(adminPreviewSeedKey(adminPreviewId))||'null')?.sameTab===true;}catch{}
+
  if(adminPreviewId)try{const root=adminPreviewRoot(adminPreviewId);for(const k of Object.keys(sessionStorage))if(k.startsWith(root))sessionStorage.removeItem(k);}catch{}
  // Only this preview tab is closed; the administrator's session is untouched.
- window.close();if(!window.closed){const u=new URL(location.href);u.hash='';u.searchParams.set('admin','1');location.replace(u.href);}
+ if(!sameTab)window.close();
+ if(sameTab||!window.closed){const u=new URL(location.href);u.hash='';u.searchParams.set('admin','1');location.replace(u.href);}
 }
 function startAdminPreview(){
  try{
