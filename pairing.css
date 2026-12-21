@@ -1387,7 +1387,7 @@ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-boa
 #pairingDialog .p-timeline .p-cycle-icons{display:flex;align-items:center;justify-content:center;gap:2px}
 #pairingDialog .p-timeline .p-cycle-icon{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:1px solid #d4c9b3;background:#f8f5ed;color:#b9ae98;box-sizing:border-box}
 #pairingDialog .p-timeline .p-cycle-icon svg{width:15px;height:15px}
-#pairingDialog .p-timeline .p-cycle-icon.past{background:#a18448;border-color:#a18448;color:#fffaf0}
+#pairingDialog .p-timeline .p-cycle-icon.past{--step-paper:#a18448;background:var(--step-paper);border-color:#a18448;color:#fffaf0}
 #pairingDialog .p-timeline .p-cycle-icon.current{background:#f0e2bd;border:2px solid #a18448;color:#876326}
 #pairingDialog .p-timeline .p-cycle-connector{flex:1;height:2px;background:#ddd3bf;max-width:38px;min-width:3px}#pairingDialog .p-timeline .p-cycle-connector.past{background:#a18448}
 #pairingDialog .p-timeline .p-cycle-status{font-size:10px;line-height:12px;text-align:center}
@@ -3467,15 +3467,59 @@ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pa
 html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-decision-hints{position:relative!important;display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:max-content!important;max-height:none!important;overflow:visible!important;justify-content:flex-start!important;margin:0!important;}
 html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision.p-validation-integrated.p-validation-integrated > .p-controls{position:static!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;margin:0!important;}
 
-/* R30: compact, centred and readable matchup results (demo and real tournaments). */
-#pairingDialog .p-result{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 58px;gap:8px;align-items:center;width:min(100%,520px);box-sizing:border-box;margin-inline:auto;padding:7px 4px;font-size:14px;line-height:1.2}
-#pairingDialog .p-result-own,#pairingDialog .p-result-away{font-weight:700;min-width:0;overflow-wrap:anywhere}
-#pairingDialog .p-result-own{text-align:right;color:#315971}
-#pairingDialog .p-result-away{text-align:left;color:#823f3b}
-#pairingDialog .p-result-versus{text-align:center;font-size:10px;font-weight:600;color:#81735d}
-#pairingDialog .p-result-score{font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+/* Match recap cards share the same layout in local, live and guest views. */
+#pairingDialog .p-result{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);
+ grid-template-areas:"number number number" "own versus away" "own score away";
+ align-items:center;
+ gap:3px 6px;
+ width:min(100%,520px);
+ box-sizing:border-box;
+ margin:0 auto 6px;
+ padding:6px 8px;
+ border:1px solid var(--line,#ded5c0);
+ border-radius:8px;
+ background:#fbf9f1;
+ font-size:14px;
+ line-height:1.2;
+}
+#pairingDialog .p-result:not(:has(>.p-result-score)){
+ grid-template-areas:"number number number" "own versus away";
+}
+#pairingDialog .p-result-number{
+ grid-area:number;
+ margin:0;
+ text-align:center;
+ color:#66563c;
+ font-size:.9em;
+ font-variant-numeric:tabular-nums;
+}
+#pairingDialog .p-result-own,#pairingDialog .p-result-away{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+ min-width:0;
+ font-weight:700;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+#pairingDialog .p-result-own{grid-area:own;color:#315971}
+#pairingDialog .p-result-away{grid-area:away;color:#823f3b}
+#pairingDialog .p-result :is(.p-result-own,.p-result-away) img{
+ order:-1;
+ width:28px;
+ height:28px;
+ object-fit:contain;
+}
+#pairingDialog .p-result-versus{grid-area:versus;text-align:center;font-size:10px;font-weight:600;color:#81735d}
+#pairingDialog .p-result-score{grid-area:score;font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
 #pairingDialog .p-results>summary,#pairingDialog .p-results>.p-footnote{text-align:center}
-@media(max-width:700px){#pairingDialog .p-result{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 48px;gap:5px;font-size:12px;padding:4px 2px}#pairingDialog .p-result-score{font-size:11px}}
+@media(max-width:700px){
+ #pairingDialog .p-result{font-size:12px}
+ #pairingDialog .p-result-score{font-size:11px}
+}
 
 /* R57 — identical insets for the actual fullscreen exit, including the public iframe. */
 html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{
