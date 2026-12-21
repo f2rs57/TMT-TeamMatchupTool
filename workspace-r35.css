@@ -448,7 +448,7 @@ html body main>header #profileName>#r02Status{
  width:19px!important;min-width:19px!important;max-width:19px!important;
  height:19px!important;min-height:19px!important;max-height:19px!important;
  border:0!important;padding:0!important;margin:0!important;
- border-radius:4px!important;background:#f4efe4!important;
+ background:transparent!important;
 }
 html body main>header #profileName>#r02Status .r02-glyph{
  inset:0!important;width:19px;height:19px;
@@ -462,7 +462,6 @@ html body main>header #profileName>#r02Status .r02-cache-lock{
 html body main>header #profileName>#r02Status[data-chain-visible=true] .r02-cache-lock{
  inset:auto 0 0 auto!important;
  width:9px;height:9px;z-index:1;
- border-radius:3px;background:#f4efe4;
 }
 html body main>header #profileName>#r02Status .r02-cache-lock svg{
  width:100%;height:100%;
