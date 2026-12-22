@@ -1303,7 +1303,7 @@ function renderWorkspace(w){const enabled=inWorkspace(),captain=enabled&&w?.role
  if(enabled){
   $('roundIntro').hidden=false;$('openMatrix').hidden=true;$('openPairing').hidden=true;
   $('entrySection').hidden=workspaceTab!=='estimates';$('matrixSection').hidden=workspaceTab!=='summary';
-  invites.hidden=!teamView||!captain||!!dynamicDemo||!!(localDemo&&!adminPreviewRequested)||!context.team;
+  invites.hidden=!teamView||!captain||!context.team;
   if(teamView){renderTeamOverview(w);$('captainPlayer').closest('label').hidden=!!w?.player_id;if(captain){if(publicDemoAccess())renderDemoAccessKey();else renderSharedLinkStatus();}}
  }else if(matrixMode){$('summaryPanel').hidden=false;}
  for(const [tab,id] of Object.entries(tabNames)){const b=$(id),on=tab===workspaceTab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
