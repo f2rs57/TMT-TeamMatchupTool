@@ -674,7 +674,26 @@ function pairingHistory(open) {
  return panel;
 }
 function matrixPlayerName(player,side,guest){
- if(!guest)return livePreviewName(player,side);
+ if(!guest){
+  const label=livePreviewName(player,side);
+  let tap=null;
+  label.addEventListener('pointerdown',event=>{
+   if(!matrixHolding||event.pointerType!=='touch'||event.isPrimary)return;
+   event.preventDefault();
+   tap={id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  label.addEventListener('pointercancel',event=>{if(tap?.id===event.pointerId)tap=null;});
+  label.addEventListener('pointerup',event=>{
+   if(tap?.id!==event.pointerId)return;
+   const distance=Math.hypot(event.clientX-tap.x,event.clientY-tap.y);
+   tap=null;
+   if(matrixHolding&&distance<=10){
+    event.preventDefault();
+    label.click();
+   }
+  });
+  return label;
+ }
  const label=person(player);
  label.disabled=true;
  label.onclick=null;
@@ -923,7 +942,14 @@ function matrixHoldButton(board){const b=button('',null,'p-matrix-hold');b.setAt
  }
  function show(){if(!phoneLayout()||!isOpen()||matrixHolding)return;matrixHolding=true;board.classList.add('p-show-matrix');b.setAttribute('aria-pressed','true');positionMatrix(board);requestAnimationFrame(()=>{const w=board.querySelector('.p-matrix-wrap');if(matrixHolding&&w)fitMatrix(w);});}
  b.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}show();});
- for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(event,releaseMatrix);
+ let holdingPointer=null;
+ b.addEventListener('pointerdown',event=>{if(event.button===0&&event.isPrimary)holdingPointer=event.pointerId;});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,event=>{
+  if(holdingPointer!==event.pointerId)return;
+  holdingPointer=null;
+  releaseMatrix();
+ });
+ b.addEventListener('blur',()=>{if(holdingPointer===null)releaseMatrix();});
  for(const type of ['contextmenu','selectstart','dragstart'])b.addEventListener(type,e=>e.preventDefault());
  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show();}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();releaseMatrix();}});
  return b;
