@@ -215,10 +215,11 @@ function pvPairing(enlarged=false){
  poster.height=742;
  poster.decoding='async';
  shell.append(poster);
- if(!enlarged||!navigator.onLine)return shell;
+ if(!navigator.onLine)return shell;
 
  const frame=pv('iframe','a35-real-pairing');
  frame.title=poster.alt;
+ frame.loading=enlarged?'eager':'lazy';
  frame.setAttribute('sandbox','allow-scripts');
  frame.setAttribute('referrerpolicy','no-referrer');
  frame.setAttribute('tabindex','-1');

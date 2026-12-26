@@ -1932,7 +1932,15 @@ if(location.pathname.endsWith('/pairing-preview.html')&&window.TMTPreviewFixture
  active=window.TMTPreviewFixture;active.history=[fresh()];
  decisionKey=adviceDecisionKey();rec={phase:'offer',own:[2,3],away:[],comparison:{recommended:10,alternative:10,alternativeChoice:[2,4]}};
  active.revealAdvice=rec;active.revealElapsed=cardHighlightDuration;dlg.hidden=false;render();dlg.inert=true;
- document.fonts.ready.then(()=>{scheduleBoardLayout();updateMatrixLayout();});return;
+ document.fonts.ready.then(()=>{
+  scheduleBoardLayout();
+  updateMatrixLayout();
+  requestAnimationFrame(()=>{
+   const origin=dlg.querySelector('.p-pool.own .p-card')?.getBoundingClientRect();
+   const target=dlg.querySelector('.p-lane.own .p-second-attacker.p-card');
+   animateCardPlacement(origin,target);
+  });
+ });return;
 }
 open.onclick=launch;window.PairingUI={refresh,isOpen,exitFocus:exitPairingFocus,setGuideReserve,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales");if(isOpen())updateAdvice();}};if(session&&data)refresh();
 })();
