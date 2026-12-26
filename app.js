@@ -1647,7 +1647,8 @@ function renderDemoProfile(w){
  $('demoBanner').hidden=true;
  $('app').hidden=true;
  $('join').hidden=true;
- document.body.classList.remove('team-workspace','captain-workspace','workspace-focused');
+ document.body.classList.remove('captain-workspace','workspace-focused');
+ document.body.classList.add('team-workspace');
  document.body.removeAttribute('data-workspace-view');
  const grid=$('profileGrid');grid.replaceChildren();
  for(const p of roster(w.team_id)){
