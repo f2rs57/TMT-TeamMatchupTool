@@ -54,10 +54,15 @@
   if(!r.ok||r.redirected)throw Error('Release metadata unavailable');
   const m=await r.json();if(!valid(m))throw Error('Invalid release metadata');return m;
  }
+ const reloadKey='tmt-prod:application-update';
+ const reloaded={
+ fr:'Page rechargée. Version active',en:'Page reloaded. Active version',
+ de:'Seite neu geladen. Aktive Version',it:'Pagina ricaricata. Versione attiva',
+ es:'Página recargada. Versión activa',pl:'Strona przeładowana. Aktywna wersja'};
  function render(){
   const w=words(),remote=latest&&latest.release!==installed;
   if(label)label.title=w[2]+installedVersion+(latest?' · '+w[3]+latest.version:'');
-  if(status&&button){status.hidden=!remote;button.textContent=remote?w[0]+latest.version+' — '+w[1]:w[1];}
+  if(status&&button){status.hidden=!remote&&(!feedback||feedback.hidden);button.hidden=!remote;button.textContent=remote?w[0]+latest.version+' — '+w[1]:w[1];}
  }
  async function waiting(reg){if(reg.waiting)return reg.waiting;if(!reg.installing)return null;const worker=reg.installing;await timeout(new Promise(resolve=>{const done=()=>{if(['installed','activated','redundant'].includes(worker.state)){worker.removeEventListener('statechange',done);resolve();}};worker.addEventListener('statechange',done);done();}),20000);return reg.waiting;}
  async function message(worker,data){
@@ -97,7 +102,11 @@
    if(!options.canReload()||(!manual&&(interacted||manualBusy||!options.canAutoReload())))return report(msg(1));
    setPhase(options,'activate');
    const outcome=active?'activated':await activate(candidate,latest.release);
-   if(outcome==='activated'){location.reload();return 'updated';}
+   if(outcome==='activated'){
+    try{sessionStorage.setItem(reloadKey,latest.release);}catch{}
+    location.reload();
+    return 'updated';
+   }
    setPhase(options,'');return report(msg(outcome==='other-tabs'?2:3));
   }catch{setPhase(options,'');return report(msg(3));}
   finally{running=false;done();if(phase&&phase!=='activate')setPhase(options,'');}
@@ -123,7 +132,15 @@
   finally{manualBusy=false;if(button)button.removeAttribute('aria-busy');if(refresh)refresh.removeAttribute('aria-busy');}
  }
  function start(options){
-  if(config)return;config=options;render();
+  if(config)return;config=options;
+  let expected;
+  try{expected=sessionStorage.getItem(reloadKey);if(expected)sessionStorage.removeItem(reloadKey);}catch{}
+  if(expected&&expected===installed&&feedback){
+   const text=reloaded[document.documentElement.lang.split('-')[0]]||reloaded.en;
+   feedback.textContent=text+' '+installedVersion+'.';
+   feedback.hidden=false;
+  }
+  render();
   if(button)button.onclick=()=>void runManual(config,false);
   const probe=()=>{if(!manualBusy&&document.visibilityState==='visible')void check();};
   window.addEventListener('online',()=>{if(!manualBusy)void check({force:true});});

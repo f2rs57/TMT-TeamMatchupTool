@@ -8,27 +8,339 @@ window.TMTDemoCaptainExample=["7-9", "7-9", "14-16", "10", "14-16", "14-16"];
  * Matchup values are scenario assumptions, not factual faction ratings.
  * Preserve v1 identity, storage and guided exercise positions. */
 const TMTPracticeRosters=Object.freeze([
- {nickname:'Ronce',faction:'Beast Herds',role:'Ambush and monster pressure',units:[[540,'Wildhorn Lord'],[470,'Soothsayer'],[650,'Wildhorn Herd'],[480,'Mongrel Herd'],[680,'Minotaurs'],[280,'Centaurs'],[400,'Cyclops'],[500,'Gortach']]},
- {nickname:'Nyx',faction:'Dread Elves',role:'Elite infantry and countercharge',units:[[480,'Dread Prince'],[530,'Sanctioned Warlock'],[550,'Silexian Spears'],[300,'Silexian Auxiliaries'],[640,'Obsidian Guard'],[600,'Dread Knights'],[480,'Hydra'],[420,'Hunting Chariot']]},
- {nickname:'Aster',faction:'Highborn Elves',role:'Mobile combined arms',units:[[560,'High Prince'],[550,'Mage'],[500,'Citizen Spears'],[350,'Citizen Archers'],[620,'Flame Wardens'],[520,'Knights of Rymâ'],[350,'Erlein Reavers'],[550,'Phoenix']]},
- {nickname:'Bastion',faction:'Dwarven Holds',role:'Defensive infantry and artillery',units:[[520,'King'],[370,'Runic Smith'],[230,'Engineer'],[660,'Clan Warriors'],[420,'Clan Marksmen'],[690,'King’s Guard'],[450,'Field Artillery'],[660,'Forge Wardens']]},
- {nickname:'Silex',faction:'Saurian Ancients',role:'Combined arms and resilient centre',units:[[620,'Anurarch Archmage'],[410,'Tegu Veteran'],[650,'Tegu Warriors'],[350,'Skink Hunters'],[560,'Caiman Warriors'],[480,'Raptor Riders'],[430,'Salamanders'],[500,'Taurosaur']]},
- {nickname:'Mistral',faction:'Vermin Swarm',role:'Ranged control and screens',units:[[440,'Vermin Senator'],[520,'Swarm Priest'],[640,'Vermin Legionaries'],[320,'Vermin Slaves'],[480,'Blackfur Veterans'],[540,'Experimental Weapon Teams'],[500,'Vermin Artillery'],[560,'Doomspark Device']]},
- {nickname:'Grum',faction:'Orcs and Goblins',role:'Mass infantry and pressure',units:[[500,'Orc Warlord'],[430,'Orc Shaman'],[670,'Veteran Orcs'],[410,'Goblin Rabble'],[650,'Iron Orcs'],[420,'Trolls'],[380,'Goblin Artillery'],[540,'Gargantula']]},
- {nickname:'Sable',faction:'Undying Dynasties',role:'Attrition and durable centre',units:[[480,'Pharaoh'],[540,'Death Cult Hierarch'],[650,'Skeleton Warriors'],[390,'Skeleton Archers'],[570,'Necropolis Guard'],[420,'Skeleton Chariots'],[500,'Shabtis'],[450,'Battle Sphinx']]},
- {nickname:'Vigile',faction:'Empire of Sonnstahl',role:'Gunline and combined arms',units:[[470,'Marshal'],[480,'Battlefield Wizard'],[250,'Artificer'],[660,'State Infantry'],[420,'State Marksmen'],[620,'Imperial Guard'],[560,'Blackpowder Artillery'],[540,'Steam Tank']]},
- {nickname:'Nox',faction:'Daemon Legions',role:'Fast assault and high variance',units:[[700,'Harbinger of Father Chaos'],[400,'Kuulima’s Deceiver'],[540,'Succubi'],[450,'Myrmidons'],[400,'Hellhounds'],[540,'Clawed Fiends'],[500,'Brazen Beasts'],[470,'Hope Harvester']]},
- {nickname:'Lierre',faction:'Sylvan Elves',role:'Mobile shooting and avoidance',units:[[520,'Forest Prince'],[470,'Druid'],[540,'Sylvan Archers'],[410,'Heath Riders'],[450,'Forest Rangers'],[540,'Wild Huntsmen'],[430,'Pathfinders'],[640,'Treefather']]},
- {nickname:'Krag',faction:'Ogre Khans',role:'Heavy cavalry and impact',units:[[570,'Great Khan'],[430,'Shaman'],[660,'Tribesmen'],[400,'Scraplings'],[650,'Tusker Cavalry'],[500,'Mercenary Veterans'],[340,'Thunder Cannon'],[450,'Frost Mammoth']]},
- {nickname:'Vesper',faction:'Vampire Covenant',role:'Attrition and mobile threats',units:[[650,'Vampire Count'],[380,'Necromancer'],[420,'Skeletons'],[340,'Zombies'],[580,'Barrow Guard'],[620,'Vampire Knights'],[430,'Vampire Spawn'],[580,'Varkolak']]},
- {nickname:'Ragnar',faction:'Warriors of the Dark Gods',role:'Armoured assault',units:[[630,'Chosen Lord'],[490,'Sorcerer'],[680,'Warriors'],[380,'Barbarians'],[640,'Chosen Knights'],[460,'Feldraks'],[340,'Warhounds'],[380,'Chimera']]},
- {nickname:'Forge',faction:'Infernal Dwarves',role:'Artillery and armoured centre',units:[[500,'Overlord'],[520,'Prophet'],[620,'Infernal Warriors'],[360,'Vassal Levies'],[620,'Immortals'],[450,'Taurukh Enforcers'],[480,'Infernal Artillery'],[450,'Kadim Titan']]},
- {nickname:'Lys',faction:'Kingdom of Equitaine',role:'Cavalry and concentrated charges',units:[[600,'Duke'],[430,'Damsel'],[330,'Paladin'],[660,'Knights of the Realm'],[380,'Lowborn Archers'],[600,'Knights of the Quest'],[530,'Pegasus Knights'],[470,'Fey Knight']]}
+ {
+  "nickname": "Ronce",
+  "faction": "Beast Herds",
+  "points": 4000,
+  "units": [
+   "440 - Wildhorn Lord, General (Hunting Call), Light Troops, Throwing Weapons, Aaghor's Affliction, Paired Weapons (Vorpal Binding), Horn of Bragh, Seed of the Dark Forest",
+   "340 - Wildhorn Chieftain, Greater Totem Bearer, Battle Standard Bearer, Light Troops, Ambush, Shield, Beast Axe (Supernatural Dexterity), Spirit Caller's Charm",
+   "150 - Wildhorn Chieftain, Captain and Attached, Light Troops, Ambush, Throwing Weapons, Paired Weapons (King Slayer), Dragon's Brew",
+   "325 - Centaur Chieftain, Greater Totem Bearer, Captain and Attached, Shield (Obscuring Fog), Wild Form, Hand Weapon (Hawthorne Curse)",
+   "487 - 43 Wildhorn Herd, Paired Weapons, Totem Bearer (Blooded Horn Totem), Standard Bearer (Banner of Speed), Musician",
+   "394 - 33 Mongrel Herd, Spear, Ambush, Standard Bearer (Banner of the Wild Herd), Musician",
+   "390 - 11 Centaurs, Totem Bearer (Black Wing Totem), Light Lance, Standard Bearer (Distortion Emblem), Musician",
+   "180 - 5 Centaurs, Paired Weapons, Standard Bearer",
+   "180 - 5 Centaurs, Paired Weapons, Standard Bearer",
+   "244 - 3 Minotaurs, Paired Weapons, Totem Bearer (Blooded Horn Totem), Standard Bearer (Sheltering Standard)",
+   "210 - Razortusk Chariot",
+   "210 - Razortusk Chariot",
+   "190 - 10 Longhorn Herd, Ambush, Great Weapon, Standard Bearer, Musician",
+   "130 - Briar Beast",
+   "130 - Briar Beast"
+  ]
+ },
+ {
+  "nickname": "Nyx",
+  "faction": "Dread Elves",
+  "points": 3998,
+  "units": [
+   "445 - Sanctioned Warlock, General, Light Troops, Wizard Master, Evocation (Whispers of the Veil, Chorus of the Damned, Touch of the Reaper, Spectral Blades, Soul Blight), Paired Weapons",
+   "305 - Temple Exarch, Wizard Apprentice, Alchemy (Living Steel), Seal of the Republic, Paired Weapons (King Slayer), Spell Scroll (Illusory Paths)",
+   "386 - 24 Silexian Spears, Standard Bearer (Caedhren's Pennon), Musician",
+   "252 - 13 Silexian Auxiliaries, Musician, Standard Bearer",
+   "220 - 10 Corsairs, Repeater Handbow, Musician",
+   "190 - 10 Temple Militants, Musician, Standard Bearer (Sheltering Standard)",
+   "350 - 10 Dread Knights, Standard Bearer",
+   "270 - Divine Altar, Altar of Yema",
+   "240 - 10 Obsidian Guard, Standard Bearer",
+   "240 - 10 Obsidian Guard, Standard Bearer",
+   "170 - Raptor Chariot, Halberd",
+   "170 - Raptor Chariot, Halberd",
+   "420 - Hydra",
+   "340 - Kraken, Colossal Kraken"
+  ]
+ },
+ {
+  "nickname": "Aster",
+  "faction": "Highborn Elves",
+  "points": 4000,
+  "units": [
+   "570 - Mage, General, Asfad Scholar, Elven Horse, Wizard Master, Pyromancy (Flaming Swords, Dragon's Roar, Pyroclastic Flow, Pillars of Fire, Tidal Flame), Gleaming Robe",
+   "465 - Commander, Solitary, Griffon, Dragonforged Armour, Great Weapon and Elven Finesse, Diadem of Protection",
+   "385 - Commander, Battle Standard Bearer, Master of Canreig Tower (Living Steel, Fountain of Youth, Whispers of the Veil), Elven Horse, Shield, Great Weapon and Elven Finesse",
+   "485 - 35 Citizen Spears, Standard Bearer (Navigator's Banner)",
+   "290 - 15 Sea Guard, Standard Bearer",
+   "240 - 10 Erlein Reavers, Bow, Musician",
+   "550 - 9 Knights of Rymâ, Standard Bearer (Stalker's Standard)",
+   "515 - 20 Flame Wardens, Standard Bearer (Banner of Becalming)",
+   "250 - Sky Sloop",
+   "250 - Sky Sloop"
+  ]
+ },
+ {
+  "nickname": "Bastion",
+  "faction": "Dwarven Holds",
+  "points": 3997,
+  "units": [
+   "100 - Engineer, Great Weapon",
+   "100 - Engineer, Great Weapon",
+   "520 - Duna Bregold, Master of the Guild of Lorekeepers",
+   "260 - 10 Greybeards, Shield Wall, Throwing Weapons, Standard Bearer",
+   "260 - 10 Greybeards, Shield Wall, Throwing Weapons, Standard Bearer",
+   "260 - 10 Greybeards, Shield Wall, Throwing Weapons, Standard Bearer",
+   "260 - 10 Greybeards, Shield Wall, Throwing Weapons, Standard Bearer",
+   "302 - 14 Forge Wardens, Standard Bearer",
+   "260 - Grudge Buster",
+   "260 - Grudge Buster",
+   "200 - 10 Miners, Great Weapon, Standard Bearer",
+   "195 - 10 Seekers, Standard Bearer",
+   "195 - 10 Seekers, Standard Bearer",
+   "125 - Vengeance Seeker",
+   "125 - Vengeance Seeker",
+   "290 - Field Artillery, Organ Gun (Flaming Shots, Rune Crafted)",
+   "285 - Field Artillery, Organ Gun (Rune Crafted)"
+  ]
+ },
+ {
+  "nickname": "Silex",
+  "faction": "Saurian Ancients",
+  "points": 4000,
+  "units": [
+   "640 - Anurarch Archmage, Light Troops and Closely Guarded, Druidism (Fountain of Youth, Veil of Mist, Stone Skin, Shield of Thorns, Mud Slide), Magical Heirloom, Scroll of Power, Veil Mastery, Invasive Mastery",
+   "490 - Tegu Veteran, Saurian Raptor, Enclave Wizard (Druidism (Fountain of Youth)), Vital Essence, Shield, Light Lance (Glory of the Dawn Age), Mask of Mindless Violence",
+   "481 - 28 Tegu Warriors, Spear, Standard Bearer",
+   "334 - 32 Skink Warriors, Spear and Shield, Standard Bearer (Rending Banner)",
+   "210 - 4 Caiman Warriors, Tooth and Claw, Standard Bearer",
+   "444 - 10 Raptor Riders, Standard Bearer",
+   "406 - 18 Tegu Guards, Standard Bearer (Koru Stone)",
+   "275 - Thyroscutus Herd, Great Protector (Venomous Fortress)",
+   "250 - 6 Saurian Swarms",
+   "470 - Titanopod, Suncatcher Crystal"
+  ]
+ },
+ {
+  "nickname": "Mistral",
+  "faction": "Vermin Swarm",
+  "points": 4000,
+  "units": [
+   "450 - Swarm Priest, Light Troops, Wizard Master, Thaumaturgy (Smite the Unbeliever, Holy Affliction, Wrath of God, Rain of Fire), Talisman of the Void, Scroll of Power, Caelysian Pantheon",
+   "195 - Vermin Senator, General, Light Troops, Pistol (Storm Rocket)",
+   "190 - Bloodfur Legate, Battle Standard Bearer, Light Troops",
+   "125 - Duskblade Assassin",
+   "125 - Duskblade Assassin",
+   "125 - Duskblade Assassin",
+   "115 - House Prefect, Captain and Attached, Stygian Overseer, Light Troops, Rodentium Bullets",
+   "115 - House Prefect, Captain and Attached, Stygian Overseer, Light Troops, Rodentium Bullets",
+   "180 - 25 Vermin Legionaries, Standard Bearer",
+   "180 - 25 Vermin Legionaries, Standard Bearer",
+   "180 - 25 Vermin Legionaries, Standard Bearer",
+   "160 - 20 Vermin Slingers, Musician, Standard Bearer",
+   "160 - 20 Vermin Slingers, Musician, Standard Bearer",
+   "160 - 20 Vermin Slingers, Musician, Standard Bearer",
+   "300 - 3 Thunder Brutes, Deepfire Thrower, Standard Bearer (Bell of the Deep Roads)",
+   "300 - 3 Thunder Brutes, Deepfire Thrower, Standard Bearer (Bell of the Deep Roads)",
+   "215 - Vermin Artillery, Rakachit Mauss Rifle",
+   "215 - Vermin Artillery, Rakachit Mauss Rifle",
+   "140 - 3 Experimental Weapon Teams, Canister Launcher",
+   "70 - Legionary Drill Team",
+   "70 - Legionary Drill Team",
+   "70 - Legionary Drill Team",
+   "80 - Dreadmill Chariots",
+   "80 - Dreadmill Chariots"
+  ]
+ },
+ {
+  "nickname": "Grum",
+  "faction": "Orcs and Goblins",
+  "points": 3994,
+  "units": [
+   "505 - Orc Shaman, Light Troops, Wizard Master, Shamanism (Swarm of Insects, Savage Fury, Awaken the Beast, Predator's Instinct, Totemic Summon), Skull Fetish",
+   "390 - Orc Warlord, General (Tribe Leader and Orc Horde), Light Troops, Warding of Unity, Paired Weapons (Attack Gnasher), Monster Munch",
+   "205 - Brood Alpha, Battle Standard Bearer, Light Troops, Shield, Banner of Speed, Basalt Infusion",
+   "370 - 10 Veteran Orc Marauders, Musician, Standard Bearer (Banner of Courage)",
+   "370 - 10 Veteran Orc Marauders, Musician, Standard Bearer (Banner of Courage)",
+   "260 - 25 Feral Orcs, Musician, Standard Bearer (Banner of Courage)",
+   "635 - 30 Iron Orcs, Headbashers, Standard Bearer",
+   "309 - 16 Iron Orcs, Standard Bearer",
+   "290 - 15 Iron Orcs, Standard Bearer",
+   "420 - Great Green Idol",
+   "120 - Grotling Scrap Wagon",
+   "120 - Grotling Scrap Wagon"
+  ]
+ },
+ {
+  "nickname": "Sable",
+  "faction": "Undying Dynasties",
+  "points": 4000,
+  "units": [
+   "640 - Death Cult Hierarch, General, Ark of Ages, Wizard Master, Divination (Foresight, Immortal's Bane, The Stars Align, Augury of Triumph, Inescapable Doom), Sacred Hourglass, Scroll of Power, Soul Conduit and Hierophant",
+   "105 - Nomarch, Captain and Attached, Deathless Noble, Light Troops, Great Weapon",
+   "105 - Nomarch, Captain and Attached, Deathless Noble, Light Troops, Great Weapon",
+   "267 - 29 Skeleton Archers, Bow, Standard Bearer",
+   "243 - 26 Skeleton Archers, Bow, Standard Bearer",
+   "245 - 20 Skeleton Warriors, Shield, Standard Bearer (Banner of the Entombed)",
+   "245 - 20 Skeleton Warriors, Shield, Standard Bearer (Banner of the Entombed)",
+   "400 - Dread Sphinx",
+   "400 - Dread Sphinx",
+   "360 - Colossus, Great Weapon",
+   "230 - Casket of Phatep, Thunder and Lightning, Soul Blight",
+   "210 - 3 Shabti Archers, Standard Bearer",
+   "210 - 3 Shabti Archers, Standard Bearer",
+   "170 - Charnel Catapult",
+   "170 - Charnel Catapult"
+  ]
+ },
+ {
+  "nickname": "Vigile",
+  "faction": "Empire of Sonnstahl",
+  "points": 4000,
+  "units": [
+   "430 - Battlefield Wizard, Light Troops, Wizard Master, Pyromancy (Flaming Swords, Dragon's Roar, Pyroclastic Flow, Pillars of Fire, Tidal Flame), Scroll of Power",
+   "415 - Prelate, Altar of Battle, Paired Weapons",
+   "200 - Marshal, General, Imperial Authority, and +1 Dis (Imperial Prince), Light Troops, Shield (Shield of Volund), Blacksteel",
+   "125 - Marshal, Battle Standard Bearer and Imperial Authority, Light Troops, Shield",
+   "115 - Inquisitor, Light Troops, Shield, Hand Weapon (Death Warrant), Potion of Swiftness",
+   "398 - 33 State Infantry, Spear, Standard Bearer (Banner of Unity), Musician",
+   "392 - 32 State Infantry, Spear, Standard Bearer (War College Banner), Musician",
+   "210 - 20 State Infantry, Spear, Standard Bearer",
+   "190 - 15 Imperial Detachment, Shield, Standard Bearer",
+   "190 - 15 Imperial Detachment, Shield, Standard Bearer",
+   "190 - 15 Imperial Detachment, Shield, Standard Bearer",
+   "190 - 15 Imperial Detachment, Shield, Standard Bearer",
+   "175 - 5 Reiters, Brace of Pistols and Fire on Impact",
+   "160 - 15 Flagellants",
+   "160 - 15 Flagellants",
+   "460 - Steam Tank"
+  ]
+ },
+ {
+  "nickname": "Nox",
+  "faction": "Daemon Legions",
+  "points": 4000,
+  "units": [
+   "525 - Omen of Savar, General, Throne of Overwhelming Splendour, Wizard Apprentice, Divination (Foresight), Bronze Backbone",
+   "330 - Harbinger of Father Chaos, Wizard Adept, Evocation (Whispers of the Veil, Chorus of the Damned, Touch of the Reaper), Solitary, Burning Wheel",
+   "330 - Harbinger of Father Chaos, Wizard Adept, Thaumaturgy (Light of Faith, Weight of Judgement, Holy Affliction), Solitary, Burning Wheel",
+   "300 - 10 Imps, Sorcerous Antennae, Standard Bearer, Firestarter - Smite the Unbeliever",
+   "265 - 15 Myrmidons, Standard Bearer",
+   "265 - 15 Myrmidons, Standard Bearer",
+   "265 - 15 Myrmidons, Standard Bearer",
+   "370 - 3 Brazen Beasts, Standard Bearer",
+   "290 - 5 Mageblight Gremlins, Venom Sacs",
+   "250 - 3 Clawed Fiends, Standard Bearer",
+   "250 - 3 Clawed Fiends, Standard Bearer",
+   "240 - 10 Hellhounds",
+   "160 - Threshing Engine, Fly",
+   "160 - Threshing Engine, Fly"
+  ]
+ },
+ {
+  "nickname": "Lierre",
+  "faction": "Sylvan Elves",
+  "points": 3999,
+  "units": [
+   "460 - Forest Prince, General, Great Elk, Shield, Elven Cloak, Shielding Bark, Lance (Eldritch Inscriptions), Horn of the Wild Hunt, Potion of Healing, Wild Hunter",
+   "330 - Druid, Light Troops, Wizard Adept, Shamanism (Swarm of Insects, Awaken the Beast, Predator's Instinct), Sylvan Bow (Spirit Arrows), Rod of Battle, Scroll of Draining",
+   "310 - Thicket Shepherd, Battle Standard Bearer, Scarred Bark",
+   "215 - Chieftain, Captain and Attached, Light Troops, Elven Cloak, Sylvan Bow, Great Weapon and Elven Finesse, Obsidian Rock, Pathfinder",
+   "362 - 16 Sylvan Archers, Standard Bearer, Musician",
+   "282 - 8 Heath Riders, Heath Hunters",
+   "190 - 15 Forest Guard, Shield, Standard Bearer",
+   "190 - 15 Forest Guard, Shield, Standard Bearer",
+   "425 - 8 Wild Huntsmen, Shield, Lance, Standard Bearer (Banner of Silent Mist), Musician",
+   "240 - 6 Wild Huntsmen, Sylvan Blades",
+   "395 - 5 Thicket Beasts, Standard Bearer",
+   "336 - 6 Briar Maidens, Wizard Conclave (Weal and Woe, Swarm of Insects), Standard Bearer",
+   "264 - 8 Sylvan Sentinels"
+  ]
+ },
+ {
+  "nickname": "Krag",
+  "faction": "Ogre Khans",
+  "points": 4000,
+  "units": [
+   "385 - Great Khan, General, Paired Weapons (Touch of Greatness), Aurochs Resilience, Trolleater",
+   "370 - Mammoth Hunter, Tusker, Great Weapon, Hunting Spear, Death Cheater, Yeti Furs, Headhunter",
+   "340 - 6 Bruisers, Standard Bearer (Banner of Courage)",
+   "330 - 6 Bruisers, Standard Bearer, Musician",
+   "330 - 6 Bruisers, Standard Bearer, Musician",
+   "375 - 3 Tusker Cavalry, Great Weapon, Standard Bearer (Banner of Courage)",
+   "355 - 3 Tusker Cavalry, Great Weapon, Standard Bearer",
+   "170 - 2 Yetis",
+   "160 - Kin-Eater",
+   "160 - Kin-Eater",
+   "160 - Kin-Eater",
+   "305 - Mercenary Giant, Great Weapon, Big Brother, First Strike",
+   "280 - Mercenary Giant, Great Weapon, First Strike",
+   "280 - Mercenary Giant, Great Weapon, First Strike"
+  ]
+ },
+ {
+  "nickname": "Vesper",
+  "faction": "Vampire Covenant",
+  "points": 4000,
+  "units": [
+   "780 - Vampire Count, Sangreal, Eternal Duellist, Spectral Steed, Wizard Adept, Occultism (The Devouring Dark, Blood Curse, Pentagram of Pain), Shield (Dusk Forged), Basalt Infusion, Hand Weapon (True Thirst), Night's Crown, Gates of the Netherworld",
+   "660 - Vampire Count, General, Disciplined, and The Dead Arise, Strigoi, Ghoul Lord, Light Troops, Wizard Adept, Occultism (The Devouring Dark, Hand of Glory, Pentagram of Pain), Paired Weapons (Touch of Greatness), Hypnotic Pendant, Gates of the Netherworld",
+   "160 - Barrow King, Captain, Skeletal Steed, Lance, Talisman of the Void",
+   "525 - 38 Ghouls, Standard Bearer, Musician",
+   "315 - 24 Ghouls, Standard Bearer, Musician",
+   "166 - 22 Zombies, Standard Bearer",
+   "407 - 11 Barrow Knights, Standard Bearer (Black Standard of Zagvozd)",
+   "407 - 11 Barrow Knights, Standard Bearer (Banner of Speed), Musician",
+   "300 - Court of the Damned",
+   "280 - Cadaver Wagon"
+  ]
+ },
+ {
+  "nickname": "Ragnar",
+  "faction": "Warriors of the Dark Gods",
+  "points": 3997,
+  "units": [
+   "595 - Chosen Lord, General, Scythed Skywheel, Spiked Shield, Thrice-Forged, Dusk Forged, Hand Weapon (Symbol of Slaughter), Mask of Mindless Violence, Pride, Dark Prelate",
+   "540 - Sorcerer, Dark Chariot, Wizard Master, Alchemy (Living Steel, Corruption of Tin, Chalice of Gold, Word of Iron, Quicksilver Lash), Basalt Infusion, Paired Weapons",
+   "445 - Barbarian Chief, Solitary, Wasteland Behemoth, Trophy Rack (Aether Icon), Great Weapon, Dragon's Brew",
+   "526 - 22 Warriors, Spiked Shield, Gluttony, Standard Bearer, Musician",
+   "170 - 5 Barbarian Horsemen, Standard Bearer",
+   "170 - 5 Barbarian Horsemen, Standard Bearer",
+   "455 - 3 Chosen Knights, Gluttony, Standard Bearer (Wasteland Torch), Musician",
+   "430 - 6 Forsworn, Spiked Shield, Standard Bearer",
+   "376 - 6 Warrior Knights, Spiked Shield, Gluttony, Standard Bearer (Icon of the Infinite), Musician",
+   "290 - Chosen Chariot, Wrath"
+  ]
+ },
+ {
+  "nickname": "Forge",
+  "faction": "Infernal Dwarves",
+  "points": 4000,
+  "units": [
+   "440 - Prophet, General, Prophet of Lugar, Kadim Chariot, Wizard Adept, Alchemy (Living Steel, Chalice of Gold, Silver Spike), Great Weapon, Breath of the Brass Bull",
+   "290 - Lamassu Scholar, Living Steel, Hand of Glory, Dragon's Roar",
+   "230 - Vassal Conjurer, Light Troops, Pyromancy (Flaming Swords, Dragon's Roar, Pyroclastic Flow)",
+   "240 - 20 Vassal Levies, Shield, Bow, Standard Bearer",
+   "240 - 20 Vassal Levies, Paired Weapons, Bow, Standard Bearer",
+   "180 - 20 Vassal Levies, Shield, Standard Bearer",
+   "180 - 20 Vassal Levies, Shield, Standard Bearer",
+   "186 - 39 Shackled Slaves, Paired Weapons",
+   "550 - 24 Disciples of Lugar, Great Weapon, Standard Bearer, Musician",
+   "484 - 23 Disciples of Lugar, Paired Weapons, Standard Bearer, Musician",
+   "490 - 6 Kadim Incarnates",
+   "490 - 6 Kadim Incarnates"
+  ]
+ },
+ {
+  "nickname": "Lys",
+  "faction": "Kingdom of Equitaine",
+  "points": 4000,
+  "units": [
+   "420 - Damsel, General, Light Troops, Wizard Master, Shamanism (Swarm of Insects, Awaken the Beast, Predator's Instinct, Wild Guardian, Totemic Summon)",
+   "270 - Damsel, Light Troops, Wizard Adept, Druidism (Fountain of Youth, Entwining Roots, Stone Skin)",
+   "285 - Folk Hero, Heraldic Steed, Shield (Sigil of Protection), Longbow with Shots 3, Lance (Uther's Mettle), Sainted, Castellan",
+   "245 - Folk Hero, Destrier, Shield, Attached, Bannerman, Cleric",
+   "305 - 9 Hedge Knights, Standard Bearer (Banner of Courage)",
+   "265 - 6 Knights of the Realm, Musician, Standard Bearer",
+   "255 - 6 Knights of the Realm, Standard Bearer",
+   "180 - 25 Lowborn Levies, Halberd and Shield, Standard Bearer",
+   "595 - 8 Knights Penitent, Musician, Standard Bearer",
+   "455 - 6 Knights Penitent, Standard Bearer",
+   "530 - 8 Knights of the Quest, Musician, Standard Bearer",
+   "195 - 8 Naiads"
+  ]
+ }
 ]);
-// Rows: Ronce, Nyx, Aster, Bastion, Silex, Mistral, Grum, Sable.
-// Columns: Vigile, Nox, Lierre, Krag, Vesper, Ragnar, Forge, Lys.
-// 0..6 encode the existing seven estimate ranges, not measured matchup probabilities.
-// The 6-player format uses the upper-left 6x6. The guide fills the first two blanks.
+
+// The demo matrix uses the same fixed fictional estimates for each roster.
 const TMTPracticeEstimates=Object.freeze([
  [1,3,1,4,5,2,1,3],
  [4,3,5,4,2,3,3,2],
@@ -41,12 +353,10 @@ const TMTPracticeEstimates=Object.freeze([
 ]);
 const TMTPracticeRisk=new Set(['0:4','2:5','5:3','5:7','6:1','6:5']);
 function TMTPracticeList(roster){
- const total=roster.units.reduce((sum,[points])=>sum+points,0);
- if(total!==4000)throw Error('Invalid fictional exercise allocation: '+roster.faction);
- return 'Fictional practice roster — illustrative point allocations, not a rules-validated army list.\nArchetype: '+roster.role+'\n\n'+roster.units.map(([points,name])=>points+' - '+name).join('\n')+'\n\n'+total;
+ return 'Inter-Régions 2026\n\n'+roster.units.join('\n')+'\n\n'+roster.points;
 }
 
-/* R8: public synthetic offline fixtures. No server identities or downloaded tournament data. */
+/* Public offline demos: fictional identities and estimates, tournament-inspired army lists. */
 window.TMTOfflineDemo=Object.freeze({
  // Team Beta's fictional captain has a separate, complete set of estimates.
  // These values never depend on edits made by the Team Alpha captain.
@@ -58,7 +368,7 @@ window.TMTOfflineDemo=Object.freeze({
   const account='local-offline-v1-'+size, t=id(1), own=id(2), away=id(3), m=id(4);
   const players=[own,away].flatMap((side,k)=>Array.from({length:size},(_,i)=>{
    const seed=TMTPracticeRosters[k*8+i],name=seed.nickname;
-   return {id:id(10+k*20+i),team_id:side,name,nickname:name,faction:seed.faction,army_list:TMTPracticeList(seed),army_points:4000,display_order:i};
+   return {id:id(10+k*20+i),team_id:side,name,nickname:name,faction:seed.faction,army_list:TMTPracticeList(seed),army_points:seed.points,display_order:i};
   }));
   const ours=players.filter(p=>p.team_id===own),theirs=players.filter(p=>p.team_id===away),labels=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
   const estimates=ours.flatMap((p,i)=>theirs.filter((q,j)=>!(j===0&&(i===0||i===1))).map((q)=>{const j=q.display_order;return {matchup_id:m,own_team_id:own,opponent_team_id:away,player_id:p.id,opponent_player_id:q.id,estimate:labels[TMTPracticeEstimates[i][j]],source:'player',explosive:TMTPracticeRisk.has(i+':'+j),updated_at:'2026-12-15T00:00:00.000Z'};}));

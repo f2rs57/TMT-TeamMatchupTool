@@ -1986,6 +1986,17 @@ async function startMigratedApplication(){
  if(!read(cacheKey(),null)){write(cacheKey(),seed.data);write(contextKey(),seed.context);}
  loadLocal();
  if(!data||data.admin!==false||data.members?.[0]?.user_id!==session.user.id)throw Error('Invalid offline demo');
+ const seededPlayers=new Map(seed.data.players.map(player=>[player.id,player]));
+ let armyListsUpdated=false;
+ for(const player of data.players){
+  const seeded=seededPlayers.get(player.id);
+  if(seeded?.faction===player.faction&&(player.army_list!==seeded.army_list||player.army_points!==seeded.army_points)){
+   player.army_list=seeded.army_list;
+   player.army_points=seeded.army_points;
+   armyListsUpdated=true;
+  }
+ }
+ if(armyListsUpdated)write(cacheKey(),data);
  if(!liveRequest&&!read('demo-onboarding-v1',false)){
   data.members[0].player_id=null;
   write(cacheKey(),data);
