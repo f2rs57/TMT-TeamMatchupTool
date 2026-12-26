@@ -535,21 +535,30 @@ const TMTAdminMfa=(()=>{
   dialog.id='tmtAdminMfa';dialog.setAttribute('aria-labelledby','tmtAdminMfaTitle');
   // Keep the mobile keyboard closed until the user taps the verification field.
   const touch=window.matchMedia('(pointer:coarse)').matches;
-  if(touch){title.tabIndex=-1;title.autofocus=true;}
+  if(touch){title.tabIndex=-1;title.setAttribute('autofocus','');}
   // Keep the dialog inside the visible viewport as the keyboard opens.
   let frame=0;const viewport=window.visualViewport;
   function place(){
    if(!dialog.open)return;
-   const vw=Math.min(innerWidth,viewport?.width||innerWidth),vh=Math.min(innerHeight,viewport?.height||innerHeight);
-   const x=viewport?.offsetLeft||0,y=viewport?.offsetTop||0,width=Math.max(0,Math.min(440,vw-24));
-   dialog.style.width=width+'px';dialog.style.maxHeight=Math.max(0,vh-24)+'px';dialog.style.margin='0';dialog.style.right='auto';dialog.style.bottom='auto';
-   const left=x+(vw-width)/2;dialog.style.left=left+'px';
-   const keyboardOpen=touch&&document.activeElement===code&&vh<innerHeight-100;
-   const top=y+(keyboardOpen?12:Math.max(12,(vh-dialog.getBoundingClientRect().height)/2));dialog.style.top=top+'px';
-   const rect=dialog.getBoundingClientRect();dialog.style.left=(left+left-rect.left)+'px';dialog.style.top=(top+top-rect.top)+'px';
-   if(document.activeElement===code&&dialog.scrollHeight>dialog.clientHeight){
-    const field=row.getBoundingClientRect(),box=dialog.getBoundingClientRect();
-    const lower=Math.min(box.bottom,y+vh)-16,upper=Math.max(box.top,y)+16;
+   const vw=viewport?.width||document.documentElement.clientWidth;
+   const vh=viewport?.height||document.documentElement.clientHeight;
+   const width=Math.min(440,Math.max(0,vw-24));
+   const codeFocused=document.activeElement===code;
+   const style=dialog.style;
+   style.setProperty('position','fixed','important');
+   style.setProperty('inset','auto','important');
+   style.setProperty('margin','0','important');
+   style.setProperty('box-sizing','border-box');
+   style.setProperty('width',width+'px','important');
+   style.setProperty('max-height',Math.max(0,vh-24)+'px','important');
+   style.setProperty('overflow-y','auto','important');
+   const left=(viewport?.offsetLeft||0)+(vw-width)/2;
+   const top=(viewport?.offsetTop||0)+(touch&&codeFocused?12:Math.max(12,(vh-dialog.offsetHeight)/2));
+   style.setProperty('left',left+'px','important');
+   style.setProperty('top',top+'px','important');
+   if(codeFocused){
+    const bounds=dialog.getBoundingClientRect(),field=row.getBoundingClientRect();
+    const lower=bounds.top+dialog.clientHeight-12,upper=bounds.top+12;
     if(field.bottom>lower)dialog.scrollTop+=field.bottom-lower;
     else if(field.top<upper)dialog.scrollTop-=upper-field.top;
    }
@@ -587,7 +596,7 @@ const TMTAdminMfa=(()=>{
    form.onsubmit=async e=>{e.preventDefault();if(busy||done||!form.reportValidity())return;const value=code.value;locked(true);status.textContent='';try{const v=await verify(j,enrolled?.id||factor.value,value);
     if(backup&&(!enrolled||enrolled.id===p.keep||!v.user.factors.some(f=>f.id===p.keep&&f.status==='verified'&&f.factor_type==='totp')))throw fail();
     finish(v,null);}catch{code.value='';status.textContent=l[6];locked(false);focusControl(code);}};
-   try{dialog.showModal();focusControl(touch?title:(p.factors.length?code:setup));observer.observe(dialog);window.addEventListener('resize',schedulePlace);window.addEventListener('scroll',schedulePlace,{passive:true});viewport?.addEventListener('resize',schedulePlace);viewport?.addEventListener('scroll',schedulePlace);window.addEventListener('pageshow',schedulePlace);document.addEventListener('visibilitychange',schedulePlace);}catch{finish(null,fail());}
+   try{if(touch)prior?.blur();dialog.showModal();focusControl(touch?title:(p.factors.length?code:setup));observer.observe(dialog);window.addEventListener('resize',schedulePlace);window.addEventListener('scroll',schedulePlace,{passive:true});viewport?.addEventListener('resize',schedulePlace);viewport?.addEventListener('scroll',schedulePlace);window.addEventListener('pageshow',schedulePlace);document.addEventListener('visibilitychange',schedulePlace);}catch{finish(null,fail());}
   });}finally{observer.disconnect();window.removeEventListener('pageshow',schedulePlace);document.removeEventListener('visibilitychange',schedulePlace);cancelAnimationFrame(frame);window.removeEventListener('resize',schedulePlace);window.removeEventListener('scroll',schedulePlace);viewport?.removeEventListener('resize',schedulePlace);viewport?.removeEventListener('scroll',schedulePlace);code.value='';secret.textContent='';qr.removeAttribute('src');if(dialog.open)dialog.close();dialog.remove();if(prior?.isConnected)try{prior.focus()}catch{}}
  }
  return Object.freeze({complete,prepare,enroll,verify,isAal2,backupLabel:()=>b()[0],backupSuccess:()=>b()[6],backupPair,revoke,revokeLabel:()=>rw()[0],revokeSuccess:()=>rw()[3]});
