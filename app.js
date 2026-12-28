@@ -1,4 +1,5 @@
 'use strict';
+let nrRefreshTarget=null;
 const BASE='https://yvgkebxvexsudifoaeqq.supabase.co';
 const KEY='sb_publishable_sy-DKyPfGv_u7l8hyp93yQ_MCwGA46h';
 const $=id=>document.getElementById(id), uid=()=>crypto.randomUUID();
@@ -1846,7 +1847,6 @@ function nrPeriod(){
 function nrLocalDay(){
  const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
-let nrRefreshTarget=null;
 document.addEventListener('click',event=>{
  if(event.target instanceof Element&&event.target.closest('#importTournamentPanel > summary')){
   nrRefreshTarget=null;
