@@ -1247,8 +1247,8 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th {backgroun
 #pairingDialog .p-cycle-steps>span.past{color:#536b47;}
 #pairingDialog .p-cycle-steps>span.past b{background:#dce7d4;color:#536b47;}
 #pairingDialog .p-team-edge.away{position:relative;}
-#pairingDialog .p-focus{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid #c8bba2;border-radius:8px;padding:5px 9px;min-height:31px;background:#f5efe2;color:#6b5634;box-shadow:none;font:600 11px/1 "TMT Lato",Arial,sans-serif;}
-#pairingDialog .p-focus svg{width:15px;height:15px;flex:none;}
+#pairingDialog .p-focus,#tournamentTeamsDialog .tournament-teams-close{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid #c8bba2;border-radius:8px;padding:5px 9px;min-height:31px;background:#f5efe2;color:#6b5634;box-shadow:none;font:600 11px/1 "TMT Lato",Arial,sans-serif;}
+#pairingDialog .p-focus svg,#tournamentTeamsDialog .tournament-teams-close svg{width:15px;height:15px;flex:none;}
 #pairingDialog .p-focus:hover{background:#e8dcc0;}
 @media(min-width:851px){body.team-workspace #pairingDialog>.p-cycle-progress{width:calc(100% - 96px);}#pairingDialog .p-team-edge.away .p-focus{position:absolute;right:clamp(15px,3vw,60px);}}
 body.workspace-focused[data-workspace-view=pairing] main > :is(header,#demoBanner),body.workspace-focused[data-workspace-view=pairing] :is(#contextSection,#workspaceNavigation,.site-brand),body.workspace-focused[data-workspace-view=pairing] #pairingDialog > :is(.p-heading-row,.p-strategies,.p-demo-guide){display:none!important;}
@@ -4035,4 +4035,13 @@ html body.a30-public-home:not(.workspace-focused,.team-workspace,.admin-workspac
 body.workspace-focused #pairingDialog > .p-pairing-toolbar {display:none!important;}
 @media (max-width:700px) {
  html body #dynamicDemoControls .tmt-demo-actions {justify-content:flex-start!important;}
+}
+
+#tournamentTeamsDialog .tournament-teams-close{box-sizing:border-box;width:32px;min-width:32px;height:32px;min-height:32px;padding:6px;background:#f0e2c7;box-shadow:0 2px 6px #49372126;position:relative}
+#tournamentTeamsDialog .tournament-teams-close::after{content:'';position:absolute;inset:-6px}
+#tournamentTeamsDialog .tournament-teams-close svg{display:block;width:16px;height:16px}
+@media(max-width:700px){
+ #tournamentTeamsDialog .tournament-teams-close{width:24px;min-width:24px;height:24px;min-height:24px;padding:4px;border-radius:5px}
+ #tournamentTeamsDialog .tournament-teams-close::after{inset:-10px}
+ #tournamentTeamsDialog .tournament-teams-close svg{width:14px;height:14px}
 }
