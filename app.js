@@ -1115,7 +1115,12 @@ function openTournament(id,{scroll=false}={}){if(!visibleTournaments().some(t=>t
 function toggleAdminTournament(id){if(linkBusy)return;linkTournament=linkTournament===id?'':id;++linkReadEpoch;captainLinks.clear();linkTeam='';linkStatusEpoch++;linkStatusBusy=false;$('linkStatusNotice').textContent='';$('importTournamentPanel').open=false;show();if(linkTournament)void refreshAdminLinkStatuses(true);}
 function tournamentIcon(kind){const b=el('button',null,'tournament-icon '+kind);b.type='button';b.title=kind==='rename'?TMTI18n.t("Renommer le tournoi"):TMTI18n.t("Supprimer le tournoi");b.setAttribute('aria-label',b.title);b.innerHTML=kind==='rename'?`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M12 49 C8 29 22 6 55 3 C41 12 47 20 34 31 L27 32 L30 36 Q20 49 12 49Z"/><path d="M8 60 Q16 35 44 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M13 46 Q24 22 44 12" stroke="var(--bg)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;return b;}
 let tournamentListSignature=null;
-function renderTournamentList(){const list=$('tournamentList'),access=$('adminPanelLinks');const real=(data?.admin?data.tournaments:[]).filter(t=>t.demo_number==null);if(!real.some(t=>t.id===linkTournament)){linkTournament='';linkTeam='';}const signature=JSON.stringify([!!data?.admin,adminTab,linkTournament,real.map(t=>[t.id,t.name,t.round_count,t.owner_id,data.teams.filter(x=>x.tournament_id===t.id).length]),data?.players?.map(x=>[x.id,x.team_id])]);if(signature===tournamentListSignature)return;tournamentListSignature=signature;if(access.parentElement!==$('adminPanelTournaments'))$('adminPanelTournaments').append(access);list.replaceChildren();if(!data?.admin)return;for(const t of real){const ts=data.teams.filter(x=>x.tournament_id===t.id),ids=new Set(ts.map(x=>x.id)),n=data.players.filter(x=>ids.has(x.team_id)).length,expanded=linkTournament===t.id&&adminTab==='tournaments',row=el('div',null,'tournament-accordion'),head=el('div',null,'tournament-accordion-head'),b=el('button',null,'tournament-toggle'),rename=tournamentIcon('rename'),del=tournamentIcon('delete');b.type='button';b.setAttribute('aria-expanded',String(expanded));b.append(dropdownChevron('tournament-chevron'),el('strong',t.name));b.onclick=()=>toggleAdminTournament(t.id);rename.dataset.realRename=t.id;del.dataset.realDelete=t.id;rename.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'rename');};del.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'delete');};head.append(b,rename,del);row.append(head,el('small',ts.length+TMTI18n.t(" équipes · ")+n+TMTI18n.t(" joueurs · ")+t.round_count+TMTI18n.t(" rondes"),'tournament-meta'));if(expanded)row.append(access);list.append(row);}if(!real.length)list.append(el('p',TMTI18n.t("Aucun tournoi enregistré."),'muted'));}
+function renderTournamentList(){const list=$('tournamentList'),access=$('adminPanelLinks');const real=(data?.admin?data.tournaments:[]).filter(t=>t.demo_number==null);if(!real.some(t=>t.id===linkTournament)){linkTournament='';linkTeam='';}const signature=JSON.stringify([!!data?.admin,adminTab,linkTournament,real.map(t=>[t.id,t.name,t.round_count,t.owner_id,t.nr_source_id,data.teams.filter(x=>x.tournament_id===t.id).length]),data?.players?.map(x=>[x.id,x.team_id])]);if(signature===tournamentListSignature)return;tournamentListSignature=signature;if(access.parentElement!==$('adminPanelTournaments'))$('adminPanelTournaments').append(access);list.replaceChildren();if(!data?.admin)return;for(const t of real){const ts=data.teams.filter(x=>x.tournament_id===t.id),ids=new Set(ts.map(x=>x.id)),n=data.players.filter(x=>ids.has(x.team_id)).length,expanded=linkTournament===t.id&&adminTab==='tournaments',row=el('div',null,'tournament-accordion'),head=el('div',null,'tournament-accordion-head'),b=el('button',null,'tournament-toggle'),rename=tournamentIcon('rename'),del=tournamentIcon('delete');b.type='button';b.setAttribute('aria-expanded',String(expanded));b.append(dropdownChevron('tournament-chevron'),el('strong',t.name));b.onclick=()=>toggleAdminTournament(t.id);rename.dataset.realRename=t.id;del.dataset.realDelete=t.id;rename.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'rename');};del.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'delete');};head.append(b,rename,del);row.append(head,el('small',ts.length+TMTI18n.t(" équipes · ")+n+TMTI18n.t(" joueurs · ")+t.round_count+TMTI18n.t(" rondes"),'tournament-meta'));if(expanded){
+ const refresh=el('button',TMTI18n.t('Actualiser depuis New Recruit'));
+ refresh.type='button';
+ refresh.onclick=()=>beginNrRefresh(t);
+ row.append(refresh,access);
+}list.append(row);}if(!real.length)list.append(el('p',TMTI18n.t("Aucun tournoi enregistré."),'muted'));}
 // Après une réactivation par lien, retrouver le tournoi et la rencontre existants.
 async function resumeAccess(teamId,playerId){try{if(!teamId&&playerId){const rows=await api(query('t9a_players',{id:eq(playerId),select:'team_id'}));teamId=rows[0]?.team_id;}if(!teamId)return;const ts=await api(query('t9a_teams',{id:eq(teamId),select:'id,tournament_id'}));const t=ts[0]?.tournament_id;if(!t)return;const saved=read(recentContextKey(),{})[t];if(saved?.team===teamId){context={...saved};}else{const ms=await api(query('t9a_matchups',{own_team_id:eq(teamId),tournament_id:eq(t),select:'round_number,opponent_team_id',order:'round_number.desc'}));const latest=ms[0];context={t,team:teamId,r:String(latest?.round_number||1),away:latest?.opponent_team_id||''};}saveContext();rememberTournament();}catch(e){console.warn('Reprise du contexte :',e.message);}}
 // Shared captain/player workspace. Existing matrix-only URLs remain read-only.
@@ -1841,13 +1846,80 @@ function nrPeriod(){
 function nrLocalDay(){
  const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
+let nrRefreshTarget=null;
+document.addEventListener('click',event=>{
+ if(event.target instanceof Element&&event.target.closest('#importTournamentPanel > summary')){
+  nrRefreshTarget=null;
+  nrClearSelection();
+  nrImportControls();
+ }
+});
+$('nrRefreshCancel').onclick=()=>{
+ nrRefreshTarget=null;
+ nrClearSelection();
+ nrNotice('');
+ nrImportControls();
+};
+function beginNrRefresh(tournament){
+ if(importing||nrImportBusy)return;
+ nrRefreshTarget=tournament;
+ nrClearSelection();
+ $('nrImportResults').replaceChildren();
+ $('nrImportNavigation').hidden=true;
+ const panel=$('importTournamentPanel');
+ panel.open=true;
+ nrNotice(tournament.nr_source_id?'Vérification des listes New Recruit…':'Sélectionne le tournoi New Recruit correspondant.');
+ nrImportControls();
+ panel.scrollIntoView({block:'start'});
+ if(tournament.nr_source_id)void submitNrImport(tournament.nr_source_id);
+}
+async function refreshNrLists(tournament,id,result,players,warnings){
+ if(warnings.length)throw Error(warnings.join('\n'));
+ const teams=new Map(data.teams.filter(team=>team.tournament_id===tournament.id).map(team=>[team.id,team.name]));
+ const current=data.players.filter(player=>teams.has(player.team_id));
+ const identity=(team,name,nickname)=>JSON.stringify([team.trim(),name.trim(),nickname||null]);
+ const incoming=new Map();
+ for(const player of players){
+  const nick=player.name.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  const key=identity(player.team,nick?.[1].trim()||player.name,nick?.[2].trim());
+  if(incoming.has(key))throw Error('Profil New Recruit en double : '+player.name);
+  incoming.set(key,player);
+ }
+ const changes=[],skipped=[];
+ for(const player of current){
+  const team=teams.get(player.team_id);
+  const key=identity(team,player.name,player.nickname);
+  const source=incoming.get(key);
+  incoming.delete(key);
+  if(!source||source.army!==player.faction){skipped.push(player.nickname||player.name);continue;}
+  if(source.list===player.army_list&&source.points===player.army_points)continue;
+  changes.push({id:player.id,team,name:player.name,nickname:player.nickname,faction:player.faction,
+   previous_list:player.army_list,previous_points:player.army_points,army_list:source.list,army_points:source.points});
+ }
+ if(current.length===0||skipped.length||incoming.size){
+  throw Error('Les effectifs ou les factions diffèrent. Aucune liste appliquée. '+[...skipped,...Array.from(incoming.values(),p=>p.name)].slice(0,8).join(', '));
+ }
+ const summary=tournament.name+' ← '+result.name+'\n'+changes.length+' liste(s) à actualiser.';
+ if((changes.length||!tournament.nr_source_id)&&!confirm(summary+'\nAppliquer ?'))return;
+ const count=changes.length||!tournament.nr_source_id
+  ?await rpc('t9a_refresh_nr_lists',{p_tournament:tournament.id,p_source:String(id),p_changes:changes})
+  :0;
+ await reload();
+ nrRefreshTarget=data.tournaments.find(t=>t.id===tournament.id)||tournament;
+ nrNotice(count?count+' liste(s) actualisée(s).':'Les listes sont déjà à jour.');
+}
 function nrImportControls(){
  const enabled=!!data?.admin&&online&&!nrImportBusy&&!importing;
+ const roundsInput=$('nrImportRounds');
+ roundsInput.closest('label').hidden=!!nrRefreshTarget;
+ $('nrImportConfirm').textContent=TMTI18n.t(nrRefreshTarget?'Vérifier les listes New Recruit':'Importer depuis New Recruit');
+ $('nrRefreshContext').hidden=!nrRefreshTarget;
+ $('nrRefreshTitle').textContent=nrRefreshTarget?nrRefreshTarget.name:'';
  $('nrImportSearch').disabled=!enabled||!$('nrImportYear').validity.valid;
  $('nrImportPrevious').disabled=!enabled||nrImportPage<=1;
  $('nrImportNext').disabled=!enabled||!nrImportMore;
  const rounds=Number($('nrImportRounds').value);
- $('nrImportConfirm').disabled=!enabled||!nrSelected||!Number.isInteger(rounds)||rounds<1||rounds>100;
+ $('nrImportConfirm').disabled=!enabled||!nrSelected||(!nrRefreshTarget&&(!Number.isInteger(rounds)||rounds<1||rounds>100));
 }
 function nrClearSelection(){
  nrSelected=null;$('nrImportSelection').hidden=true;$('nrImportSelectedName').textContent='';
@@ -1863,12 +1935,13 @@ function renderNrResults(events){
    month=key;group=el('section',null,'nr-search-group');group.append(el('h4',title));host.append(group);
   }
   const row=el('label',null,'nr-search-result'),radio=el('input');radio.type='radio';radio.name='nrTournamentResult';radio.value=event.id;
-  const day=el('span',String(date.getUTCDate()),'nr-search-date');day.prepend(radio);
-  const body=el('strong',event.name);
+  const body=el('span',null,'nr-result-details');
+  const fullDate=new Intl.DateTimeFormat(locale,{dateStyle:'full',timeZone:'UTC'}).format(date);
+  body.append(el('strong',event.name),el('small',fullDate));
   radio.addEventListener('change',()=>{
    nrSelected=event;$('nrImportSelectedName').textContent=event.name;$('nrImportSelection').hidden=false;nrImportControls();
   });
-  row.append(day,body);group.append(row);
+  row.append(radio,body);group.append(row);
  }
 }
 async function nrImportRequest(body){
@@ -1930,17 +2003,20 @@ $('nrImportForm').addEventListener('change',event=>{
  nrImportPage=1;nrImportMore=false;nrNotice('');
  nrImportControls();
 });
-$('nrImportConfirm').onclick=()=>action(async()=>{
- if($('nrImportConfirm').disabled||!nrSelected)return;
- const id=nrSelected.id,n=Number($('nrImportRounds').value);
+$('nrImportConfirm').onclick=()=>{
+ if(!$('nrImportConfirm').disabled&&nrSelected)void submitNrImport(nrSelected.id);
+};
+async function submitNrImport(id){
+ const target=nrRefreshTarget,n=Number($('nrImportRounds').value);
  importing=true;updateFormButtons();
  try{
   const result=await nrImportRequest({action:'detail',id});
   const {players,warnings,size}=parseNrTournament(result);
-  await saveImportedTournament(result.name.trim(),n,size,players,warnings);
+  if(target)await refreshNrLists(target,id,result,players,warnings);
+  else await saveImportedTournament(result.name.trim(),n,size,players,warnings);
  }catch(error){nrNotice(error.message);}
  finally{importing=false;updateFormButtons();}
-});
+}
 nrImportControls();
 
 window.addEventListener('storage',e=>{
