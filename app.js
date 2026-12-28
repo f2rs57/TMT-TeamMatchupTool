@@ -1524,7 +1524,9 @@ function renderAdminAccessList(){const box=$('adminAccessList'),host=$('adminInv
     adminOpenTeamCards.delete(t.id);
     if(linkTeam===t.id){
      ++linkReadEpoch;captainLinks.delete(t.id);linkTeam='';$('invites').hidden=true;
-     renderMembers();adminButtonStates();
+     renderAdminAccessList();renderMembers();adminButtonStates();
+     document.getElementById(detail.id)?.previousElementSibling?.focus();
+     return;
     }
    }else adminOpenTeamCards.add(t.id);
    sync();
