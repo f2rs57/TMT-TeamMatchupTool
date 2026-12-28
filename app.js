@@ -1116,11 +1116,63 @@ function openTournament(id,{scroll=false}={}){if(!visibleTournaments().some(t=>t
 function toggleAdminTournament(id){if(linkBusy)return;linkTournament=linkTournament===id?'':id;++linkReadEpoch;captainLinks.clear();linkTeam='';linkStatusEpoch++;linkStatusBusy=false;$('linkStatusNotice').textContent='';$('importTournamentPanel').open=false;show();if(linkTournament)void refreshAdminLinkStatuses(true);}
 function tournamentIcon(kind){const b=el('button',null,'tournament-icon '+kind);b.type='button';b.title=kind==='rename'?TMTI18n.t("Renommer le tournoi"):TMTI18n.t("Supprimer le tournoi");b.setAttribute('aria-label',b.title);b.innerHTML=kind==='rename'?`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M12 49 C8 29 22 6 55 3 C41 12 47 20 34 31 L27 32 L30 36 Q20 49 12 49Z"/><path d="M8 60 Q16 35 44 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M13 46 Q24 22 44 12" stroke="var(--bg)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;return b;}
 let tournamentListSignature=null;
-function renderTournamentList(){const list=$('tournamentList'),access=$('adminPanelLinks');const real=(data?.admin?data.tournaments:[]).filter(t=>t.demo_number==null);if(!real.some(t=>t.id===linkTournament)){linkTournament='';linkTeam='';}const signature=JSON.stringify([!!data?.admin,adminTab,linkTournament,real.map(t=>[t.id,t.name,t.round_count,t.owner_id,t.nr_source_id,data.teams.filter(x=>x.tournament_id===t.id).length]),data?.players?.map(x=>[x.id,x.team_id])]);if(signature===tournamentListSignature)return;tournamentListSignature=signature;if(access.parentElement!==$('adminPanelTournaments'))$('adminPanelTournaments').append(access);list.replaceChildren();if(!data?.admin)return;for(const t of real){const ts=data.teams.filter(x=>x.tournament_id===t.id),ids=new Set(ts.map(x=>x.id)),n=data.players.filter(x=>ids.has(x.team_id)).length,expanded=linkTournament===t.id&&adminTab==='tournaments',row=el('div',null,'tournament-accordion'),head=el('div',null,'tournament-accordion-head'),b=el('button',null,'tournament-toggle'),rename=tournamentIcon('rename'),del=tournamentIcon('delete');b.type='button';b.setAttribute('aria-expanded',String(expanded));b.append(dropdownChevron('tournament-chevron'),el('strong',t.name));b.onclick=()=>toggleAdminTournament(t.id);rename.dataset.realRename=t.id;del.dataset.realDelete=t.id;rename.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'rename');};del.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'delete');};head.append(b,rename,del);row.append(head,el('small',ts.length+TMTI18n.t(" équipes · ")+n+TMTI18n.t(" joueurs · ")+t.round_count+TMTI18n.t(" rondes"),'tournament-meta'));if(expanded){
- const refresh=el('button',TMTI18n.t('Actualiser depuis New Recruit'));
- refresh.type='button';
- refresh.onclick=()=>beginNrRefresh(t);
- row.append(refresh,access);
+function renderTournamentList(){const list=$('tournamentList'),access=$('adminPanelLinks');const real=(data?.admin?data.tournaments:[]).filter(t=>t.demo_number==null);if(!real.some(t=>t.id===linkTournament)){linkTournament='';linkTeam='';}const signature=JSON.stringify([!!data?.admin,adminTab,linkTournament,real.map(t=>[t.id,t.name,t.round_count,t.owner_id,t.nr_source_id,data.teams.filter(x=>x.tournament_id===t.id).length]),data?.players?.map(x=>[x.id,x.team_id])]);if(signature===tournamentListSignature)return;tournamentListSignature=signature;if(access.parentElement!==$('adminPanelTournaments'))$('adminPanelTournaments').append(access);list.replaceChildren();if(!data?.admin)return;for(const t of real){const ts=data.teams.filter(x=>x.tournament_id===t.id),ids=new Set(ts.map(x=>x.id)),n=data.players.filter(x=>ids.has(x.team_id)).length,expanded=linkTournament===t.id&&adminTab==='tournaments',row=el('div',null,'tournament-accordion'),head=el('div',null,'tournament-accordion-head'),b=el('button',null,'tournament-toggle'),rename=tournamentIcon('rename'),del=tournamentIcon('delete');b.type='button';b.setAttribute('aria-expanded',String(expanded));b.setAttribute('aria-label',TMTI18n.t('Gérer le tournoi')+' '+t.name);b.append(dropdownChevron('tournament-chevron'));b.onclick=()=>toggleAdminTournament(t.id);rename.dataset.realRename=t.id;del.dataset.realDelete=t.id;del.className='tournament-delete-action';del.textContent=TMTI18n.t('Supprimer le tournoi');rename.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'rename');};del.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'delete');};head.append(el('strong',t.name),rename,b);row.append(head,el('small',ts.length+TMTI18n.t(" équipes · ")+n+TMTI18n.t(" joueurs · ")+t.round_count+TMTI18n.t(" rondes"),'tournament-meta'));if(expanded){
+ const management=el('div',null,'tournament-management');
+ const form=el('form',null,'tournament-round-edit');
+ const field=el('input');field.type='number';field.min='1';field.max='100';field.required=true;field.value=String(t.round_count);
+ const label=el('label',TMTI18n.t('Nombre de rondes'));label.append(field);
+ const save=el('button',TMTI18n.t('Enregistrer'));save.type='submit';save.disabled=true;
+ const status=el('p');status.setAttribute('role','status');
+ field.oninput=()=>{save.disabled=!field.validity.valid||Number(field.value)===t.round_count;};
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(save.disabled||!online||!data?.admin)return;
+  void action(async()=>{
+   field.disabled=true;save.disabled=true;status.textContent='';
+   try{
+    await rpc('t9a_set_round_count',{p_tournament:t.id,p_expected:t.round_count,p_count:Number(field.value)});
+    await reload();
+    notify(TMTI18n.t('Nombre de rondes mis à jour.'));
+   }catch(error){status.textContent=error.message;}
+   finally{field.disabled=false;field.oninput();}
+  });
+ };
+ form.append(label,save,status);
+
+ const source=el('div',null,'tournament-nr-actions');
+ source.append(el('strong','New Recruit'));
+ if(t.nr_source_id){
+  const progress=el('p');progress.setAttribute('role','status');
+  const refresh=el('button',TMTI18n.t('Actualiser depuis New Recruit'));
+  const retry=el('button',TMTI18n.t('Réessayer'));
+  refresh.type=retry.type='button';refresh.hidden=retry.hidden=true;
+  const check=async()=>{
+   progress.textContent=TMTI18n.t('Vérification New Recruit en cours…');
+   refresh.hidden=retry.hidden=true;
+   try{
+    const result=await nrImportRequest({action:'detail',id:t.nr_source_id});
+    const {players,warnings}=parseNrTournament(result);
+    const changes=planNrListChanges(t,players,warnings);
+    progress.textContent=changes.length?TMTI18n.t('Mise à jour des listes disponible.') : TMTI18n.t('Les listes sont à jour.');
+    refresh.hidden=!changes.length;
+    refresh.onclick=()=>action(async()=>{
+     refresh.disabled=true;
+     try{await refreshNrLists(t,t.nr_source_id,result,players,warnings);await check();}
+     catch(error){progress.textContent=error.message;retry.hidden=false;refresh.hidden=true;}
+     finally{refresh.disabled=false;}
+    });
+   }catch(error){progress.textContent=TMTI18n.t('Vérification indisponible.')+' '+error.message;retry.hidden=false;}
+  };
+  retry.onclick=check;
+  source.append(progress,refresh,retry);
+  void check();
+ }else{
+  const associate=el('button',TMTI18n.t('Associer un tournoi New Recruit'));
+  associate.type='button';associate.onclick=()=>beginNrRefresh(t);
+  source.append(associate);
+ }
+ management.append(form,source,access,del);
+ row.append(management);
 }list.append(row);}if(!real.length)list.append(el('p',TMTI18n.t("Aucun tournoi enregistré."),'muted'));}
 // Après une réactivation par lien, retrouver le tournoi et la rencontre existants.
 async function resumeAccess(teamId,playerId){try{if(!teamId&&playerId){const rows=await api(query('t9a_players',{id:eq(playerId),select:'team_id'}));teamId=rows[0]?.team_id;}if(!teamId)return;const ts=await api(query('t9a_teams',{id:eq(teamId),select:'id,tournament_id'}));const t=ts[0]?.tournament_id;if(!t)return;const saved=read(recentContextKey(),{})[t];if(saved?.team===teamId){context={...saved};}else{const ms=await api(query('t9a_matchups',{own_team_id:eq(teamId),tournament_id:eq(t),select:'round_number,opponent_team_id',order:'round_number.desc'}));const latest=ms[0];context={t,team:teamId,r:String(latest?.round_number||1),away:latest?.opponent_team_id||''};}saveContext();rememberTournament();}catch(e){console.warn('Reprise du contexte :',e.message);}}
@@ -1873,7 +1925,7 @@ function beginNrRefresh(tournament){
  panel.scrollIntoView({block:'start'});
  if(tournament.nr_source_id)void submitNrImport(tournament.nr_source_id);
 }
-async function refreshNrLists(tournament,id,result,players,warnings){
+function planNrListChanges(tournament,players,warnings){
  if(warnings.length)throw Error(warnings.join('\n'));
  const teams=new Map(data.teams.filter(team=>team.tournament_id===tournament.id).map(team=>[team.id,team.name]));
  const current=data.players.filter(player=>teams.has(player.team_id));
@@ -1899,13 +1951,17 @@ async function refreshNrLists(tournament,id,result,players,warnings){
  if(current.length===0||skipped.length||incoming.size){
   throw Error('Les effectifs ou les factions diffèrent. Aucune liste appliquée. '+[...skipped,...Array.from(incoming.values(),p=>p.name)].slice(0,8).join(', '));
  }
+ return changes;
+}
+async function refreshNrLists(tournament,id,result,players,warnings){
+ const changes=planNrListChanges(tournament,players,warnings);
  const summary=tournament.name+' ← '+result.name+'\n'+changes.length+' liste(s) à actualiser.';
  if((changes.length||!tournament.nr_source_id)&&!confirm(summary+'\nAppliquer ?'))return;
  const count=changes.length||!tournament.nr_source_id
   ?await rpc('t9a_refresh_nr_lists',{p_tournament:tournament.id,p_source:String(id),p_changes:changes})
   :0;
  await reload();
- nrRefreshTarget=data.tournaments.find(t=>t.id===tournament.id)||tournament;
+ if(nrRefreshTarget?.id===tournament.id)nrRefreshTarget=data.tournaments.find(t=>t.id===tournament.id)||tournament;
  nrNotice(count?count+' liste(s) actualisée(s).':'Les listes sont déjà à jour.');
 }
 function nrImportControls(){
