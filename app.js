@@ -1135,8 +1135,9 @@ async function refreshAllNrTournaments(button,status){
   for(const tournament of linked){
    try{
     const result=await nrImportRequest({action:'detail',id:tournament.nr_source_id});
-    const {players,warnings}=parseNrTournament(result);
-    const changes=planNrListChanges(tournament,players,warnings);
+    const {players,warnings}=parseNrTournament(result,{partial:true});
+    const {changes,issues}=planNrListChanges(tournament,players,warnings);
+    if(issues.length)errors.push(tournament.name+' · Vérification partielle. '+issues.slice(0,3).join(' '));
     setNrTournamentAvailability(tournament.id,changes.length>0);
     if(changes.length)pending.push({tournament,changes});
    }catch(error){errors.push(tournament.name+' · '+error.message);}
@@ -1225,9 +1226,10 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
    refresh.hidden=retry.hidden=true;
    try{
     const result=await nrImportRequest({action:'detail',id:t.nr_source_id});
-    const {players,warnings}=parseNrTournament(result);
-    const changes=planNrListChanges(t,players,warnings);
-    progress.textContent=changes.length?TMTI18n.t('Mise à jour des listes disponible.') : TMTI18n.t('Les listes sont à jour.');
+    const {players,warnings}=parseNrTournament(result,{partial:true});
+    const {changes,issues}=planNrListChanges(t,players,warnings);
+    progress.textContent=changes.length?TMTI18n.t('Mise à jour des listes disponible.') : issues.length?TMTI18n.t('Aucune mise à jour confirmée.') : TMTI18n.t('Les listes sont à jour.');
+    if(issues.length)progress.textContent+=' '+TMTI18n.t('Vérification partielle.')+' '+issues.slice(0,3).join(' ');
     setNrTournamentAvailability(t.id,changes.length>0);
     refresh.hidden=!changes.length;
     refresh.onclick=()=>action(async()=>{
@@ -2100,43 +2102,50 @@ function tournamentNrAssociation(tournament){
  return form;
 }
 function planNrListChanges(tournament,players,warnings){
- if(warnings.length)throw Error(warnings.join('\n'));
+ const issues=[...warnings];
  const teams=new Map(data.teams.filter(team=>team.tournament_id===tournament.id).map(team=>[team.id,team.name]));
  const current=data.players.filter(player=>teams.has(player.team_id));
  const identity=(team,name,nickname)=>JSON.stringify([team.trim(),name.trim(),nickname||null]);
- const incoming=new Map();
+ const incoming=new Map(),duplicates=new Set();
  for(const player of players){
   const nick=player.name.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
   const key=identity(player.team,nick?.[1].trim()||player.name,nick?.[2].trim());
-  if(incoming.has(key))throw Error('Profil New Recruit en double : '+player.name);
+  if(duplicates.has(key))continue;
+  if(incoming.has(key)){incoming.delete(key);duplicates.add(key);issues.push('Profil New Recruit en double : '+player.name);continue;}
   incoming.set(key,player);
  }
- const changes=[],skipped=[];
+ const changes=[],skipped=[],seen=new Set(),duplicateLocal=new Set();
+ for(const player of current){
+  const key=identity(teams.get(player.team_id),player.name,player.nickname);
+  if(seen.has(key))duplicateLocal.add(key);
+  seen.add(key);
+ }
  for(const player of current){
   const team=teams.get(player.team_id);
   const key=identity(team,player.name,player.nickname);
   const source=incoming.get(key);
   incoming.delete(key);
-  if(!source||source.army!==player.faction){skipped.push(player.nickname||player.name);continue;}
+  if(!source||source.army!==player.faction||duplicateLocal.has(key)){skipped.push(player.nickname||player.name);continue;}
   if(source.list===player.army_list&&source.points===player.army_points)continue;
   changes.push({id:player.id,team,name:player.name,nickname:player.nickname,faction:player.faction,
    previous_list:player.army_list,previous_points:player.army_points,army_list:source.list,army_points:source.points});
  }
- if(current.length===0||skipped.length||incoming.size){
-  throw Error('Les effectifs ou les factions diffèrent. Aucune liste appliquée. '+[...skipped,...Array.from(incoming.values(),p=>p.name)].slice(0,8).join(', '));
- }
- return changes;
+ if(skipped.length)issues.push('Profils TMT conservés sans changement : '+skipped.slice(0,8).join(', ')+(skipped.length>8?'…':'.'));
+ if(incoming.size)issues.push('Profils New Recruit sans correspondance : '+[...incoming.values()].slice(0,8).map(player=>player.name).join(', ')+(incoming.size>8?'…':'.'));
+ if(!current.length)issues.push('Aucun profil TMT à vérifier.');
+ return {changes,issues};
 }
 async function refreshNrLists(tournament,id,result,players,warnings){
- const changes=planNrListChanges(tournament,players,warnings);
+ const {changes,issues}=planNrListChanges(tournament,players,warnings);
  const summary=tournament.name+' ← '+result.name+'\n'+changes.length+' liste(s) à actualiser.';
- if((changes.length||!tournament.nr_source_id)&&!confirm(summary+'\nAppliquer ?'))return;
+ if((changes.length||!tournament.nr_source_id)&&!confirm([summary,...issues.slice(0,5),'Appliquer ?'].join('\n')))return;
  const count=changes.length||!tournament.nr_source_id
   ?await rpc('t9a_refresh_nr_lists',{p_tournament:tournament.id,p_source:String(id),p_changes:changes})
   :0;
  await reload();
  if(nrRefreshTarget?.id===tournament.id)nrRefreshTarget=data.tournaments.find(t=>t.id===tournament.id)||tournament;
- nrNotice(count?count+' liste(s) actualisée(s).':'Les listes sont déjà à jour.');
+ if(count)notify(count+' liste(s) actualisée(s).'+(issues.length?' Vérification partielle.':''));
+ nrNotice(count?count+' liste(s) actualisée(s).':issues.length?'Aucune mise à jour confirmée.':'Les listes sont déjà à jour.');
 }
 function nrImportControls(){
  const enabled=!!data?.admin&&online&&!nrImportBusy&&!importing;
@@ -2209,16 +2218,25 @@ async function searchNrTournaments(page){
  }catch(error){nrImportPage=1;nrImportMore=false;nrNotice(error.message);}
  finally{nrImportBusy=false;nrImportControls();}
 }
-function parseNrTournament(result){
+function parseNrTournament(result,{partial=false}={}){
  const players=[],warnings=[];
  for(const team of result.teams){
-  if(!team.name.trim()||!team.players.length)throw Error('Une équipe New Recruit est vide ou sans nom.');
+  if(!team.name.trim()||!team.players.length){
+   const message=(team.name?team.name+' · ':'')+'Équipe New Recruit vide ou sans nom.';
+   if(!partial)throw Error(message);
+   warnings.push(message);continue;
+  }
   for(const player of team.players){
-   if(!player.name.trim()||player.lists.length!==1)throw Error(player.name+' · '+TMTI18n.t('Une liste complète et unique est nécessaire.'));
-   const parsed=parse(player.lists[0],player.name,team.name,player.name);
-   if(parsed.players.length!==1)throw Error(player.name+' · '+TMTI18n.t('Plusieurs listes reconnues.'));
-   players.push({...parsed.players[0],team:team.name,name:player.name});
-   warnings.push(...parsed.warnings);
+   try{
+    if(!player.name.trim()||player.lists.length!==1)throw Error(player.name+' · '+TMTI18n.t('Une liste complète et unique est nécessaire.'));
+    const parsed=parse(player.lists[0],player.name,team.name,player.name);
+    if(parsed.players.length!==1)throw Error(player.name+' · '+TMTI18n.t('Plusieurs listes reconnues.'));
+    if(!partial||!parsed.warnings.length)players.push({...parsed.players[0],team:team.name,name:player.name});
+    warnings.push(...parsed.warnings);
+   }catch(error){
+    if(!partial)throw error;
+    warnings.push(error.message);
+   }
   }
  }
  return {players,warnings,size:result.teams[0]?.players.length??0};
@@ -2241,7 +2259,7 @@ async function submitNrImport(id){
  importing=true;updateFormButtons();
  try{
   const result=await nrImportRequest({action:'detail',id});
-  const {players,warnings,size}=parseNrTournament(result);
+  const {players,warnings,size}=parseNrTournament(result,{partial:!!target});
   if(target)await refreshNrLists(target,id,result,players,warnings);
   else await saveImportedTournament(result.name.trim(),n,size,players,warnings);
  }catch(error){nrNotice(error.message);}
