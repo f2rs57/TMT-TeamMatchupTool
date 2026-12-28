@@ -1675,7 +1675,7 @@ async function saveEstimate(m,p,q,v,expected=versionOf(record(m.id,p.id,q.id)),s
 async function flush(){if(localDemo)return;if(flushing||!session||matrixMode||recoveryStarting||recoveryBlocked||demoDenied()||!navigator.onLine||!Object.keys(read(queueKey(),queue)).length)return;flushing=true;refreshOff01();try{await queueLock(async()=>{refreshQueue();if(off01QueueReadFailed)throw Error("Queue unreadable");for(const [k,item] of Object.entries(queue)){if(!TMTRecovery.permitted({[k]:item},data,session.user.id,recoveryDemo)){off01Failed=true;continue;}const current=await readEstimate(item.row);if(!sameAcknowledgement(item,current)){if(recoveryRecord.attempted.includes(item.revision)||versionOf(current)!==item.base||!labels.includes(item.value)){setConflict(k,item,current);continue;}await recoveryBeforeSend(item);let result=await guardedWrite(item,current);if(!result){if(!result){setConflict(k,item,await readEstimate(item.row));continue;}}cacheEstimate(k,result);}else cacheEstimate(k,current);await forgetQueueItem(k,item);}online=true;off01Failed=Object.values(queue).some(item=>!TMTRecovery.permitted({[key(item.row.matchup_id,item.row.player_id,item.row.opponent_player_id)]:item},data,session.user.id,recoveryDemo));});if(conflicts.size)notify(TMTI18n.t("Conflit de synchronisation : compare les estimations et choisis celle à conserver."));else if($('notice').textContent.startsWith(TMTI18n.t("Conflit de synchronisation")))notify('');}catch(e){off01Failed=true;if(!e.status)online=false;notify(TMTI18n.t("Envoi en attente : ")+e.message);}finally{flushing=false;show();renderConflict();}}
 // Localised import aliases only. Stored and displayed faction names remain canonical English.
 const importFactionAliases={"Beast Herds":["Hordes Bestiales","Tiermenschen","Orde Bestiali","Rebaños de Bestias"],"Daemon Legions":["Légions Démoniaques","Dämonenlegionen","Legioni Demoniache","Legiones Demoníacas"],"Dread Elves":["Elfes Noirs","Dunkelelfen","Elfi Oscuri","Elfos Oscuros"],"Dwarven Holds":["Forteresses Naines","Zwergenfestungen","Roccaforti Naniche","Fortalezas Enanas"],"Empire of Sonnstahl":["Empire de Sonnstahl","Imperium von Sonnstahl","Impero di Sonnstahl","Imperio de Sonnstahl"],"Highborn Elves":["Hauts Elfes","Hochelfen","Alti Elfi","Altos Elfos","Hautes Lignées elfiques"],"Infernal Dwarves":["Nains Infernaux","Infernalische Zwerge","Nani Infernali","Enanos Infernales"],"Kingdom of Equitaine":["Royaume d’Équitaine","Königreich Equitanien","Regno di Equitania","Reino de Equitania"],"Ogre Khans":["Khans Ogres","Ogerkhane","Khan Ogre","Kanes Ogros"],"Orcs and Goblins":["Orques et Gobelins","Orks und Goblins","Orchi e Goblin","Orcos y Goblins"],"Saurian Ancients":["Anciens Sauriens","Echsenmenschen","Sauri Antichi","Ancestrales Saurios"],"Sylvan Elves":["Elfes Sylvains","Waldelfen","Elfi Silvani","Elfos Silvanos"],"Undying Dynasties":["Dynasties Immortelles","Unsterbliche Dynastien","Dinastie Immortali","Dinastías Inmortales"],"Vampire Covenant":["Conclave Vampirique","Vampirbund","Congrega dei Vampiri","Cónclave Vampírico"],"Vermin Swarm":["Nuées de Vermines","Ungezieferhorde","Sciame di Parassiti","Enjambre de Alimañas","Marée de Vermine"],"Warriors of the Dark Gods":["Guerriers des Dieux Sombres","Krieger der Dunklen Götter","Guerrieri degli Dei Oscuri","Guerreros de los Dioses Oscuros"]};
-function parse(text,filename,def){
+function parse(text,filename,def,apiPlayerName=''){
  const norm=t=>String(t).normalize('NFD').replace(/\p{M}/gu,'').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLowerCase();
  const alias=new Map();for(const f of factions)for(const x of [f,...(importFactionAliases[f]||[])]){const k=norm(x);if(alias.has(k)&&alias.get(k)!==f)throw Error('Ambiguous faction alias');alias.set(k,f);}
  const faction=t=>alias.get(norm(t));
@@ -1705,7 +1705,12 @@ function parse(text,filename,def){
    }
    if(u||total.test(v)||summary(v))fail(x,TMTI18n.t("liste sans en-tête de joueur"));
    if(h){start(x,h);i+=h.skip;continue;}
-   if(faction(v))fail(x,TMTI18n.t("nom de joueur manquant"));
+   const headerFaction=faction(v);
+   if(i===0&&headerFaction&&apiPlayerName.trim()){
+     start(x,{name:apiPlayerName,army:headerFaction,skip:0});
+     continue;
+   }
+   if(headerFaction)fail(x,TMTI18n.t("nom de joueur manquant"));
    if(teamBoundary(i)){team=v;continue;}
    fail(x,TMTI18n.t("en-tête non reconnu"));
  }
@@ -2210,7 +2215,7 @@ function parseNrTournament(result){
   if(!team.name.trim()||!team.players.length)throw Error('Une équipe New Recruit est vide ou sans nom.');
   for(const player of team.players){
    if(!player.name.trim()||player.lists.length!==1)throw Error(player.name+' · '+TMTI18n.t('Une liste complète et unique est nécessaire.'));
-   const parsed=parse(player.lists[0],player.name,team.name);
+   const parsed=parse(player.lists[0],player.name,team.name,player.name);
    if(parsed.players.length!==1)throw Error(player.name+' · '+TMTI18n.t('Plusieurs listes reconnues.'));
    players.push({...parsed.players[0],team:team.name,name:player.name});
    warnings.push(...parsed.warnings);
