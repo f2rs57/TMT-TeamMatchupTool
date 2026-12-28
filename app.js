@@ -1191,10 +1191,11 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
  badge.id='nr-update-'+t.id;badge.hidden=!nrTournamentAvailability.get(t.id);
  b.append(badge,dropdownChevron('tournament-chevron'));b.onclick=()=>toggleAdminTournament(t.id);rename.dataset.realRename=t.id;del.dataset.realDelete=t.id;del.className='tournament-delete-action';del.textContent=TMTI18n.t('Supprimer le tournoi');rename.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'rename');};del.onclick=e=>{e.preventDefault();e.stopPropagation();openManager('real',t.id,'delete');};head.append(el('strong',t.name),rename,b);row.append(head);if(expanded){
  const management=el('div',null,'tournament-management');
- const form=el('form',null,'tournament-round-edit');
+ const form=el('form',null,'tournament-settings');
+ const middle=el('div',null,'tournament-settings-middle');
  const field=el('input');field.type='number';field.min='1';field.max='100';field.required=true;field.value=String(t.round_count);
  const label=el('label',TMTI18n.t('Nombre de rondes'));label.append(field);
- const save=el('button',TMTI18n.t('Enregistrer'));save.type='submit';save.disabled=true;
+ const save=el('button',TMTI18n.t('Enregistrer les modifications'));save.type='submit';save.disabled=true;
  const status=el('p');status.setAttribute('role','status');
  field.oninput=()=>{save.disabled=!field.validity.valid||Number(field.value)===t.round_count;};
  form.onsubmit=event=>{
@@ -1210,8 +1211,6 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
    finally{field.disabled=false;field.oninput();}
   });
  };
- form.append(label,save,status);
-
  const source=el('div',null,'tournament-nr-actions');
  source.append(el('strong','New Recruit'));
  if(t.archived_at){
@@ -1243,9 +1242,8 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
   source.append(progress,refresh,retry);
   void check();
  }else{
-  const associate=el('button',TMTI18n.t('Associer un tournoi New Recruit'));
-  associate.type='button';associate.onclick=()=>beginNrRefresh(t);
-  source.append(associate);
+  source.firstChild.remove();
+  source.append(tournamentNrAssociation(t));
  }
  const actions=el('div',null,'tournament-lifecycle-actions');
  const archive=el('button',TMTI18n.t(t.archived_at?'Restaurer le tournoi':'Archiver le tournoi'));
@@ -1259,7 +1257,7 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
    notify(TMTI18n.t(t.archived_at?'Tournoi restauré.':'Tournoi archivé.'));
   }finally{archive.disabled=false;}
  });
- actions.append(archive,del);
+ actions.append(save,archive,del);
  const teamsButton=el('button',TMTI18n.t('Gérer les équipes'));
  teamsButton.type='button';
  teamsButton.setAttribute('aria-haspopup','dialog');
@@ -1267,7 +1265,9 @@ function renderTournamentList(){const list=$('tournamentList'),access=$('adminPa
   $('tournamentTeamsTitle').textContent=t.name;
   if(!teamDialog.open)teamDialog.showModal();
  };
- management.append(form,source,teamsButton,actions);
+ middle.append(teamsButton,label);
+ form.append(middle,actions,status);
+ management.append(source,form);
  row.append(management);
 }row.dataset.tournamentName=t.name;(t.archived_at?archivedRows:activeList).append(row);}filterArchive();}
 // Après une réactivation par lien, retrouver le tournoi et la rencontre existants.
@@ -2041,6 +2041,58 @@ function beginNrRefresh(tournament){
  nrImportControls();
  panel.scrollIntoView({block:'start'});
  if(tournament.nr_source_id)void submitNrImport(tournament.nr_source_id);
+}
+function tournamentNrAssociation(tournament){
+ const form=el('form',null,'tournament-nr-association');
+ const label=el('label',TMTI18n.t('Associer un tournoi New Recruit'));
+ const input=el('input');input.type='search';input.maxLength=100;
+ input.placeholder=TMTI18n.t('Rechercher par nom');
+ input.id='nr-association-'+tournament.id;label.htmlFor=input.id;
+ const save=el('button',TMTI18n.t('Enregistrer'));save.type='submit';save.disabled=true;
+ const results=el('div',null,'tournament-nr-results');results.hidden=true;
+ const status=el('p');status.setAttribute('role','status');
+ let timer,request=0,selected=null;
+ const search=async(query,version)=>{
+  if(!form.isConnected)return;
+  status.textContent=TMTI18n.t('Recherche en cours…');
+  try{
+   const statedYear=query.match(/\b(20\d{2})\b/);
+   const current=Number(nrLocalDay().slice(0,4));
+   const years=statedYear?[Number(statedYear[1])]:[current,current+1];
+   const name=statedYear?query.replace(statedYear[0],'').trim():query;
+   const pages=await Promise.all(years.map(year=>nrImportRequest({action:'list',year,today:nrLocalDay(),status:'all',name,page:1})));
+   if(version!==request||!form.isConnected)return;
+   const events=[...new Map(pages.flatMap(page=>page.tournaments).map(event=>[event.id,event])).values()];
+   status.textContent=events.length?'':TMTI18n.t(pages.some(page=>page.partial)?'Aucun résultat dans la recherche partielle. Précise le nom et l’année.':'Aucun tournoi trouvé. Vérifie le nom ou ajoute l’année.');
+   for(const event of events){
+    const date=event.start?new Intl.DateTimeFormat(TMTI18n.locale||'fr',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(event.start+'T12:00:00Z')):'';
+    const row=el('button',[event.name,date].filter(Boolean).join(' · '));row.type='button';
+    row.onclick=()=>{selected=event;input.value=event.name;results.hidden=true;save.disabled=false;save.focus();};
+    results.append(row);
+   }
+   results.hidden=!events.length;
+  }catch(error){if(version===request&&form.isConnected)status.textContent=error.message;}
+ };
+ input.oninput=()=>{
+  const version=++request,query=input.value.trim();
+  clearTimeout(timer);selected=null;save.disabled=true;results.replaceChildren();results.hidden=true;status.textContent='';
+  if(query.length>=2)timer=setTimeout(()=>void search(query,version),450);
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(!selected||save.disabled||!online||!data?.admin)return;
+  void action(async()=>{
+   save.disabled=true;input.disabled=true;
+   try{
+    await rpc('t9a_refresh_nr_lists',{p_tournament:tournament.id,p_source:String(selected.id),p_changes:[]});
+    await reload();
+    notify(TMTI18n.t('Tournoi New Recruit associé.'));
+   }catch(error){status.textContent=error.message;}
+   finally{input.disabled=false;save.disabled=!selected;}
+  });
+ };
+ form.append(label,input,save,results,status);
+ return form;
 }
 function planNrListChanges(tournament,players,warnings){
  if(warnings.length)throw Error(warnings.join('\n'));
