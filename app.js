@@ -1505,12 +1505,31 @@ async function toggleTeamPairing(id){
  const next=!t.pairing_enabled;busy=true;linkBusy=true;adminButtonStates();
  try{const rows=await api(query('t9a_teams',{id:eq(id),tournament_id:eq(t.tournament_id),select:'id,pairing_enabled'}),'PATCH',{pairing_enabled:next},'return=representation');if(!Array.isArray(rows)||rows.length!==1||rows[0].pairing_enabled!==next)throw Error(TMTI18n.t("Le réglage n’a pas été enregistré. Actualise les données."));t.pairing_enabled=next;write(cacheKey(),data);notify(TMTI18n.t("Assistant d’appariement ")+(next?TMTI18n.t("activé"):TMTI18n.t("désactivé"))+TMTI18n.t(" pour ")+t.name+'.');}finally{busy=false;linkBusy=false;renderAdminAccessList();}
 }
+const adminOpenTeamCards=new Set();
 function renderAdminAccessList(){const box=$('adminAccessList'),host=$('adminInviteHost');if(host.parentElement!==$('adminPanelLinks'))$('adminPanelLinks').append(host);box.replaceChildren();if(!adminLinkMode())return;
  const activeTeams=data.teams.filter(t=>t.tournament_id===linkTournament&&linkStatuses.get(t.id)===true).sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true,sensitivity:'base'}));
  $('activeLinksCount').textContent=activeTeams.length+' '+TMTI18n.t(activeTeams.length===1?'Lien d’équipe actif':'Liens d’équipe actifs');
  if(!activeTeams.length)box.append(el('p',linkStatusBusy?TMTI18n.t("Vérification en cours…"):TMTI18n.t("Aucun lien actif confirmé."),'muted'));
  for(const t of activeTeams){
-  const member=data.members.find(m=>m.team_id===t.id&&m.role==='captain'),captain=member||(data.captains||[]).find(m=>m.team_id===t.id),p=captain&&roster(t.id).find(x=>x.id===captain.player_id),known=linkStatuses.get(t.id),group=el('div',null,'admin-team-group'),row=el('div',null,'tournament-item admin-access-item'),desc=el('div',null,'grow');desc.append(el('strong',t.name));const state=known===true?TMTI18n.t("Lien d’équipe actif"):known===false?TMTI18n.t("Aucun lien d’équipe actif"):TMTI18n.t("Statut non vérifié");desc.append(el('small',[state,p?TMTI18n.t("Capitaine : ")+(p.nickname||p.name):captain?TMTI18n.t("Capitaine : profil à choisir"):TMTI18n.t("Capitaine non identifié")].join(' · ')));if(t.id===linkTeam)row.classList.add('access-selected');row.append(desc);
+  const member=data.members.find(m=>m.team_id===t.id&&m.role==='captain'),captain=member||(data.captains||[]).find(m=>m.team_id===t.id),p=captain&&roster(t.id).find(x=>x.id===captain.player_id),known=linkStatuses.get(t.id),group=el('div',null,'admin-team-group'),row=el('div',null,'tournament-item admin-access-item'),desc=el('div',null,'grow');const state=known===true?TMTI18n.t("Lien d’équipe actif"):known===false?TMTI18n.t("Aucun lien d’équipe actif"):TMTI18n.t("Statut non vérifié");desc.append(el('small',[state,p?TMTI18n.t("Capitaine : ")+(p.nickname||p.name):captain?TMTI18n.t("Capitaine : profil à choisir"):TMTI18n.t("Capitaine non identifié")].join(' · ')));if(t.id===linkTeam)row.classList.add('access-selected');const toggle=el('button',null,'admin-team-toggle');
+  toggle.type='button';
+  toggle.append(el('strong',t.name),dropdownChevron('tournament-chevron'));
+  const detail=el('div',null,'admin-team-details');
+  detail.id='admin-team-details-'+t.id;
+  toggle.setAttribute('aria-controls',detail.id);
+  const expanded=()=>adminOpenTeamCards.has(t.id)||t.id===linkTeam;
+  const sync=()=>{const open=expanded();toggle.setAttribute('aria-expanded',String(open));detail.hidden=!open;};
+  toggle.onclick=()=>{
+   if(expanded()){
+    adminOpenTeamCards.delete(t.id);
+    if(linkTeam===t.id){
+     ++linkReadEpoch;captainLinks.delete(t.id);linkTeam='';$('invites').hidden=true;
+     renderMembers();adminButtonStates();
+    }
+   }else adminOpenTeamCards.add(t.id);
+   sync();
+  };
+  sync();
   const actions=el('div',null,'access-actions');const button=(label,kind,fn,disabled=false)=>{const b=el('button',label,'access-action '+kind);b.type='button';b.dataset.accessTeam=t.id;b.disabled=disabled;b.onclick=fn;actions.append(b);return b;};
   const enabled=t.pairing_enabled===true,settingKnown=typeof t.pairing_enabled==='boolean';
   const pairing=button(null,'access-pairing',()=>action(()=>toggleTeamPairing(t.id)),!settingKnown);pairing.setAttribute('aria-pressed',String(enabled));pairing.dataset.settingKnown=String(settingKnown);pairing.title=settingKnown?(enabled?TMTI18n.t("Désactiver l’assistant d’appariement pour cette équipe"):TMTI18n.t("Activer l’assistant d’appariement pour cette équipe")):TMTI18n.t("Migration SQL v0.11.6 requise");pairing.setAttribute('aria-label',TMTI18n.t("Assistant d’appariement — ")+(enabled?TMTI18n.t("activé ; désactiver"):TMTI18n.t("désactivé ; activer")));
@@ -1520,7 +1539,7 @@ function renderAdminAccessList(){const box=$('adminAccessList'),host=$('adminInv
   const revoke=button(TMTI18n.t("Désactiver"),'access-revoke',()=>{selectAccessTeam(t.id,{retrieve:false});$('revokeCaptain').click();},known!==true);revoke.title=TMTI18n.t("Désactiver le lien d’équipe sans révoquer les accès déjà activés");
   button(t.id===linkTeam?TMTI18n.t("Masquer"):TMTI18n.t("Détails"),'access-details',()=>{if(linkTeam===t.id){++linkReadEpoch;captainLinks.delete(t.id);linkTeam='';$('invites').hidden=true;renderAdminAccessList();renderMembers();adminButtonStates();}else selectAccessTeam(t.id);});
   button(TMTI18n.t("Copier"),'access-copy',()=>action(async()=>{const url=await retrieveCaptainLink(t.id);if(!url)throw Error(TMTI18n.t("Ancien lien non récupérable. Renouvelle-le une seule fois."));try{await navigator.clipboard.writeText(url);notify(TMTI18n.t("Lien d’équipe copié."));}catch{captainLinks.set(t.id,url);selectAccessTeam(t.id,{retrieve:false});$('inviteLink').focus();$('inviteLink').select();notify(TMTI18n.t("Copie manuellement le lien sélectionné."));}}));
-  row.append(actions);group.append(row);if(t.id===linkTeam)group.append(host);box.append(group);
+  row.append(desc,actions);detail.append(row);if(t.id===linkTeam)detail.append(host);group.append(toggle,detail);box.append(group);
  }adminButtonStates();}
 function renderAdminLinkSelectors(){const real=data.tournaments.filter(t=>t.demo_number==null);linkTournament=options('linkTournament',real.map(t=>[t.id,t.name]),linkTournament);const pending=data.teams.filter(t=>t.tournament_id===linkTournament&&linkStatuses.get(t.id)===false).sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true,sensitivity:'base'}));const unknown=data.teams.some(t=>t.tournament_id===linkTournament&&!linkStatuses.has(t.id));options('linkTeam',pending.map(t=>[t.id,t.name]),$('linkTeam').value,linkStatusBusy?TMTI18n.t("— Vérification des statuts —"):pending.length?TMTI18n.t("— Sélectionner une équipe —"):unknown?TMTI18n.t("— Statuts à vérifier —"):TMTI18n.t("— Aucune équipe sans lien —"));if(!data.teams.some(t=>t.id===linkTeam&&t.tournament_id===linkTournament&&linkStatuses.get(t.id)===true))linkTeam='';$('captainInvite').hidden=true;$('teamInvite').hidden=true;$('invites').hidden=!linkTeam;showAdminLink();renderAdminAccessList();adminButtonStates();}
 async function refreshAdminLinkStatuses(allTeams=false){if(!adminLinkMode()||!online||!linkTournament)return;const tournament=linkTournament,epoch=++linkStatusEpoch,ts=data.teams.filter(t=>t.tournament_id===tournament&&(allTeams||t.id===linkTeam));linkStatusBusy=true;$('linkStatusNotice').textContent=TMTI18n.t("Vérification des liens…");renderAdminLinkSelectors();let failed=0;for(let i=0;i<ts.length;i+=6){if(epoch!==linkStatusEpoch)break;await Promise.all(ts.slice(i,i+6).map(async t=>{try{const rows=await rpc('t9a_list_invitations',{p_team:t.id});if(epoch===linkStatusEpoch){const active=rows.some(x=>x.role==='captain'&&!x.revoked_at&&Date.parse(x.expires_at)>Date.now());linkStatuses.set(t.id,active);if(!active)captainLinks.delete(t.id);}}catch{if(epoch===linkStatusEpoch){linkStatuses.delete(t.id);failed++;}}}));}if(epoch!==linkStatusEpoch)return;linkStatusBusy=false;$('linkStatusNotice').textContent=failed?TMTI18n.t("Certains statuts n’ont pas pu être vérifiés. Réessaie avec Actualiser les statuts."):'';if(adminLinkMode()){renderAdminLinkSelectors();renderMembers();if(linkTeam&&linkStatuses.get(linkTeam)===true)selectAccessTeam(linkTeam);}else adminButtonStates();}
